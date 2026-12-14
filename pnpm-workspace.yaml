@@ -8,10 +8,11 @@ packages:
 # - protobufjs: transitive 의존성, 무해
 # - canvas: prebuilt 바이너리 다운로드 방식이라 ubuntu 러너에서도 통과
 allowBuilds:
-  '@google/genai': set this to true or false
   canvas: true
   esbuild: true
   protobufjs: true
+  # @google/genai: a packages-workspace dependency whose install script the site does not need
+  '@google/genai': false
 
 minimumReleaseAgeExclude:
   - '@dooboostore/core@1.0.33'
