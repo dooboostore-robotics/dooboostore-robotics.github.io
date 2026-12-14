@@ -1,30 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="180 100 680 680" role="img" aria-labelledby="t">
-  <title id="t">dooboostore-robotics</title>
-  <!-- 로고: 두부 로봇 머리 (작은 크기에서도 읽히게 팔·바퀴·패널을 뺐다). 원본: mascot.svg -->
-  <defs>
-    <radialGradient id="glow">
-      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <g stroke="#3B3326" stroke-linejoin="round" stroke-linecap="round">
-    <circle cx="628" cy="146" r="64" fill="url(#glow)" stroke="none"/>
-    <path d="M592 274 L624 166" fill="none" stroke-width="16"/>
-    <circle cx="628" cy="148" r="26" fill="#22D3EE" stroke-width="14"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="56 56 400 400" role="img" aria-label="dooboostore-robotics"><title>dooboostore-robotics</title><defs>
+  <radialGradient id="haglow"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.6"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+  <linearGradient id="hatofu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF2"/><stop offset="1" stop-color="#FFF7E3"/></linearGradient>
+</defs><circle cx="366" cy="92" r="34" fill="url(#haglow)"/>
+<path d="M336 160 Q344 120 364 96" fill="none" stroke="#B98E63" stroke-width="7" stroke-linecap="round"/>
+<circle cx="366" cy="92" r="15" fill="#22D3EE" stroke="#0EA5C0" stroke-width="4"/>
+<circle cx="361" cy="87" r="5" fill="#FFFFFF"/><g fill="#B9C7D2" stroke="#B98E63" stroke-width="6">
+  <rect x="70" y="262" width="34" height="54" rx="17"/>
+  <rect x="408" y="262" width="34" height="54" rx="17"/>
+</g>
+<circle cx="87" cy="289" r="7" fill="#22D3EE"/><circle cx="425" cy="289" r="7" fill="#22D3EE"/><rect x="96" y="150" width="320" height="276" rx="96" fill="url(#hatofu)" stroke="#B98E63" stroke-width="8"/>
+<path d="M150 176 Q256 160 362 176" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+<path d="M112 330 Q120 410 200 420 L312 420 Q392 410 400 330 Q396 400 312 412 L200 412 Q116 400 112 330 Z" fill="#F6E2BE" opacity="0.7"/><g stroke="#5FAE55" stroke-width="6" stroke-linejoin="round">
+  <path d="M256 156 C252 140 254 128 258 118" fill="none" stroke-linecap="round"/>
+  <ellipse cx="226" cy="132" rx="30" ry="16" transform="rotate(-28 226 132)" fill="#86CF6E"/>
+  <ellipse cx="288" cy="128" rx="30" ry="16" transform="rotate(24 288 128)" fill="#86CF6E"/>
+  <ellipse cx="258" cy="104" rx="16" ry="28" fill="#86CF6E"/>
+</g><g stroke="#5B6B78" stroke-width="6" stroke-linejoin="round">
+  <path d="M234 206 Q256 196 278 206" fill="none" stroke-linecap="round"/>
+  <rect x="166" y="190" width="70" height="38" rx="19" fill="#22D3EE"/>
+  <rect x="276" y="190" width="70" height="38" rx="19" fill="#22D3EE"/>
+</g>
+<path d="M180 202 L198 202 M290 202 L308 202" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><ellipse cx="196" cy="288" rx="30" ry="36" fill="#4A3426"/>
+<ellipse cx="316" cy="288" rx="30" ry="36" fill="#4A3426"/>
 
-    <path d="M240 322 L332 270 L772 270 L680 322 Z" fill="#FFFBEA" stroke-width="18"/>
-    <path d="M680 322 L772 270 L772 712 L680 764 Z" fill="#F1D7A4" stroke-width="18"/>
-    <rect x="240" y="322" width="440" height="442" rx="34" fill="#FFF6DB" stroke-width="18"/>
-
-    <path d="M384 290 C366 246 404 214 430 236 C432 198 478 188 494 222 C510 190 556 200 550 242 C580 246 582 282 560 292 Z" fill="#5E8C3A" stroke-width="14"/>
-
-    <path d="M664 432 L752 404" fill="none" stroke-width="22"/>
-    <path d="M262 420 L660 420 L660 446 C660 492 640 510 604 510 L536 510 C502 510 484 490 478 452 L462 452 C456 490 438 510 404 510 L330 510 C294 510 274 490 268 446 Z" fill="#26262B" stroke-width="18"/>
-    <rect x="318" y="450" width="96" height="24" rx="12" fill="#22D3EE" stroke="none"/>
-    <rect x="526" y="450" width="96" height="24" rx="12" fill="#22D3EE" stroke="none"/>
-
-    <ellipse cx="320" cy="600" rx="34" ry="24" fill="#FF8A6B" stroke="none"/>
-    <ellipse cx="610" cy="600" rx="34" ry="24" fill="#FF8A6B" stroke="none"/>
-    <path d="M410 586 Q465 640 520 586" fill="none" stroke-width="18"/>
-  </g>
-</svg>
+<circle cx="186" cy="274" r="12" fill="#FFFFFF"/><circle cx="306" cy="274" r="12" fill="#FFFFFF"/>
+<circle cx="207" cy="302" r="5" fill="#FFFFFF"/><circle cx="327" cy="302" r="5" fill="#FFFFFF"/><ellipse cx="156" cy="338" rx="26" ry="15" fill="#FFAFAF" opacity="0.85"/>
+<ellipse cx="356" cy="338" rx="26" ry="15" fill="#FFAFAF" opacity="0.85"/><path d="M238 330 q9 11 18 0 q9 11 18 0" fill="none" stroke="#4A3426" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>

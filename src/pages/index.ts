@@ -34,8 +34,8 @@ export const rootRouterFactory = (w: Window) => {
     @innerHtmlLight
     handle404() {
       return `
-        <div style="max-width: 1200px; margin: 0 auto; padding: 60px 40px; color: #999;">
-          <h2 style="font-size: 24px; margin: 0 0 10px 0; color: #fff;"><span lang="en">404 - Page Not Found</span><span lang="ko">404 - 페이지를 찾을 수 없습니다</span></h2>
+        <div style="max-width: 1200px; margin: 0 auto; padding: 60px 40px; color: var(--muted);">
+          <h2 style="font-size: 24px; margin: 0 0 10px 0; color: var(--text-strong);"><span lang="en">404 - Page Not Found</span><span lang="ko">404 - 페이지를 찾을 수 없습니다</span></h2>
           <p style="margin: 0;"><span lang="en">The page you're looking for doesn't exist.</span><span lang="ko">찾는 페이지가 존재하지 않습니다.</span></p>
         </div>`;
     }
@@ -55,13 +55,13 @@ export const rootRouterFactory = (w: Window) => {
       return `
         <style>
           ${GlobalStyle}
-          :host { display: flex; flex-direction: column; min-height: 100vh; width: 100%; background: #080808; }
+          :host { display: flex; flex-direction: column; min-height: 100vh; width: 100%; background: var(--bg); }
           app-header { display: block; position: sticky; top: -1px; z-index: 2000; }
           main { flex: 1; display: flex; flex-direction: column; width: 100%; overflow-y: auto; }
-          footer { padding: 60px 0; background: #050505; border-top: 1px solid #1A1A1A; color: #FFF; }
-          .footer-text { max-width: 1200px; margin: 0 auto; padding: 0 40px; opacity: 0.4; font-size: 14px; font-weight: 500;
+          footer { padding: 48px 0; background: var(--surface); border-top: 1px solid var(--line); color: var(--muted); }
+          .footer-text { max-width: 1200px; margin: 0 auto; padding: 0 40px; font-size: 14px; font-weight: 500;
             display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-          .footer-text a { color: #FFF; }
+          .footer-text a { color: var(--accent-text); }
           @media (max-width: 768px) { .footer-text { padding: 0 20px; } }
         </style>
         <app-header on-emit-navigate="$host.onHeaderNavigate(event, $data)"></app-header>

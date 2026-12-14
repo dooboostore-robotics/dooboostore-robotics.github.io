@@ -16,7 +16,8 @@ pnpm run build && pnpm run load-html && pnpm run smoke
 | Repositories (and which ones are public) | `src/data/repos.ts` |
 | Home / Ecosystem | `src/pages/home`, `src/pages/ecosystem` |
 | Header | `src/components/AppHeader.ts` |
-| Logo · mascot | `assets/dooboostore-robotics.svg` (+ `.png`), `assets/mascot.svg` |
+| Logo · mascot · avatar | `assets/dooboostore-robotics.svg` (+ `.png`), `assets/mascot.svg`, `assets/avatar.png` (GitHub org avatar, og image) |
+| Theme colors | CSS variables in `:root` of `src/index.html` |
 
 When a repository goes public, set `public: true` for it in `src/data/repos.ts` — its card then links to GitHub.
 

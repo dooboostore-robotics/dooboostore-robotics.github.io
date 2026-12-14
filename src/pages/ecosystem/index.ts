@@ -39,24 +39,25 @@ export default (w: Window) => {
       return `
       <style>
         ${GlobalStyle}
-        :host { display: block; background: #080808; color: #A0A0A0; font-family: 'Pretendard', sans-serif; }
+        :host { display: block; background: var(--bg); color: var(--text); font-family: 'Pretendard', sans-serif; }
         .wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; word-break: keep-all; }
-        .kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #22D3EE; margin-bottom: 8px; }
-        h1 { font-size: 56px; font-weight: 850; letter-spacing: -2.5px; color: #FFF; margin: 0 0 18px; line-height: 1.05; }
-        .lead { font-size: 18px; color: #888; line-height: 1.7; max-width: 760px; margin: 0 0 40px; }
-        h2 { font-size: 13px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #777; margin: 44px 0 14px; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        .repo { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 20px; background: #0E0E0E; border: 1px solid #1A1A1A; text-decoration: none; color: inherit; transition: 0.2s; }
-        .repo.public { border-color: rgba(34, 211, 238, 0.35); }
-        .repo.public:hover { border-color: #22D3EE; transform: translateY(-3px); }
+        .kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 8px; }
+        h1 { font-size: 56px; font-weight: 850; letter-spacing: -2.5px; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }
+        .lead { font-size: 18px; color: var(--text); line-height: 1.7; max-width: 760px; margin: 0 0 40px; }
+        h2 { font-size: 13px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin: 44px 0 14px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .repo { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line);
+          box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: 0.2s; }
+        .repo.public { border-color: var(--accent); }
+        .repo.public:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16, 40, 36, 0.05), 0 14px 32px rgba(16, 40, 36, 0.10); }
         .head { display: flex; align-items: center; gap: 10px; }
-        .head > i { color: #22D3EE; font-size: 18px; width: 22px; }
-        .name { color: #FFF; font-weight: 850; font-size: 18px; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; }
-        .badge { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #1A1A1A; color: #777; }
-        .badge.on { background: rgba(34, 211, 238, 0.15); color: #67E8F9; }
-        .repo p { margin: 0; font-size: 14.5px; color: #888; line-height: 1.6; }
-        .repo code { background: rgba(34, 211, 238, 0.1); color: #67E8F9; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
-        .go { margin-top: auto; color: #22D3EE; font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .head > i { color: var(--accent-text); font-size: 16px; width: 36px; height: 36px; border-radius: 12px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; }
+        .name { color: var(--text-strong); font-weight: 850; font-size: 17px; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.5px; }
+        .badge { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
+        .badge.on { background: var(--accent-soft); color: var(--accent-text); }
+        .repo p { margin: 0; font-size: 14.5px; color: var(--text); line-height: 1.6; }
+        .repo code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+        .go { margin-top: auto; color: var(--accent-text); font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px; }
         @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -1.5px; } .grid { grid-template-columns: 1fr; } }
       </style>

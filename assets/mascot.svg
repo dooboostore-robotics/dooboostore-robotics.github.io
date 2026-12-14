@@ -1,82 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="t">
-  <title id="t">dooboostore-robotics mascot — a tofu robot</title>
-  <!-- 두부 로봇: 두부가게 캐릭터(두부 + 파 + 선글라스)를 바퀴 달린 로봇으로. 직접 그린 원본. -->
-  <defs>
-    <radialGradient id="glow">
-      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <g stroke="#3B3326" stroke-linejoin="round" stroke-linecap="round">
-    <!-- 바닥 그림자 -->
-    <ellipse cx="520" cy="872" rx="300" ry="22" fill="#000" fill-opacity="0.28" stroke="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 50 432 520" role="img" aria-label="dooboostore-robotics mascot — a tofu robot"><title>dooboostore-robotics mascot — a tofu robot</title><defs>
+  <radialGradient id="maglow"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.6"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+  <linearGradient id="matofu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF2"/><stop offset="1" stop-color="#FFF7E3"/></linearGradient>
+</defs><ellipse cx="256" cy="556" rx="120" ry="14" fill="#000" opacity="0.12"/>
+<g fill="#B9C7D2" stroke="#B98E63" stroke-width="6">
+  <circle cx="212" cy="526" r="24"/><circle cx="300" cy="526" r="24"/>
+</g>
+<circle cx="212" cy="526" r="9" fill="#FFFFFF"/><circle cx="300" cy="526" r="9" fill="#FFFFFF"/>
+<g fill="#FFF7E3" stroke="#B98E63" stroke-width="7">
+  <ellipse cx="170" cy="470" rx="22" ry="34" transform="rotate(40 170 470)"/>
+  <ellipse cx="344" cy="472" rx="22" ry="34" transform="rotate(-40 344 472)"/>
+  <rect x="186" y="412" width="140" height="112" rx="44" fill="url(#matofu)"/>
+</g>
+<rect x="222" y="444" width="68" height="48" rx="16" fill="#E8FBFE" stroke="#22D3EE" stroke-width="5"/>
+<path d="M256 482 C236 470 238 456 248 456 C252 456 255 459 256 462 C257 459 260 456 264 456 C274 456 276 470 256 482 Z" fill="#FF8FA3"/><circle cx="366" cy="92" r="34" fill="url(#maglow)"/>
+<path d="M336 160 Q344 120 364 96" fill="none" stroke="#B98E63" stroke-width="7" stroke-linecap="round"/>
+<circle cx="366" cy="92" r="15" fill="#22D3EE" stroke="#0EA5C0" stroke-width="4"/>
+<circle cx="361" cy="87" r="5" fill="#FFFFFF"/><g fill="#B9C7D2" stroke="#B98E63" stroke-width="6">
+  <rect x="70" y="262" width="34" height="54" rx="17"/>
+  <rect x="408" y="262" width="34" height="54" rx="17"/>
+</g>
+<circle cx="87" cy="289" r="7" fill="#22D3EE"/><circle cx="425" cy="289" r="7" fill="#22D3EE"/><rect x="96" y="150" width="320" height="276" rx="96" fill="url(#matofu)" stroke="#B98E63" stroke-width="8"/>
+<path d="M150 176 Q256 160 362 176" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+<path d="M112 330 Q120 410 200 420 L312 420 Q392 410 400 330 Q396 400 312 412 L200 412 Q116 400 112 330 Z" fill="#F6E2BE" opacity="0.7"/><g stroke="#5FAE55" stroke-width="6" stroke-linejoin="round">
+  <path d="M256 156 C252 140 254 128 258 118" fill="none" stroke-linecap="round"/>
+  <ellipse cx="226" cy="132" rx="30" ry="16" transform="rotate(-28 226 132)" fill="#86CF6E"/>
+  <ellipse cx="288" cy="128" rx="30" ry="16" transform="rotate(24 288 128)" fill="#86CF6E"/>
+  <ellipse cx="258" cy="104" rx="16" ry="28" fill="#86CF6E"/>
+</g><g stroke="#5B6B78" stroke-width="6" stroke-linejoin="round">
+  <path d="M234 206 Q256 196 278 206" fill="none" stroke-linecap="round"/>
+  <rect x="166" y="190" width="70" height="38" rx="19" fill="#22D3EE"/>
+  <rect x="276" y="190" width="70" height="38" rx="19" fill="#22D3EE"/>
+</g>
+<path d="M180 202 L198 202 M290 202 L308 202" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><ellipse cx="196" cy="288" rx="30" ry="36" fill="#4A3426"/>
+<ellipse cx="316" cy="288" rx="30" ry="36" fill="#4A3426"/>
 
-    <!-- 뒷바퀴 (몸 뒤) -->
-    <circle cx="744" cy="760" r="44" fill="#26262B" stroke-width="16"/>
-
-    <!-- 오른팔 (몸 옆면에서 내려옴) -->
-    <path d="M762 520 L826 580 L818 650" fill="none" stroke-width="46"/>
-    <path d="M762 520 L826 580 L818 650" fill="none" stroke="#BCC4CD" stroke-width="24"/>
-    <circle cx="826" cy="580" r="17" fill="#22D3EE" stroke-width="10"/>
-    <path d="M818 650 l-24 30 M818 650 l18 32" fill="none" stroke-width="30"/>
-    <path d="M818 650 l-24 30 M818 650 l18 32" fill="none" stroke="#BCC4CD" stroke-width="12"/>
-
-    <!-- 안테나 + 파 -->
-    <circle cx="628" cy="146" r="64" fill="url(#glow)" stroke="none"/>
-    <path d="M592 274 L624 166" fill="none" stroke-width="14"/>
-    <circle cx="628" cy="148" r="24" fill="#22D3EE" stroke-width="12"/>
-    <circle cx="620" cy="140" r="7" fill="#E9FDFF" stroke="none"/>
-
-    <!-- 몸통: 두부 (윗면 · 옆면 · 앞면) -->
-    <path d="M240 322 L332 270 L772 270 L680 322 Z" fill="#FFFBEA" stroke-width="16"/>
-    <path d="M680 322 L772 270 L772 712 L680 764 Z" fill="#F1D7A4" stroke-width="16"/>
-    <rect x="240" y="322" width="440" height="442" rx="34" fill="#FFF6DB" stroke-width="16"/>
-    <path d="M292 352 L520 352" fill="none" stroke="#F3DDB0" stroke-width="12"/>
-
-    <!-- 파 (두부가게의 상징) -->
-    <path d="M384 290 C366 246 404 214 430 236 C432 198 478 188 494 222 C510 190 556 200 550 242 C580 246 582 282 560 292 Z" fill="#5E8C3A" stroke-width="12"/>
-    <path d="M420 280 Q446 252 470 266 M486 282 Q506 252 532 262" fill="none" stroke-width="9"/>
-
-    <!-- 옆면: 통풍구 + 상태 LED -->
-    <path d="M704 420 L748 396 M704 450 L748 426 M704 480 L748 456" fill="none" stroke="#C9AE7A" stroke-width="9"/>
-    <circle cx="726" cy="560" r="11" fill="#22D3EE" stroke-width="7"/>
-
-    <!-- 볼트 -->
-    <g fill="#E3CB98" stroke-width="6">
-      <circle cx="276" cy="358" r="9"/><circle cx="644" cy="358" r="9"/>
-      <circle cx="276" cy="728" r="9"/><circle cx="644" cy="728" r="9"/>
-    </g>
-
-    <!-- 선글라스 바이저 + LED 눈 -->
-    <path d="M664 432 L752 404" fill="none" stroke-width="20"/>
-    <path d="M262 420 L660 420 L660 446 C660 492 640 510 604 510 L536 510 C502 510 484 490 478 452 L462 452 C456 490 438 510 404 510 L330 510 C294 510 274 490 268 446 Z" fill="#26262B" stroke-width="16"/>
-    <rect x="318" y="452" width="96" height="20" rx="10" fill="#22D3EE" stroke="none"/>
-    <rect x="526" y="452" width="96" height="20" rx="10" fill="#22D3EE" stroke="none"/>
-    <path d="M300 438 L336 438 M512 438 L548 438" fill="none" stroke="#5B5B66" stroke-width="8"/>
-
-    <!-- 볼 + 웃음 -->
-    <ellipse cx="320" cy="586" rx="32" ry="22" fill="#FF8A6B" stroke="none"/>
-    <ellipse cx="610" cy="586" rx="32" ry="22" fill="#FF8A6B" stroke="none"/>
-    <path d="M418 566 Q465 610 512 566" fill="none" stroke-width="14"/>
-
-    <!-- 가슴 패널: 심장 박동 -->
-    <rect x="392" y="640" width="146" height="64" rx="14" fill="#26262B" stroke-width="10"/>
-    <path d="M404 674 L436 674 L448 652 L464 694 L478 664 L488 674 L526 674" fill="none" stroke="#22D3EE" stroke-width="7"/>
-
-    <!-- 왼팔: 집게를 들어 인사 -->
-    <path d="M246 560 L170 520 L152 420" fill="none" stroke-width="46"/>
-    <path d="M246 560 L170 520 L152 420" fill="none" stroke="#BCC4CD" stroke-width="24"/>
-    <circle cx="170" cy="520" r="17" fill="#22D3EE" stroke-width="10"/>
-    <path d="M152 420 L116 362 L132 334 M152 420 L182 360 L170 332" fill="none" stroke-width="30"/>
-    <path d="M152 420 L116 362 L132 334 M152 420 L182 360 L170 332" fill="none" stroke="#BCC4CD" stroke-width="12"/>
-    <circle cx="152" cy="420" r="20" fill="#9AA3AD" stroke-width="10"/>
-
-    <!-- 앞바퀴 -->
-    <g stroke-width="16">
-      <circle cx="330" cy="800" r="62" fill="#26262B"/>
-      <circle cx="330" cy="800" r="26" fill="#E6E6E6" stroke-width="10"/>
-      <circle cx="600" cy="800" r="62" fill="#26262B"/>
-      <circle cx="600" cy="800" r="26" fill="#E6E6E6" stroke-width="10"/>
-    </g>
-  </g>
-</svg>
+<circle cx="186" cy="274" r="12" fill="#FFFFFF"/><circle cx="306" cy="274" r="12" fill="#FFFFFF"/>
+<circle cx="207" cy="302" r="5" fill="#FFFFFF"/><circle cx="327" cy="302" r="5" fill="#FFFFFF"/><ellipse cx="156" cy="338" rx="26" ry="15" fill="#FFAFAF" opacity="0.85"/>
+<ellipse cx="356" cy="338" rx="26" ry="15" fill="#FFAFAF" opacity="0.85"/><path d="M238 330 q9 11 18 0 q9 11 18 0" fill="none" stroke="#4A3426" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>

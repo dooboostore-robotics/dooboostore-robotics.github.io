@@ -76,100 +76,95 @@ export default (w: Window) => {
       return `
       <style>
         ${GlobalStyle}
-        :host { display: block; background: #080808; min-height: 100vh; color: #A0A0A0; font-family: 'Pretendard', sans-serif; overflow-x: hidden; word-break: keep-all; }
-        b { color: #FFF; font-weight: 700; }
-        code { background: rgba(34, 211, 238, 0.1); color: #67E8F9; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: 'JetBrains Mono', monospace; }
+        :host { display: block; background: var(--bg); min-height: 100vh; color: var(--text); font-family: 'Pretendard', sans-serif; overflow-x: hidden; word-break: keep-all; }
+        b { color: var(--text-strong); font-weight: 700; }
+        code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: 'JetBrains Mono', monospace; }
 
-        .hero { padding: 96px 40px 64px; max-width: 1200px; margin: 0 auto; word-break: keep-all;
+        .hero { padding: 88px 40px 56px; max-width: 1200px; margin: 0 auto;
           display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center; }
-        .eyebrow { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; color: #22D3EE;
-          border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 999px; padding: 8px 18px; margin-bottom: 32px; }
+        .eyebrow { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-text);
+          background: var(--accent-soft); border-radius: 999px; padding: 8px 16px; margin-bottom: 28px; }
         .eyebrow p { margin: 0; }
-        .hero h1 { font-size: 64px; font-weight: 850; letter-spacing: -3px; margin: 0 0 28px; color: #FFF; line-height: 1.05; }
-        .highlight {
-          background: linear-gradient(120deg, #22D3EE 0%, #A5F3FC 25%, #06B6D4 50%, #A5F3FC 75%, #22D3EE 100%);
-          background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-          animation: aurora 8s linear infinite; filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.35)); display: inline-block;
-        }
-        @keyframes aurora { from { background-position: 0% center; } to { background-position: 200% center; } }
-        .hero p { font-size: 19px; color: #888; max-width: 640px; margin: 0; line-height: 1.7; }
-        .punchline { margin: 22px 0 0; font-size: 17px; font-weight: 800; color: #FFF; letter-spacing: -0.3px; }
-        .cta-row { display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap; }
-        .btn { padding: 16px 28px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; border: 1px solid #2A2A2A;
-          background: #141414; color: #DDD; display: inline-flex; align-items: center; gap: 10px; transition: 0.2s; text-decoration: none; }
-        .btn:hover { transform: translateY(-2px); border-color: #444; color: #FFF; }
-        .btn.primary { background: #22D3EE; border-color: #22D3EE; color: #06232A; box-shadow: 0 10px 30px rgba(34, 211, 238, 0.22); }
-        .btn.primary:hover { background: #67E8F9; }
+        .hero h1 { font-size: 64px; font-weight: 850; letter-spacing: -3px; margin: 0 0 28px; color: var(--text-strong); line-height: 1.08; }
+        /* 형광펜처럼 밑에 깔리는 파스텔 */
+        .highlight { color: var(--accent-text); background: linear-gradient(transparent 62%, var(--accent-2-soft) 62%, var(--accent-2-soft) 92%, transparent 92%); }
+        .hero p { font-size: 19px; color: var(--text); max-width: 640px; margin: 0; line-height: 1.7; }
+        .punchline { margin: 22px 0 0; font-size: 17px; font-weight: 800; color: var(--text-strong); letter-spacing: -0.3px; }
+        .cta-row { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
+        .btn { padding: 15px 26px; border-radius: 999px; font-weight: 800; font-size: 15px; cursor: pointer; border: 1px solid var(--line);
+          background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 10px; transition: 0.2s; text-decoration: none; box-shadow: var(--shadow); }
+        .btn:hover { transform: translateY(-2px); }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+        .btn.primary:hover { filter: brightness(1.04); }
 
-        /* 주인공: 두부 로봇 — 라이다처럼 도는 스캔 고리 위에서 살짝 떠 있다 */
-        .stage { position: relative; aspect-ratio: 1; max-width: 460px; width: 100%; justify-self: center; }
-        .stage .ring { position: absolute; inset: 6%; border-radius: 50%; border: 1px dashed rgba(34, 211, 238, 0.25); }
-        .stage .sweep { position: absolute; inset: 6%; border-radius: 50%;
-          background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.22), rgba(34, 211, 238, 0) 70deg, rgba(34, 211, 238, 0) 360deg);
-          animation: sweep 4s linear infinite; }
-        .stage img { position: absolute; inset: 0; width: 100%; height: 100%; animation: float 3.2s ease-in-out infinite; }
-        @keyframes sweep { to { transform: rotate(360deg); } }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        @media (prefers-reduced-motion: reduce) { .stage .sweep, .stage img, .highlight { animation: none; } }
+        /* 주인공: 파스텔 동그라미 위에서 살짝 떠 있는 두부 로봇 */
+        .stage { position: relative; aspect-ratio: 1; max-width: 440px; width: 100%; justify-self: center; }
+        .stage .blob { position: absolute; inset: 8%; border-radius: 50%; background: var(--accent-soft); }
+        .stage .blob.two { inset: auto 4% 10% auto; width: 34%; height: 34%; background: var(--accent-2-soft); }
+        .stage img { position: absolute; inset: 4%; width: 92%; height: 92%; animation: float 3.6s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        @media (prefers-reduced-motion: reduce) { .stage img { animation: none; } }
 
-        .facts { max-width: 1200px; margin: 0 auto 30px; padding: 0 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-        .fact { padding: 20px 18px; border-radius: 16px; background: #0E0E0E; border: 1px solid #1A1A1A; }
-        .fact .v { font-size: 30px; font-weight: 850; color: #FFF; letter-spacing: -1px; line-height: 1.1; }
-        .fact .l { margin-top: 8px; font-size: 12.5px; color: #777; line-height: 1.45; }
+        .facts { max-width: 1200px; margin: 0 auto 30px; padding: 0 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .fact { padding: 22px 20px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+        .fact .v { font-size: 30px; font-weight: 850; color: var(--accent-text); letter-spacing: -1px; line-height: 1.1; }
+        .fact .l { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.45; }
 
-        section { max-width: 1200px; margin: 0 auto; padding: 60px 40px 0; }
-        .kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: #22D3EE; margin-bottom: 8px; }
-        h2 { font-size: 40px; font-weight: 850; letter-spacing: -1.5px; color: #FFF; margin: 0 0 24px; line-height: 1.1; }
+        section { max-width: 1200px; margin: 0 auto; padding: 64px 40px 0; }
+        .kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 8px; }
+        h2 { font-size: 40px; font-weight: 850; letter-spacing: -1.5px; color: var(--text-strong); margin: 0 0 24px; line-height: 1.12; }
 
         /* 같은 코드, 두 곳 */
         .flow { display: grid; grid-template-columns: 1fr auto 1.4fr; gap: 18px; align-items: center; }
-        .box { padding: 24px; border-radius: 20px; background: #0E0E0E; border: 1px solid #1F1F1F; }
-        .box h3 { margin: 0 0 10px; color: #FFF; font-size: 18px; font-weight: 850; display: flex; gap: 10px; align-items: center; }
-        .box h3 i { color: #22D3EE; }
-        .box p { margin: 0; font-size: 14.5px; color: #888; line-height: 1.6; }
-        .box.code-box { border-color: rgba(34, 211, 238, 0.35); background: linear-gradient(135deg, rgba(34, 211, 238, 0.08), rgba(34, 211, 238, 0.01)); }
-        .arrow { color: #22D3EE; font-size: 24px; }
+        .box { padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+        .box h3 { margin: 0 0 10px; color: var(--text-strong); font-size: 18px; font-weight: 850; display: flex; gap: 10px; align-items: center; }
+        .box h3 i { color: var(--accent-text); }
+        .box p { margin: 0; font-size: 14.5px; color: var(--text); line-height: 1.6; }
+        .box.code-box { background: var(--accent-soft); border-color: var(--accent-soft); box-shadow: none; }
+        .arrow { color: var(--accent-text); font-size: 22px; }
         .targets { display: grid; gap: 12px; }
         .targets .box { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; padding: 18px 20px; }
-        .targets .box > i { font-size: 22px; color: #22D3EE; width: 44px; height: 44px; border-radius: 12px; background: #161616; display: flex; align-items: center; justify-content: center; }
+        .targets .box > i { font-size: 20px; color: var(--accent-text); width: 44px; height: 44px; border-radius: 14px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; }
         .targets .box h3 { margin: 0 0 4px; font-size: 16px; }
         .targets .box p { font-size: 13.5px; }
 
         .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-        .card { padding: 30px 26px; border-radius: 22px; background: #111; border: 1px solid #1A1A1A; transition: 0.25s; }
-        .card:hover { border-color: #22D3EE; transform: translateY(-3px); }
-        .card .icon { font-size: 22px; width: 50px; height: 50px; background: #1A1A1A; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #22D3EE; margin-bottom: 18px; }
-        .card h3 { margin: 0 0 14px; color: #FFF; font-size: 22px; font-weight: 850; letter-spacing: -0.5px; }
+        .card { padding: 28px 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); transition: 0.25s; }
+        .card:hover { transform: translateY(-3px); }
+        .card .icon { font-size: 20px; width: 48px; height: 48px; background: var(--accent-soft); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: var(--accent-text); margin-bottom: 18px; }
+        .card:nth-child(even) .icon { background: var(--accent-2-soft); }
+        .card h3 { margin: 0 0 14px; color: var(--text-strong); font-size: 21px; font-weight: 850; letter-spacing: -0.5px; }
         .card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-        .card li { font-size: 14px; color: #888; line-height: 1.55; }
+        .card li { font-size: 14px; color: var(--text); line-height: 1.55; }
 
-        pre { margin: 0; background: #0D1117; border: 1px solid #30363d; padding: 24px; border-radius: 16px; overflow-x: auto;
-          font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.6; color: #C9D1D9; }
+        pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); padding: 24px; border-radius: 20px; overflow-x: auto;
+          font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.6; color: var(--code-text); }
         pre code { background: none; color: inherit; padding: 0; border-radius: 0; font-size: inherit; }
-        .code-note { margin-top: 14px; font-size: 14px; color: #777; }
+        .code-note { margin-top: 14px; font-size: 14px; color: var(--muted); }
+        .code-note a { color: var(--accent-text); }
 
-        .open { margin: 70px auto 100px; max-width: 1120px; padding: 36px 40px; border-radius: 24px;
-          background: linear-gradient(135deg, rgba(34, 211, 238, 0.10), rgba(34, 211, 238, 0.02)); border: 1px solid rgba(34, 211, 238, 0.25); }
+        .open { margin: 72px auto 100px; max-width: 1120px; padding: 36px 40px; border-radius: 28px;
+          background: linear-gradient(135deg, var(--accent-soft), var(--accent-2-soft)); }
         .open h2 { font-size: 30px; margin-bottom: 12px; }
-        .open p { margin: 0; font-size: 16px; color: #999; line-height: 1.7; max-width: 760px; }
+        .open p { margin: 0; font-size: 16px; color: var(--text); line-height: 1.7; max-width: 760px; }
 
         @media (max-width: 1000px) {
           .hero { grid-template-columns: 1fr; }
-          .stage { max-width: 320px; grid-row: 1; }
+          .stage { max-width: 300px; grid-row: 1; }
           .cards { grid-template-columns: repeat(2, 1fr); }
           .flow { grid-template-columns: 1fr; }
           .arrow { transform: rotate(90deg); justify-self: center; }
         }
         @media (max-width: 768px) {
-          .hero { padding: 48px 20px 32px; }
+          .hero { padding: 40px 20px 32px; }
           .hero h1 { font-size: 38px; letter-spacing: -1.5px; }
           .hero p { font-size: 16px; }
-          .eyebrow { letter-spacing: 1.5px; font-size: 11px; padding: 7px 14px; margin-bottom: 24px; }
+          .eyebrow { letter-spacing: 1.5px; font-size: 11px; padding: 7px 14px; margin-bottom: 22px; }
           .facts { grid-template-columns: repeat(2, 1fr); padding: 0 20px; }
-          section { padding: 44px 20px 0; }
+          section { padding: 48px 20px 0; }
           h2 { font-size: 30px; }
           .cards { grid-template-columns: 1fr; }
-          .open { margin: 50px 16px 70px; padding: 24px 20px; }
+          .open { margin: 52px 16px 70px; padding: 26px 20px; }
         }
       </style>
 
@@ -194,7 +189,7 @@ export default (w: Window) => {
           </div>
         </div>
         <div class="stage" aria-hidden="true">
-          <div class="ring"></div><div class="sweep"></div>
+          <div class="blob"></div><div class="blob two"></div>
           <img src="assets/mascot.svg" alt="">
         </div>
       </div>
@@ -249,7 +244,7 @@ export default (w: Window) => {
         <div class="kicker">${t('First node', '첫 노드')}</div>
         <h2>${t('One node = one class.', '노드 하나 = 클래스 하나.')}</h2>
         <pre><code>${FIRST_NODE}</code></pre>
-        <div class="code-note">${t(`Full example and quick start in the <a style="color:#22D3EE" href="${repoUrl('srf')}" target="_blank" rel="noopener">srf README</a>.`, `전체 예제와 빠른 시작은 <a style="color:#22D3EE" href="${repoUrl('srf')}" target="_blank" rel="noopener">srf README</a> 에 있습니다.`)}</div>
+        <div class="code-note">${t(`Full example and quick start in the <a href="${repoUrl('srf')}" target="_blank" rel="noopener">srf README</a>.`, `전체 예제와 빠른 시작은 <a href="${repoUrl('srf')}" target="_blank" rel="noopener">srf README</a> 에 있습니다.`)}</div>
       </section>
 
       <div class="open">
