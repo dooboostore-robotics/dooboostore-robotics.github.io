@@ -20,6 +20,7 @@ w.document.addEventListener('DOMContentLoaded', async () => {
     appElement.connect({
       path: UrlUtils.getUrlPath(w.location) ?? '/',
       routeType: 'path',
+      scrollRestoration: true, // 뒤로 · 앞으로 가기는 보던 자리로 (README 처럼 늦게 오는 내용도 기다렸다가)
       container: container,
       window: w,
       onStartedLazyDefineComponent: [...pageFactories, ...componentFactories],

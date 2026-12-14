@@ -54,19 +54,26 @@ await step('lang + nav', async () => {
   if (!(await page.locator('app-ecosystem-page').count())) throw new Error('home CTA did not open the ecosystem');
 });
 
-// 스크롤: 링크로 들어가면 맨 위 (router.go), 브라우저 뒤로면 보던 자리 (브라우저 기본 복원 — 이동 전에 scrollTo(0,0) 을 부르면 깨진다)
+// 스크롤: 링크로 들어가면 맨 위 (router.go), 브라우저 뒤로 · 앞으로면 그 페이지에서 보던 자리 (router 의 scrollRestoration — README 가 늦게 와도)
 await step('scroll restore', async () => {
   await page.goto(origin + '/ecosystem'); await page.waitForTimeout(1500);
   await page.evaluate(() => window.scrollTo(0, 700)); await page.waitForTimeout(400);
-  const before = await page.evaluate(() => window.scrollY);
-  await page.locator('app-ecosystem-page .repo[data-path="/package/srf-nav"]').click(); await page.waitForTimeout(2500);
+  const card = page.locator('app-ecosystem-page .repo[data-path="/package/srf-nav"]');
+  await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(200);
+  const before = await page.evaluate(() => window.scrollY); // 클릭 직전 (Playwright 가 카드를 화면에 넣느라 스크롤할 수 있다)
+  await card.click(); await page.waitForTimeout(2500);
   const onLink = await page.evaluate(() => window.scrollY);
   if (onLink > 5) throw new Error(`link should open at the top, scrollY=${onLink}`);
+  await page.locator('app-package-detail-page .readme-content h1, app-package-detail-page .readme-content h2').first().waitFor();
   await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(400);
+  const readme = await page.evaluate(() => window.scrollY);
   await page.goBack(); await page.waitForTimeout(2500);
   const back = await page.evaluate(() => window.scrollY);
   if (Math.abs(back - before) > 10) throw new Error(`back should restore ${before}, got ${back}`);
-  // 앞으로 (README 페이지로) 는 브라우저 기본 복원이 README 가 오기 전에 일어나 맞지 않는다 — dooboostore-develop.github.io 와 같다 (그래서 보지 않는다)
+  await page.goForward(); await page.waitForTimeout(3500);
+  const forward = await page.evaluate(() => window.scrollY);
+  if (Math.abs(forward - readme) > 10) throw new Error(`forward should restore ${readme}, got ${forward}`);
+  console.log(`  scroll restore: before=${before} link=${onLink} back=${back} forward=${forward} (expected ${readme})`);
 });
 
 // 3) 구운 패키지 페이지에 직접 들어와도 README 의 mermaid 가 그림(svg)이 된다
