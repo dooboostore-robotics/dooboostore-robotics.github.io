@@ -25,7 +25,7 @@ export const REPO_GROUPS: RepoGroup[] = [
       { id: 'srf', icon: 'fa-terminal', public: true,
         en: 'The <code>srf</code> command and the docs — the place to start.',
         ko: '<code>srf</code> 명령과 문서 — 여기서 시작합니다.' },
-      { id: 'srf-engine', icon: 'fa-gears', public: false,
+      { id: 'srf-engine', icon: 'fa-gears', public: true,
         en: 'The core library: nodes, topics, timers, services, actions, parameters and TF. C++20, standard library only.',
         ko: '핵심 라이브러리: 노드·토픽·타이머·서비스·액션·파라미터·TF. C++20, 표준 라이브러리만.' },
     ],
@@ -33,32 +33,44 @@ export const REPO_GROUPS: RepoGroup[] = [
   {
     en: 'See & simulate', ko: '보기 · 시뮬레이션',
     repos: [
-      { id: 'srf-viz', icon: 'fa-display', public: false,
-        en: 'Viewers for srf robots — Qt (3D/2D), terminal (works over SSH) and web.',
-        ko: 'srf 로봇 뷰어 — Qt(3D/2D), 터미널(SSH 로도), 웹.' },
-      { id: 'srf-simulator', icon: 'fa-cube', public: false,
+      { id: 'srf-viz', icon: 'fa-display', public: true,
+        en: 'Viewers for srf robots — Qt (3D/2D), terminal (works over SSH) and web. Drivers and apps add their own panels as plugins.',
+        ko: 'srf 로봇 뷰어 — Qt(3D/2D), 터미널(SSH 로도), 웹. 드라이버와 앱이 자기 패널을 플러그인으로 붙입니다.' },
+      { id: 'srf-simulator', icon: 'fa-cube', public: true,
         en: 'A lightweight simulator (MuJoCo physics) that runs the same robot stack as the real robot. Same seed, same run.',
         ko: '실제 로봇과 같은 로봇 스택을 그대로 돌리는 가벼운 시뮬레이터(MuJoCo 물리). 같은 시드면 같은 결과.' },
     ],
   },
   {
+    en: 'Navigate & manipulate', ko: '주행 · 팔',
+    repos: [
+      { id: 'srf-nav', icon: 'fa-route', public: true,
+        en: 'Navigation on srf: occupancy maps, 2D SLAM, path planning and following, and Nav2-style actions.',
+        ko: 'srf 위의 주행: 점유 지도, 2D SLAM, 경로 계획·추종, Nav2 형식 액션.' },
+      { id: 'srf-manipulation', icon: 'fa-hand', public: true,
+        en: 'Arm planning on srf: kinematics, IK, collision-aware motion planning and MoveIt-style move groups.',
+        ko: 'srf 위의 팔 계획: 기구학, IK, 충돌을 피하는 동작 계획, MoveIt 형식 move group.' },
+    ],
+  },
+  {
     en: 'Bridge', ko: '브리지',
     repos: [
-      { id: 'ros2-bridge-srf', icon: 'fa-right-left', public: false,
+      { id: 'ros2-bridge-srf', icon: 'fa-right-left', public: true,
         en: 'Exchange topics, services and actions with ROS 2 nodes — when you want ROS, not because you have to.',
         ko: 'ROS 2 노드와 토픽·서비스·액션을 주고받습니다 — ROS 가 필요할 때만, 꼭 써야 해서가 아니라.' },
     ],
   },
   {
-    en: 'Hardware drivers', ko: '하드웨어 드라이버',
+    // 드라이버마다 노드 하나: 노드를 만들면 그 장치의 센서·제어가 매니저에 스스로 등록되고, 진단을 내고, viz 플러그인이 따라온다
+    en: 'Hardware drivers — one node each: it registers its sensors and controls, reports diagnostics and brings its viewer panels', ko: '하드웨어 드라이버 — 장치마다 노드 하나: 센서·제어를 스스로 등록하고, 진단을 내고, 뷰어 패널을 함께 줍니다',
     repos: [
-      { id: 'opencr-srf', icon: 'fa-microchip', public: false,
+      { id: 'opencr-srf', icon: 'fa-microchip', public: true,
         en: 'Driver for the ROBOTIS OpenCR 1.0 board, with its firmware — DYNAMIXEL wheels, a 4-joint arm with gripper, IMU and buzzer.',
         ko: 'ROBOTIS OpenCR 1.0 보드 드라이버와 펌웨어 — DYNAMIXEL 바퀴, 집게 달린 4관절 팔, IMU, 부저.' },
-      { id: 'lds03-srf', icon: 'fa-satellite-dish', public: false,
+      { id: 'lds03-srf', icon: 'fa-satellite-dish', public: true,
         en: 'Driver for the ROBOTIS LDS-03 2D lidar — 360 beams at 10 Hz, reconnects on unplug.',
         ko: 'ROBOTIS LDS-03 2D 라이다 드라이버 — 10 Hz 로 360 빔, 뽑았다 꽂아도 다시 연결.' },
-      { id: 'realsense-srf', icon: 'fa-camera', public: false,
+      { id: 'realsense-srf', icon: 'fa-camera', public: true,
         en: 'Driver for Intel RealSense D400 depth cameras — color and depth image topics. Tested on the D435.',
         ko: 'Intel RealSense D400 깊이 카메라 드라이버 — 컬러·깊이 이미지 토픽. D435 에서 시험.' },
     ],
@@ -87,7 +99,7 @@ export const HOME_META: PageMeta = {
 export const ECOSYSTEM_META: PageMeta = {
   path: '/ecosystem',
   title: 'Ecosystem — dooboostore-robotics',
-  description: 'The srf ecosystem: core engine, viewers, MuJoCo simulator, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense) and example robot apps.',
+  description: 'The srf ecosystem: core engine, viewers, MuJoCo simulator, navigation, arm planning, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense) and example robot apps.',
 };
 
 export const ROUTES = [HOME_META.path, ECOSYSTEM_META.path];

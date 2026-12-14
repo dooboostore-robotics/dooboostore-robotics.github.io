@@ -250,10 +250,10 @@ export default (w: Window) => {
       <div class="open">
         <div class="kicker">${t('Opening up', '하나씩 공개 중')}</div>
         <h2>${t('One repository at a time.', '저장소 하나씩.')}</h2>
-        <p lang="en"><b>${publicCount} of ${ALL_REPOS.length}</b> repositories are public today, starting with <b>srf</b> — the command and the docs.
-          The engine, viewers, simulator, bridge, drivers and examples follow. Issues in Korean or English are both welcome.</p>
-        <p lang="ko">지금은 <b>${ALL_REPOS.length}개 중 ${publicCount}개</b> 저장소가 공개되어 있습니다 — 명령과 문서가 담긴 <b>srf</b> 부터.
-          엔진·뷰어·시뮬레이터·브리지·드라이버·예제가 뒤따릅니다. <b>이슈는 한국어로 남겨도 돼요.</b></p>
+        <p lang="en"><b>${publicCount} of ${ALL_REPOS.length}</b> repositories are public today (v0.0.1) — the command, engine, viewers, simulator, navigation, arm planning, ROS 2 bridge and drivers.
+          The example robot apps follow. Start with <b>srf</b>. Issues in Korean or English are both welcome.</p>
+        <p lang="ko">지금은 <b>${ALL_REPOS.length}개 중 ${publicCount}개</b> 저장소가 공개되어 있습니다 (v0.0.1) — 명령·엔진·뷰어·시뮬레이터·주행·팔·ROS 2 브리지·드라이버.
+          예제 로봇 앱이 뒤따릅니다. <b>srf</b> 부터 시작하세요. <b>이슈는 한국어로 남겨도 돼요.</b></p>
         <div class="cta-row">
           <div class="btn primary" data-path="/ecosystem"><i class="fa-solid fa-layer-group"></i> ${t('See the ecosystem', '생태계 보기')}</div>
           <a class="btn" href="${ORG_URL}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> dooboostore-robotics</a>
