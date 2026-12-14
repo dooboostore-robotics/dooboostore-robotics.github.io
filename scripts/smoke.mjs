@@ -54,6 +54,23 @@ await step('lang + nav', async () => {
   if (!(await page.locator('app-ecosystem-page').count())) throw new Error('home CTA did not open the ecosystem');
 });
 
+// 스크롤: 링크로 들어가면 맨 위, 브라우저 뒤로 · 앞으로면 보던 자리
+await step('scroll restore', async () => {
+  await page.goto(origin + '/ecosystem'); await page.waitForTimeout(1500);
+  await page.evaluate(() => window.scrollTo(0, 700)); await page.waitForTimeout(400);
+  const before = await page.evaluate(() => window.scrollY);
+  await page.locator('app-ecosystem-page .repo[data-path="/package/srf-nav"]').click(); await page.waitForTimeout(2500);
+  const onLink = await page.evaluate(() => window.scrollY);
+  if (onLink > 5) throw new Error(`link should open at the top, scrollY=${onLink}`);
+  await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(400);
+  await page.goBack(); await page.waitForTimeout(2500);
+  const back = await page.evaluate(() => window.scrollY);
+  if (Math.abs(back - before) > 10) throw new Error(`back should restore ${before}, got ${back}`);
+  await page.goForward(); await page.waitForTimeout(3000);
+  const fwd = await page.evaluate(() => window.scrollY);
+  if (Math.abs(fwd - 900) > 10) throw new Error(`forward should restore 900, got ${fwd}`);
+});
+
 // 3) 구운 패키지 페이지에 직접 들어와도 README 의 mermaid 가 그림(svg)이 된다
 await step('mermaid on a pre-rendered page', async () => {
   await page.goto(origin + '/package/ros2-bridge-srf'); await page.waitForTimeout(4000);
