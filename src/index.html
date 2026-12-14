@@ -29,6 +29,7 @@
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;850&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
 
     <!-- 다국어 기본값(SSG=en). body[data-lang] 가 JS 에서 덮어쓴다. -->
     <style>
@@ -68,6 +69,31 @@
             font-variant: normal;
             text-rendering: auto;
             -webkit-font-smoothing: antialiased;
+        }
+
+        /* 패키지 페이지의 README (light DOM 이라 여기서 칠한다) */
+        .readme-content { line-height: 1.75; color: var(--text); font-size: 16px; word-break: keep-all; overflow-wrap: anywhere; }
+        .readme-content h1, .readme-content h2, .readme-content h3 { color: var(--text-strong); margin-top: 44px; margin-bottom: 18px; font-weight: 850; letter-spacing: -0.8px; }
+        .readme-content h1 { font-size: 40px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+        .readme-content h2 { font-size: 28px; border-left: 4px solid var(--accent); padding-left: 16px; }
+        .readme-content code:not(.hljs) { background: var(--accent-soft); color: var(--accent-text); padding: 2px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.88em; }
+        .readme-content pre { background: var(--code-bg); border: 1px solid var(--line); padding: 20px 22px; border-radius: 14px; overflow-x: auto; margin: 26px 0; }
+        .readme-content pre code.hljs { background: transparent; padding: 0; border-radius: 0; font-family: 'JetBrains Mono', monospace; font-size: 13.5px; color: var(--code-text); }
+        .readme-content a { color: var(--accent-text); text-decoration: none; font-weight: 600; }
+        .readme-content a:hover { text-decoration: underline; }
+        .readme-content table { border-collapse: collapse; width: 100%; margin: 22px 0; font-size: 14.5px; display: block; overflow-x: auto; }
+        .readme-content th, .readme-content td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
+        .readme-content th { background: var(--surface-2, var(--code-bg)); color: var(--text-strong); }
+        .readme-content img { max-width: 100%; border-radius: 10px; }
+        .readme-content blockquote { margin: 20px 0; padding: 8px 18px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; color: var(--text); }
+        .readme-content pre.mermaid { background: var(--surface); text-align: center; }
+        .loading-container { font-size: 18px; color: var(--muted); text-align: center; padding: 80px 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+        .error-container { color: #B4233C; padding: 32px; background: #FDF0F2; border: 1px solid #F5C7D0; border-radius: 12px; text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        @media (max-width: 768px) {
+          .readme-content h1 { font-size: 30px; margin-top: 30px; }
+          .readme-content h2 { font-size: 22px; padding-left: 12px; }
+          .readme-content pre { padding: 14px; border-radius: 10px; }
+          .readme-content { font-size: 15px; }
         }
     </style>
 </head>

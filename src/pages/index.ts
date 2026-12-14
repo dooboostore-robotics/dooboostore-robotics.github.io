@@ -1,7 +1,8 @@
 import { onConnectedSwcApp, elementDefine, subscribeSwcAppRouteChange, replaceChildren, onConnectedBodyShadow, innerHtmlLight } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { type RouterEventType, Router } from '@dooboostore/core-web';
 import HomePageFactory from './home';
 import EcosystemPageFactory from './ecosystem';
+import PackageDetailPageFactory from './package';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { DEVELOP_SITE_URL } from '@/data/repos';
 
@@ -28,6 +29,12 @@ export const rootRouterFactory = (w: Window) => {
     @innerHtmlLight
     ecosystemPage() {
       return `<app-ecosystem-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/package/{id}'])
+    @innerHtmlLight
+    packagePage(router: RouterEventType) {
+      return `<app-package-detail-page package-id="${router.pathData.id}" />`;
     }
 
     @subscribeSwcAppRouteChange(['/{tail:.*}'], { order: 999 })
@@ -81,4 +88,4 @@ export const rootRouterFactory = (w: Window) => {
   return tagName;
 };
 
-export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory];
+export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory];

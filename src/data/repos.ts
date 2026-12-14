@@ -86,7 +86,10 @@ export const REPO_GROUPS: RepoGroup[] = [
 ];
 
 export const ALL_REPOS = REPO_GROUPS.flatMap(g => g.repos);
+export const findRepo = (id?: string | null) => ALL_REPOS.find(r => r.id === id);
 export const repoUrl = (id: string) => `${ORG_URL}/${id}`;
+// README 안 상대 링크·이미지를 바꿀 기준 (utils/markdown)
+export const repoBase = (id: string) => ({ blob: `${ORG_URL}/${id}/blob/main`, raw: `https://raw.githubusercontent.com/${ORG_URL.replace('https://github.com/', '')}/${id}/main` });
 
 export type PageMeta = { path: string; title: string; description: string };
 
@@ -102,4 +105,14 @@ export const ECOSYSTEM_META: PageMeta = {
   description: 'The srf ecosystem: core engine, viewers, MuJoCo simulator, navigation, arm planning, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense) and example robot apps.',
 };
 
-export const ROUTES = [HOME_META.path, ECOSYSTEM_META.path];
+// 패키지 상세 — SSG 때 <head>에 그대로 박힌다 (README 첫 줄 설명은 en)
+export const repoMeta = (id: string): PageMeta => {
+  const r = findRepo(id);
+  return {
+    path: `/package/${id}`,
+    title: `${id} — dooboostore-robotics`,
+    description: (r?.en ?? `Documentation for ${id}.`).replace(/<[^>]+>/g, ''),
+  };
+};
+
+export const ROUTES = [HOME_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];

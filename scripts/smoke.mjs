@@ -52,6 +52,15 @@ await step('lang + nav', async () => {
   if (!(await page.locator('app-ecosystem-page').count())) throw new Error('home CTA did not open the ecosystem');
 });
 
+// 3) 생태계 카드 → 패키지 페이지 (README 가 그려져야 한다) → 돌아가기
+await step('package page', async () => {
+  await page.goto(origin + '/ecosystem'); await page.waitForTimeout(1500);
+  await page.locator('app-ecosystem-page .repo[data-path="/package/srf-engine"]').click(); await page.waitForTimeout(2500);
+  if (!(await page.locator('app-package-detail-page .readme-content h1, app-package-detail-page .readme-content h2').count())) throw new Error('README not rendered on /package/srf-engine');
+  await page.locator('app-package-detail-page #go-back').click(); await page.waitForTimeout(1000);
+  if (!(await page.locator('app-ecosystem-page .repo').count())) throw new Error('back button did not return to the ecosystem');
+});
+
 await browser.close();
 server.close();
 

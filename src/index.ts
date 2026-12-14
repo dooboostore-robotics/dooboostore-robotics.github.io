@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { defineSwcAppAll, SwcAppInterface } from '@dooboostore/simple-web-component';
 import { UrlUtils } from '@dooboostore/core';
+import { serviceFactories } from '@/services';
 import { pageFactories } from '@/pages';
 import { componentFactories } from '@/components';
 import defineShowcaseAppBody from '@/ShowcaseAppBody';
@@ -8,6 +9,9 @@ import defineShowcaseAppBody from '@/ShowcaseAppBody';
 const w = window;
 
 w.document.addEventListener('DOMContentLoaded', async () => {
+  const container = Symbol('container');
+  serviceFactories.forEach(s => s(container));
+
   await defineSwcAppAll(w);
   await defineShowcaseAppBody(w);
 
@@ -16,7 +20,7 @@ w.document.addEventListener('DOMContentLoaded', async () => {
     appElement.connect({
       path: UrlUtils.getUrlPath(w.location) ?? '/',
       routeType: 'path',
-      container: Symbol('container'),
+      container: container,
       window: w,
       onStartedLazyDefineComponent: [...pageFactories, ...componentFactories],
     });

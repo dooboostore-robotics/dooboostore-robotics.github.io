@@ -1,19 +1,17 @@
-import { attribute, elementDefine, innerHtml, onConnectedBefore, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
+import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
+import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
-import { ECOSYSTEM_META, REPO_GROUPS, SITE_URL, repoUrl, type Repo } from '@/data/repos';
+import { ECOSYSTEM_META, REPO_GROUPS, SITE_URL, type Repo } from '@/data/repos';
 import { t } from '@/utils/lang';
 
-// 공개된 저장소만 링크, 나머지는 이름 + "곧 공개"
-const card = (r: Repo) => {
-  const body = `
+// 카드마다 사이트 안 패키지 페이지(/package/<id>, README)로 간다. 공개 전 저장소는 "곧 공개"
+const card = (r: Repo) => `
+  <div class="repo${r.public ? ' public' : ''}" data-path="/package/${r.id}">
     <div class="head"><i class="fa-solid ${r.icon}"></i><span class="name">${r.id}</span>
       ${r.public ? `<span class="badge on">${t('Public', '공개')}</span>` : `<span class="badge">${t('Coming soon', '곧 공개')}</span>`}</div>
     <p>${t(r.en, r.ko)}</p>
-    ${r.public ? `<div class="go"><i class="fa-brands fa-github"></i> ${t('Open on GitHub', 'GitHub 에서 열기')} <i class="fa-solid fa-arrow-right"></i></div>` : ''}`;
-  return r.public
-    ? `<a class="repo public" href="${repoUrl(r.id)}" target="_blank" rel="noopener">${body}</a>`
-    : `<div class="repo">${body}</div>`;
-};
+    <div class="go"><i class="fa-solid fa-book-open"></i> ${t('Read the docs', '문서 보기')} <i class="fa-solid fa-arrow-right"></i></div>
+  </div>`;
 
 export default (w: Window) => {
   const tagName = 'app-ecosystem-page';
@@ -21,6 +19,22 @@ export default (w: Window) => {
 
   @elementDefine(tagName, { window: w })
   class EcosystemPage extends w.HTMLElement {
+    private router?: Router;
+
+    @onInitialize
+    onInit(router: Router) {
+      this.router = router;
+    }
+
+    @eventClickDelegate('[data-path]')
+    onNavigate(@matchedElement el: HTMLElement) {
+      const path = el.dataset.path;
+      if (path) {
+        window.scrollTo(0, 0);
+        this.router?.go(path);
+      }
+    }
+
     @onConnectedBefore
     @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
     @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
@@ -46,7 +60,7 @@ export default (w: Window) => {
         .lead { font-size: 18px; color: var(--text); line-height: 1.7; max-width: 760px; margin: 0 0 40px; }
         h2 { font-size: 13px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); margin: 44px 0 14px; }
         .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .repo { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line);
+        .repo { cursor: pointer; display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line);
           box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: 0.2s; }
         .repo.public { border-color: var(--accent); }
         .repo.public:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(16, 40, 36, 0.05), 0 14px 32px rgba(16, 40, 36, 0.10); }

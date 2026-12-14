@@ -1,0 +1,138 @@
+import { attribute, elementDefine, eventClickDelegate, innerHtml, innerHtmlLight, mutationObserver, onConnectedAfter, onConnectedBefore, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
+import { Inject } from '@dooboostore/simple-boot';
+import { Router } from '@dooboostore/core-web';
+import { createMarked, runMermaid } from '@/utils/markdown';
+import { RepositoryService } from '@/services/RepositoryService';
+import { findRepo, repoBase, repoMeta, repoUrl, SITE_URL } from '@/data/repos';
+import { GlobalStyle } from '@/styles/GlobalStyle';
+import { t } from '@/utils/lang';
+
+// 패키지(저장소) 상세: 한 줄 설명 + 저장소 링크 + 그 저장소 README (dooboostore-develop.github.io 의 package 페이지와 같은 구조)
+export default (w: Window) => {
+  const tagName = 'app-package-detail-page';
+  if (w.customElements.get(tagName)) return tagName;
+
+  @elementDefine(tagName, { window: w })
+  class PackageDetailPage extends w.HTMLElement {
+    @attribute('package-id')
+    private packageId?: string;
+    private router: Router;
+    private repoService: RepositoryService;
+
+    @onConnectedAfter
+    onconstructor(router: Router, @Inject(RepositoryService.SYMBOL) repoService: RepositoryService) {
+      this.router = router;
+      this.repoService = repoService;
+      this.loadPackage(this.packageId ?? '');
+    }
+
+    // SSG 때 서버에서 실행돼 패키지별 HTML의 <head>에 박힌다
+    @onConnectedBefore
+    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
+    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
+    setPageMeta() {
+      const meta = repoMeta(this.packageId ?? '');
+      return { title: meta.title, description: meta.description, url: SITE_URL + meta.path };
+    }
+
+    private loadPackage(id: string) {
+      this.renderHeader();
+      this.renderSummary(id);
+      this.renderExternalLinks(id);
+      this.fetchReadme(id);
+    }
+
+    @innerHtml('.header-actions', { root: 'shadow' })
+    renderHeader() {
+      return `<div class="back-btn" id="go-back"><i class="fa-solid fa-arrow-left"></i> ${t('Back to Ecosystem', '생태계로 돌아가기')}</div>`;
+    }
+
+    @innerHtml('.summary', { root: 'shadow' })
+    renderSummary(id: string) {
+      const repo = findRepo(id);
+      if (!repo) return '';
+      return `
+        <div class="pkg-name"><i class="fa-solid ${repo.icon}"></i> ${repo.id}</div>
+        <div class="pkg-tagline">${t(repo.en, repo.ko)}</div>`;
+    }
+
+    @innerHtml('.external-links', { root: 'shadow' })
+    renderExternalLinks(id: string) {
+      const repo = findRepo(id);
+      if (!repo?.public) return `<span class="soon"><i class="fa-solid fa-lock"></i> ${t('Coming soon — this repository is not public yet.', '곧 공개 — 아직 공개되지 않은 저장소입니다.')}</span>`;
+      return `
+        <a href="${repoUrl(id)}" target="_blank" rel="noopener" class="link-btn primary"><i class="fa-brands fa-github"></i> ${t('View Repository', '저장소 보기')}</a>
+        <a href="${repoUrl(id)}/issues" target="_blank" rel="noopener" class="link-btn"><i class="fa-solid fa-circle-dot"></i> ${t('Issues', '이슈')}</a>
+        <a href="${repoUrl(id)}/blob/main/CHANGELOG.md" target="_blank" rel="noopener" class="link-btn"><i class="fa-solid fa-clock-rotate-left"></i> ${t('Changelog', '변경 기록')}</a>`;
+    }
+
+    @innerHtmlLight({
+      fallback: () => `<div class="loading-container"><i class="fa-solid fa-circle-notch fa-spin"></i> <span lang="en">Fetching latest documentation...</span><span lang="ko">최신 문서를 가져오는 중...</span></div>`
+    })
+    async fetchReadme(id: string) {
+      const repo = findRepo(id);
+      if (!repo) return `<div class="error-container"><i class="fa-solid fa-circle-exclamation"></i> <span lang="en">Unknown package: ${id}</span><span lang="ko">없는 패키지: ${id}</span></div>`;
+      if (!repo.public) return '';
+      try {
+        const text = await this.repoService.getReadme(id);
+        return `<div class="readme-content">${createMarked(repoBase(id)).parse(text)}</div>`;
+      } catch (e) {
+        return `<div class="error-container"><i class="fa-solid fa-circle-exclamation"></i> <span lang="en">Failed to load documentation for ${id}</span><span lang="ko">${id} 문서를 불러오지 못했습니다</span></div>`;
+      }
+    }
+
+    // README가 늦게 들어오므로 DOM 삽입 시점에 mermaid 실행 (없으면 no-op, SSR no-op)
+    @mutationObserver('.readme-content', { childList: true, subtree: true, delegate: true })
+    async onReadmeRendered() {
+      await runMermaid(this);
+    }
+
+    @eventClickDelegate('#go-back')
+    onBack() {
+      window.scrollTo(0, 0);
+      this.router.go('/ecosystem');
+    }
+
+    @onConnectedBodyShadow
+    render() {
+      return `
+      <style>
+        ${GlobalStyle}
+        :host { display: block; background: var(--bg); min-height: 100vh; color: var(--text); font-family: 'Pretendard', sans-serif; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 60px 40px; word-break: keep-all; }
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; min-height: 40px; }
+        .back-btn { display: inline-flex; align-items: center; color: var(--muted); font-weight: 700; cursor: pointer; transition: 0.2s; gap: 8px; }
+        .back-btn:hover { color: var(--accent-text); transform: translateX(-6px); }
+        .summary { margin-bottom: 28px; }
+        .pkg-name { font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 12px; font-family: 'JetBrains Mono', monospace; }
+        .pkg-tagline { font-size: 30px; font-weight: 850; letter-spacing: -1px; color: var(--text-strong); line-height: 1.3; }
+        .pkg-tagline code { background: var(--accent-soft); color: var(--accent-text); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
+        .external-links { display: flex; gap: 12px; align-items: center; margin-bottom: 40px; padding: 20px; background: var(--surface); border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); flex-wrap: wrap; }
+        .link-btn { padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; border: 1px solid var(--line); font-size: 13px; display: flex; align-items: center; gap: 8px; transition: 0.2s; text-decoration: none; color: var(--text); background: var(--surface); }
+        .link-btn:hover { border-color: var(--accent); color: var(--accent-text); transform: translateY(-2px); }
+        .link-btn.primary { background: var(--accent); color: var(--accent-ink); border: none; }
+        .soon { color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        @media (max-width: 768px) {
+          .container { padding: 40px 20px 60px; }
+          .pkg-tagline { font-size: 24px; }
+          .external-links { flex-direction: column; align-items: stretch; }
+          .link-btn { justify-content: center; }
+        }
+      </style>
+      <div class="container">
+        <div class="header-actions"></div>
+        <div class="summary"></div>
+        <div class="external-links"></div>
+        <slot></slot>
+      </div>
+      `;
+    }
+  }
+  return tagName;
+};

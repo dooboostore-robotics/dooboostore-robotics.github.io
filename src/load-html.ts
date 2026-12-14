@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { defineSwcAppAll, SwcAppInterface } from '@dooboostore/simple-web-component';
 import { DomParser } from '@dooboostore/dom-parser';
+import { serviceFactories } from '@/services';
 import { pageFactories } from '@/pages';
 import { componentFactories } from '@/components';
 import defineShowcaseAppBody from '@/ShowcaseAppBody';
@@ -28,6 +29,7 @@ async function renderPage(route: string, template: string): Promise<string> {
   };
 
   const container = Symbol('container');
+  serviceFactories.forEach(s => s(container));
   await defineSwcAppAll(w);
   await defineShowcaseAppBody(w);
 
@@ -46,6 +48,10 @@ async function renderPage(route: string, template: string): Promise<string> {
       onChildrenRouteChanged: tick,
     } as any);
   });
+
+  // README 같은 비동기 fallback(.loading-container)이 실제 내용으로 바뀔 때까지 기다린다
+  for (let i = 0; i < 100 && w.document.querySelector('.loading-container'); i++) await new Promise(r => setTimeout(r, 100));
+  if (w.document.querySelector('.loading-container')) console.warn(`[load-html] still loading ${route}`);
 
   const html = '<!DOCTYPE html>\n' + w.document.documentElement.outerHTML;
   parser.destroy();

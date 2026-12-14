@@ -15,7 +15,12 @@
     "@dooboostore/core": "1.0.33",
     "@dooboostore/core-web": "1.0.15",
     "@dooboostore/dom-parser": "1.0.32",
+    "@dooboostore/simple-boot": "1.0.60",
     "@dooboostore/simple-web-component": "1.0.58",
+    "highlight.js": "^11.12.0",
+    "marked": "^12.0.2",
+    "marked-highlight": "^2.2.4",
+    "mermaid": "^12.4.1",
     "reflect-metadata": "^0.2.2"
   },
   "devDependencies": {
