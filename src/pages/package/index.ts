@@ -93,7 +93,6 @@ export default (w: Window) => {
 
     @eventClickDelegate('#go-back')
     onBack() {
-      window.scrollTo(0, 0);
       this.router.go('/ecosystem');
     }
 

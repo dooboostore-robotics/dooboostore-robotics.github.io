@@ -266,7 +266,6 @@ export default (w: Window) => {
     onNavigate(@matchedElement el: HTMLElement) {
       const path = el.dataset.path;
       if (path) {
-        window.scrollTo(0, 0);
         this.router?.go(path);
       }
     }
