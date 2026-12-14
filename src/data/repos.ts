@@ -76,6 +76,14 @@ export const REPO_GROUPS: RepoGroup[] = [
     ],
   },
   {
+    en: 'Robot learning data', ko: '로봇 학습 데이터',
+    repos: [
+      { id: 'data-studio', icon: 'fa-database', public: true,
+        en: 'Build and curate robot learning data — detection labels with model drafts (YOLO, Grounding DINO, SAM or your own detector over HTTP) reviewed by a person and exported as train/val/test; imitation-learning episodes and supervised datasets next. Works with any robot that writes its session folder format — no srf needed.',
+        ko: '로봇 학습 데이터를 만들고 다듬습니다 — 모델(YOLO · Grounding DINO · SAM · HTTP 로 붙인 자체 검출기)이 그린 검출 상자 초안을 사람이 고쳐 train/val/test 로 내보내고, 다음은 모방 학습 에피소드와 지도 학습 데이터. 세션 폴더 형식만 따르면 어떤 로봇이든 — srf 없이도.' },
+    ],
+  },
+  {
     en: 'Examples', ko: '예제',
     repos: [
       { id: 'srf-examples', icon: 'fa-robot', public: false,
@@ -102,7 +110,7 @@ export const HOME_META: PageMeta = {
 export const ECOSYSTEM_META: PageMeta = {
   path: '/ecosystem',
   title: 'Ecosystem — dooboostore-robotics',
-  description: 'The srf ecosystem: core engine, viewers, MuJoCo simulator, navigation, arm planning, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense) and example robot apps.',
+  description: 'The srf ecosystem: core engine, viewers, MuJoCo simulator, navigation, arm planning, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense), robot learning data tools and example robot apps.',
 };
 
 // 패키지 상세 — SSG 때 <head>에 그대로 박힌다 (README 첫 줄 설명은 en)
