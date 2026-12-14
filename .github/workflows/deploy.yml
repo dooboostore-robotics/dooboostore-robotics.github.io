@@ -1,0 +1,76 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        # 버전은 package.json 의 packageManager(pnpm@12.6.0)가 단일 기준.
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        run: pnpm run build
+
+      - name: Pre-render pages (SSG)
+        run: pnpm run load-html
+
+      - name: Verify SSG output (bundle.js must survive)
+        # SSG 가 <script src="/bundle.js"> 를 날려먹으면 버튼이 전부 죽는다. 깨진 산출물은 배포하지 않는다.
+        run: |
+          missing=$(grep -L 'bundle\.js' dist/*.html || true)
+          if [ -n "$missing" ]; then
+            echo "bundle.js script missing in:"
+            echo "$missing"
+            exit 1
+          fi
+          echo "OK: bundle.js present in all HTML"
+
+      - name: Install Chromium for smoke test
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Smoke test (click through the built site)
+        # 모든 페이지·언어 전환·이동을 실제 Chromium 으로 돌려 page error / console.error 가 있으면 배포 중단.
+        run: pnpm run smoke
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "dist"
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

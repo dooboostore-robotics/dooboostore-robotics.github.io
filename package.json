@@ -1,0 +1,33 @@
+{
+  "name": "dooboostore-robotics-site",
+  "version": "1.0.0",
+  "description": "dooboostore-robotics homepage — built with @dooboostore/simple-web-component",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@12.6.0",
+  "scripts": {
+    "dev": "webpack serve --mode development --config webpack.config.cjs",
+    "build": "webpack --mode production --config webpack.config.cjs",
+    "load-html": "webpack --config webpack.ssr.config.cjs && node dist-ssr/load-html.cjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@dooboostore/core": "1.0.33",
+    "@dooboostore/core-web": "1.0.15",
+    "@dooboostore/dom-parser": "1.0.32",
+    "@dooboostore/simple-web-component": "1.0.58",
+    "reflect-metadata": "^0.2.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "copy-webpack-plugin": "^12.0.2",
+    "html-webpack-plugin": "^5.6.3",
+    "playwright": "^1.63.0",
+    "ts-loader": "^9.5.1",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.2",
+    "webpack": "^5.93.0",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^5.2.0"
+  }
+}

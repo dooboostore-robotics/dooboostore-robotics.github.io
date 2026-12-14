@@ -1,0 +1,18 @@
+/**
+ * Global type augmentation for @dooboostore showcase
+ */
+declare global {
+  interface Window {
+    HTMLElement: typeof HTMLElement;
+    HTMLBodyElement: typeof HTMLBodyElement;
+    HTMLDivElement: typeof HTMLDivElement;
+    HTMLButtonElement: typeof HTMLButtonElement;
+    HTMLTemplateElement: typeof HTMLTemplateElement;
+    HTMLAnchorElement: typeof HTMLAnchorElement;
+    location: Location;
+    document: Document;
+    history: History;
+  }
+}
+
+export {};
