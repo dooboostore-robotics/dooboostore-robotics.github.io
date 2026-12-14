@@ -105,7 +105,7 @@ export default (w: Window) => {
             </style>
             <div class="nav">
                 <div class="logo-container" id="home" data-path="/">
-                    <img src="assets/dooboostore-robotics.svg" class="logo-img" alt="dooboostore-robotics logo">
+                    <img src="/assets/dooboostore-robotics.svg" class="logo-img" alt="dooboostore-robotics logo">
                     <div class="logo-text">
                         <span lang="en" class="brand-name">dooboostore<b class="dim">·robotics</b></span><span lang="ko" class="brand-name">두부가게<b class="dim">·로보틱스</b></span>
                     </div>

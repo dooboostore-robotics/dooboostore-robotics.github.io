@@ -1,4 +1,4 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, innerHtmlLight, mutationObserver, onConnectedAfter, onConnectedBefore, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
+import { attribute, elementDefine, eventClickDelegate, innerHtml, innerHtmlLight, onConnectedAfter, onConnectedBefore, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { Inject } from '@dooboostore/simple-boot';
 import { Router } from '@dooboostore/core-web';
 import { createMarked, runMermaid } from '@/utils/markdown';
@@ -25,6 +25,7 @@ export default (w: Window) => {
       this.repoService = repoService;
       this.loadPackage(this.packageId ?? '');
     }
+
 
     // SSG 때 서버에서 실행돼 패키지별 HTML의 <head>에 박힌다
     @onConnectedBefore
@@ -81,16 +82,13 @@ export default (w: Window) => {
       if (!repo.public) return '';
       try {
         const text = await this.repoService.getReadme(id);
+        // 이 값이 DOM 에 들어간 다음 차례에 mermaid 를 그린다 (SSR no-op). 프레임워크는 자기 렌더를 컴포넌트의 @mutationObserver 에 알리지 않아
+        // README 삽입을 관찰자로 잡을 수 없다 — 브라우저에서 확인 (2026-12-14). 클라이언트는 페이지 요소를 새로 만들어 README 를 다시 받는다
+        setTimeout(() => void runMermaid(this));
         return `<div class="readme-content">${createMarked(repoBase(id)).parse(text)}</div>`;
       } catch (e) {
         return `<div class="error-container"><i class="fa-solid fa-circle-exclamation"></i> <span lang="en">Failed to load documentation for ${id}</span><span lang="ko">${id} 문서를 불러오지 못했습니다</span></div>`;
       }
-    }
-
-    // README가 늦게 들어오므로 DOM 삽입 시점에 mermaid 실행 (없으면 no-op, SSR no-op)
-    @mutationObserver('.readme-content', { childList: true, subtree: true, delegate: true })
-    async onReadmeRendered() {
-      await runMermaid(this);
     }
 
     @eventClickDelegate('#go-back')

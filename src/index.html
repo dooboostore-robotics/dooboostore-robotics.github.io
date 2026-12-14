@@ -24,8 +24,8 @@
     <!-- Safari Polyfill (is="" support) -->
     <script src="https://unpkg.com/@ungap/custom-elements"></script>
 
-    <link rel="icon" type="image/svg+xml" href="assets/dooboostore-robotics.svg">
-    <link rel="icon" type="image/png" href="assets/avatar.png">
+    <link rel="icon" type="image/svg+xml" href="/assets/dooboostore-robotics.svg">
+    <link rel="icon" type="image/png" href="/assets/avatar.png">
 
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;850&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -87,6 +87,7 @@
         .readme-content img { max-width: 100%; border-radius: 10px; }
         .readme-content blockquote { margin: 20px 0; padding: 8px 18px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; color: var(--text); }
         .readme-content pre.mermaid { background: var(--surface); text-align: center; }
+        .readme-content pre.mermaid:not([data-processed]) { color: transparent; min-height: 200px; }   /* 그려지기 전 원문 숨김 */
         .loading-container { font-size: 18px; color: var(--muted); text-align: center; padding: 80px 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
         .error-container { color: #B4233C; padding: 32px; background: #FDF0F2; border: 1px solid #F5C7D0; border-radius: 12px; text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; }
         @media (max-width: 768px) {

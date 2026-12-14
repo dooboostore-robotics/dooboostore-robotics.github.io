@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: 'recursive'
 
       - name: Install pnpm
         # 버전은 package.json 의 packageManager(pnpm@12.6.0)가 단일 기준.
@@ -35,6 +37,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Build workspace packages
+        # @dooboostore/* come from the packages submodule (workspace:*), like dooboostore-develop.github.io
+        run: |
+          cd packages
+          pnpm install --frozen-lockfile
+          pnpm run build
+
       - name: Build site
         run: pnpm run build
 
@@ -44,7 +53,7 @@ jobs:
       - name: Verify SSG output (bundle.js must survive)
         # SSG 가 <script src="/bundle.js"> 를 날려먹으면 버튼이 전부 죽는다. 깨진 산출물은 배포하지 않는다.
         run: |
-          missing=$(grep -L 'bundle\.js' dist/*.html || true)
+          missing=$(grep -L 'bundle\.js' dist/*.html dist/package/*.html || true)
           if [ -n "$missing" ]; then
             echo "bundle.js script missing in:"
             echo "$missing"

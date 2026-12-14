@@ -190,7 +190,7 @@ export default (w: Window) => {
         </div>
         <div class="stage" aria-hidden="true">
           <div class="blob"></div><div class="blob two"></div>
-          <img src="assets/mascot.svg" alt="">
+          <img src="/assets/mascot.svg" alt="">
         </div>
       </div>
 

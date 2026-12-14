@@ -1,0 +1,17 @@
+packages:
+  - 'packages/@dooboostore/**'
+  # 빌드 결과물(dist/cjs/package.json 등)은 워크스페이스 패키지가 아니다
+  - '!packages/@dooboostore/**/dist/**'
+
+# pnpm 10+는 postinstall 스크립트 승인이 필요함. 미승인 시 ERR_PNPM_IGNORED_BUILDS로 설치 실패.
+# - esbuild: packages/*/build.mjs가 사용하므로 필수
+# - protobufjs: transitive 의존성, 무해
+# - canvas: prebuilt 바이너리 다운로드 방식이라 ubuntu 러너에서도 통과
+allowBuilds:
+  '@google/genai': set this to true or false
+  canvas: true
+  esbuild: true
+  protobufjs: true
+
+minimumReleaseAgeExclude:
+  - '@dooboostore/core@1.0.33'

@@ -35,6 +35,8 @@ page.on('console', m => {
   // 서드파티 리소스(폰트·CDN) 로드 실패는 우리 코드 문제가 아니라 제외
   if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) failures.push(`${where} — console.error: ${m.text().slice(0, 200)}`);
 });
+// 이 사이트의 파일(로고 · 그림 · 번들)이 404 면 실패 — 서브경로(/package/…)에서 상대 경로가 깨지는 것 같은
+page.on('response', r => { if (r.url().startsWith(origin) && r.status() >= 400) failures.push(`${where} — ${r.status()} ${r.url().slice(origin.length)}`); });
 const step = async (label, fn) => { where = label; try { await fn(); } catch (e) { failures.push(`${label} — ${e.message.split('\n')[0]}`); } };
 
 // 1) 사이트맵의 모든 페이지 직접 진입
@@ -52,11 +54,25 @@ await step('lang + nav', async () => {
   if (!(await page.locator('app-ecosystem-page').count())) throw new Error('home CTA did not open the ecosystem');
 });
 
-// 3) 생태계 카드 → 패키지 페이지 (README 가 그려져야 한다) → 돌아가기
+// 3) 구운 패키지 페이지에 직접 들어와도 README 의 mermaid 가 그림(svg)이 된다
+await step('mermaid on a pre-rendered page', async () => {
+  await page.goto(origin + '/package/ros2-bridge-srf'); await page.waitForTimeout(4000);
+  const raw = await page.locator('app-package-detail-page pre.mermaid').count();
+  const drawn = await page.locator('app-package-detail-page pre.mermaid svg').count();
+  if (raw && drawn < raw) throw new Error(`mermaid not rendered: ${drawn}/${raw}`);
+});
+
+// 4) 생태계 카드 → 패키지 페이지 (README 가 그려져야 한다) → 돌아가기
 await step('package page', async () => {
   await page.goto(origin + '/ecosystem'); await page.waitForTimeout(1500);
   await page.locator('app-ecosystem-page .repo[data-path="/package/srf-engine"]').click(); await page.waitForTimeout(2500);
   if (!(await page.locator('app-package-detail-page .readme-content h1, app-package-detail-page .readme-content h2').count())) throw new Error('README not rendered on /package/srf-engine');
+  // 사이트 안에서 옮겨 와도 (구운 HTML 없이 받은 README) mermaid 가 그림이 된다
+  await page.locator('app-package-detail-page #go-back').click(); await page.waitForTimeout(1000);
+  await page.locator('app-ecosystem-page .repo[data-path="/package/ros2-bridge-srf"]').click(); await page.waitForTimeout(4000);
+  const raw = await page.locator('app-package-detail-page pre.mermaid').count();
+  const drawn = await page.locator('app-package-detail-page pre.mermaid svg').count();
+  if (!raw || drawn < raw) throw new Error(`mermaid not rendered after navigation: ${drawn}/${raw}`);
   await page.locator('app-package-detail-page #go-back').click(); await page.waitForTimeout(1000);
   if (!(await page.locator('app-ecosystem-page .repo').count())) throw new Error('back button did not return to the ecosystem');
 });
