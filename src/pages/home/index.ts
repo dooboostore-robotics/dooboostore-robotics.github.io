@@ -97,7 +97,7 @@ export default (w: Window) => {
         .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
         .btn.primary:hover { filter: brightness(1.04); }
 
-        /* 주인공: 파스텔 동그라미 위에서 살짝 떠 있는 두부 로봇 */
+        /* 주인공: 파스텔 동그라미 위에서 살짝 떠 있는 두부(네모) 로봇 — 패널 머리 · 바이저 LED 눈 · 바퀴 받침 · 집게 팔 */
         .stage { position: relative; aspect-ratio: 1; max-width: 440px; width: 100%; justify-self: center; }
         .stage .blob { position: absolute; inset: 8%; border-radius: 50%; background: var(--accent-soft); }
         .stage .blob.two { inset: auto 4% 10% auto; width: 34%; height: 34%; background: var(--accent-2-soft); }

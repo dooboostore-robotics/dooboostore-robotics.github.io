@@ -1,28 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="56 56 400 400" role="img" aria-label="dooboostore-robotics"><title>dooboostore-robotics</title><defs>
-  <radialGradient id="haglow"><stop offset="0" stop-color="#22D3EE" stop-opacity="0.6"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
-  <linearGradient id="hatofu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF2"/><stop offset="1" stop-color="#FFF7E3"/></linearGradient>
-</defs><circle cx="366" cy="92" r="34" fill="url(#haglow)"/>
-<path d="M336 160 Q344 120 364 96" fill="none" stroke="#B98E63" stroke-width="7" stroke-linecap="round"/>
-<circle cx="366" cy="92" r="15" fill="#22D3EE" stroke="#0EA5C0" stroke-width="4"/>
-<circle cx="361" cy="87" r="5" fill="#FFFFFF"/><g fill="#B9C7D2" stroke="#B98E63" stroke-width="6">
-  <rect x="70" y="262" width="34" height="54" rx="17"/>
-  <rect x="408" y="262" width="34" height="54" rx="17"/>
+  <radialGradient id="glow"><stop offset="0" stop-color="#6FD6C2" stop-opacity="0.75"/><stop offset="1" stop-color="#6FD6C2" stop-opacity="0"/></radialGradient>
+  <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBFDFD"/><stop offset="1" stop-color="#DCE5E8"/></linearGradient>
+  <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E3138"/><stop offset="1" stop-color="#0F1C21"/></linearGradient>
+  <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EFF1"/><stop offset="1" stop-color="#C3CFD4"/></linearGradient>
+  <filter id="ledblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<!-- antenna -->
+<path d="M330 156 L344 104" stroke="#2B3A40" stroke-width="8" stroke-linecap="round"/>
+<circle cx="347" cy="94" r="26" fill="url(#glow)"/>
+<circle cx="347" cy="94" r="11" fill="#6FD6C2" stroke="#2B3A40" stroke-width="5"/>
+<!-- side sensor pods -->
+<g stroke="#2B3A40" stroke-width="7" stroke-linejoin="round">
+  <rect x="70" y="244" width="42" height="84" rx="14" fill="#C9D4D9"/>
+  <rect x="400" y="244" width="42" height="84" rx="14" fill="#C9D4D9"/>
 </g>
-<circle cx="87" cy="289" r="7" fill="#22D3EE"/><circle cx="425" cy="289" r="7" fill="#22D3EE"/><rect x="96" y="150" width="320" height="276" rx="96" fill="url(#hatofu)" stroke="#B98E63" stroke-width="8"/>
-<path d="M150 176 Q256 160 362 176" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
-<path d="M112 330 Q120 410 200 420 L312 420 Q392 410 400 330 Q396 400 312 412 L200 412 Q116 400 112 330 Z" fill="#F6E2BE" opacity="0.7"/><g stroke="#5FAE55" stroke-width="6" stroke-linejoin="round">
-  <path d="M256 156 C252 140 254 128 258 118" fill="none" stroke-linecap="round"/>
-  <ellipse cx="226" cy="132" rx="30" ry="16" transform="rotate(-28 226 132)" fill="#86CF6E"/>
-  <ellipse cx="288" cy="128" rx="30" ry="16" transform="rotate(24 288 128)" fill="#86CF6E"/>
-  <ellipse cx="258" cy="104" rx="16" ry="28" fill="#86CF6E"/>
-</g><g stroke="#5B6B78" stroke-width="6" stroke-linejoin="round">
-  <path d="M234 206 Q256 196 278 206" fill="none" stroke-linecap="round"/>
-  <rect x="166" y="190" width="70" height="38" rx="19" fill="#22D3EE"/>
-  <rect x="276" y="190" width="70" height="38" rx="19" fill="#22D3EE"/>
-</g>
-<path d="M180 202 L198 202 M290 202 L308 202" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><ellipse cx="196" cy="288" rx="30" ry="36" fill="#4A3426"/>
-<ellipse cx="316" cy="288" rx="30" ry="36" fill="#4A3426"/>
-
-<circle cx="186" cy="274" r="12" fill="#FFFFFF"/><circle cx="306" cy="274" r="12" fill="#FFFFFF"/>
-<circle cx="207" cy="302" r="5" fill="#FFFFFF"/><circle cx="327" cy="302" r="5" fill="#FFFFFF"/><ellipse cx="156" cy="338" rx="26" ry="15" fill="#FFAFAF" opacity="0.85"/>
-<ellipse cx="356" cy="338" rx="26" ry="15" fill="#FFAFAF" opacity="0.85"/><path d="M238 330 q9 11 18 0 q9 11 18 0" fill="none" stroke="#4A3426" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<g fill="#2B3A40"><rect x="82" y="262" width="18" height="6" rx="3"/><rect x="82" y="276" width="18" height="6" rx="3"/><rect x="82" y="290" width="18" height="6" rx="3"/>
+<rect x="412" y="262" width="18" height="6" rx="3"/><rect x="412" y="276" width="18" height="6" rx="3"/><rect x="412" y="290" width="18" height="6" rx="3"/></g>
+<!-- head shell (tofu block) -->
+<rect x="104" y="150" width="304" height="268" rx="64" fill="url(#shell)" stroke="#2B3A40" stroke-width="8"/>
+<path d="M104 368 L408 368" stroke="#2B3A40" stroke-width="4" opacity="0.25"/>
+<path d="M142 176 L370 176" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+<!-- screws -->
+<g fill="#9AAAB2"><circle cx="138" cy="392" r="6"/><circle cx="374" cy="392" r="6"/></g>
+<!-- visor -->
+<rect x="140" y="214" width="232" height="128" rx="40" fill="url(#visor)" stroke="#2B3A40" stroke-width="7"/>
+<path d="M162 232 Q200 224 236 228" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.18" fill="none"/>
+<!-- LED eyes -->
+<g filter="url(#ledblur)" opacity="0.8"><rect x="184" y="252" width="42" height="54" rx="16" fill="#6FD6C2"/><rect x="286" y="252" width="42" height="54" rx="16" fill="#6FD6C2"/></g>
+<rect x="190" y="258" width="30" height="42" rx="12" fill="#A8F0E2"/>
+<rect x="292" y="258" width="30" height="42" rx="12" fill="#A8F0E2"/>
+<!-- status bar -->
+<g fill="#6FD6C2"><rect x="232" y="318" width="12" height="6" rx="3"/><rect x="250" y="318" width="12" height="6" rx="3" opacity="0.6"/><rect x="268" y="318" width="12" height="6" rx="3" opacity="0.3"/></g>
+</svg>
