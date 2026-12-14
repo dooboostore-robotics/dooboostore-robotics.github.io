@@ -86,7 +86,7 @@ export const REPO_GROUPS: RepoGroup[] = [
   {
     en: 'Examples', ko: '예제',
     repos: [
-      { id: 'srf-examples', icon: 'fa-robot', public: false,
+      { id: 'srf-examples', icon: 'fa-robot', public: true,
         en: 'Example robot apps: a TurtleBot3 + OpenMANIPULATOR-X recycling-sorting robot, and a base TurtleBot3 workspace.',
         ko: '예제 로봇 앱: TurtleBot3 + OpenMANIPULATOR-X 재활용 분류 로봇, 기본 TurtleBot3 워크스페이스.' },
     ],
