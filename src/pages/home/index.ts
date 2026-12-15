@@ -36,9 +36,9 @@ const PHILOSOPHY: Array<{ icon: string; name: [string, string]; points: Array<[s
 ];
 
 // srf README 의 "First node" 에서 노드 부분만
-const FIRST_NODE = hljs.highlight(`class Talker : public srf_engine::Node {
+const FIRST_NODE = hljs.highlight(`class TalkerNode : public srf_engine::Node {
  public:
-  explicit Talker(srf_engine::Context& context) : Node(context, "talker") {
+  explicit TalkerNode(srf_engine::Context& context) : Node(context, "talker") {
     rate_ = declare_parameter<double>("rate", 10.0, [](double hz) { return hz > 0.0; });
     chatter_ = create_publisher<srf_engine::msgs::String>("chatter");
     timer_ = create_timer(1.0 / rate_.value(), [this] {
