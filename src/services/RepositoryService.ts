@@ -8,6 +8,8 @@ export namespace RepositoryService {
 
 export interface RepositoryService {
   getReadme(repoId: string): Promise<string>;
+  // 한국어 README (README_KO.md). 없으면 null
+  getReadmeKo(repoId: string): Promise<string | null>;
 }
 
 export default (container: symbol): ConstructorType<any> => {
@@ -27,6 +29,15 @@ export default (container: symbol): ConstructorType<any> => {
         }
       }
       throw new Error(`Could not find README for ${repoId}`);
+    }
+
+    async getReadmeKo(repoId: string): Promise<string | null> {
+      try {
+        const response = await fetch(`${this.rawBaseUrl}/${repoId}/main/README_KO.md`);
+        return response.ok ? await response.text() : null;
+      } catch (e) {
+        return null;
+      }
     }
   }
 

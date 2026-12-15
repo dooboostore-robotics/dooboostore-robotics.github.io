@@ -81,11 +81,15 @@ export default (w: Window) => {
       if (!repo) return `<div class="error-container"><i class="fa-solid fa-circle-exclamation"></i> <span lang="en">Unknown package: ${id}</span><span lang="ko">없는 패키지: ${id}</span></div>`;
       if (!repo.public) return '';
       try {
-        const text = await this.repoService.getReadme(id);
+        const [en, ko] = await Promise.all([this.repoService.getReadme(id), this.repoService.getReadmeKo(id)]);
+        // README 맨 위의 언어 전환 줄은 사이트 언어 버튼이 대신한다
+        const strip = (s: string) => s.replace(/^\s*(English|\[English\]\(README\.md\))\s*·\s*(\[한국어\]\(README_KO\.md\)|한국어)\s*\n+/, '');
+        const marked = createMarked(repoBase(id));
         // 이 값이 DOM 에 들어간 다음 차례에 mermaid 를 그린다 (SSR no-op). 프레임워크는 자기 렌더를 컴포넌트의 @mutationObserver 에 알리지 않아
         // README 삽입을 관찰자로 잡을 수 없다 — 브라우저에서 확인 (2026-12-14). 클라이언트는 페이지 요소를 새로 만들어 README 를 다시 받는다
         setTimeout(() => void runMermaid(this));
-        return `<div class="readme-content">${createMarked(repoBase(id)).parse(text)}</div>`;
+        // 한국어 README 가 없으면 한국어 화면에도 영어 README
+        return `<div class="readme-content" lang="en">${marked.parse(strip(en))}</div><div class="readme-content" lang="ko">${marked.parse(strip(ko ?? en))}</div>`;
       } catch (e) {
         return `<div class="error-container"><i class="fa-solid fa-circle-exclamation"></i> <span lang="en">Failed to load documentation for ${id}</span><span lang="ko">${id} 문서를 불러오지 못했습니다</span></div>`;
       }

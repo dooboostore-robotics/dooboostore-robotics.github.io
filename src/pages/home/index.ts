@@ -250,9 +250,9 @@ export default (w: Window) => {
       <div class="open">
         <div class="kicker">${t('Open source', '오픈소스')}</div>
         <h2>${t('Every repository is public.', '모든 저장소가 공개되어 있습니다.')}</h2>
-        <p lang="en"><b>${publicCount} of ${ALL_REPOS.length}</b> repositories are public (v0.0.1) — the command, engine, viewers, simulator, navigation, arm planning, ROS 2 bridge, drivers, the data studio and the example robot apps.
+        <p lang="en"><b>${publicCount} of ${ALL_REPOS.length}</b> repositories are public (v0.0.1) — the command, engine, TF, localization, SLAM, maps, scheduler, system agent, viewers, simulator, navigation, arm planning, ROS 2 bridge, drivers, the data studio and the example robot apps.
           Start with <b>srf-examples</b> to run a whole robot in the simulator, or <b>srf</b> for the framework. Issues in Korean or English are both welcome.</p>
-        <p lang="ko">지금은 <b>${ALL_REPOS.length}개 중 ${publicCount}개</b> 저장소가 공개되어 있습니다 (v0.0.1) — 명령·엔진·뷰어·시뮬레이터·주행·팔·ROS 2 브리지·드라이버·데이터 스튜디오·예제 로봇 앱.
+        <p lang="ko">지금은 <b>${ALL_REPOS.length}개 중 ${publicCount}개</b> 저장소가 공개되어 있습니다 (v0.0.1) — 명령·엔진·TF·위치 추정·SLAM·지도·스케줄러·시스템 에이전트·뷰어·시뮬레이터·주행·팔·ROS 2 브리지·드라이버·데이터 스튜디오·예제 로봇 앱.
           시뮬레이터에서 로봇 하나를 통째로 돌려 보려면 <b>srf-examples</b>, 프레임워크부터 보려면 <b>srf</b> 부터. <b>이슈는 한국어로 남겨도 돼요.</b></p>
         <div class="cta-row">
           <div class="btn primary" data-path="/ecosystem"><i class="fa-solid fa-layer-group"></i> ${t('See the ecosystem', '생태계 보기')}</div>

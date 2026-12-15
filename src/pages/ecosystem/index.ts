@@ -77,8 +77,8 @@ export default (w: Window) => {
       <div class="wrap">
         <div class="kicker">${t('Ecosystem', '생태계')}</div>
         <h1>${t('Everything around srf.', 'srf 를 둘러싼 모든 것.')}</h1>
-        <p class="lead" lang="en">A small core, and separate repositories for everything you attach to it — viewers, the simulator, navigation and arm planning, the ROS 2 bridge, hardware drivers, a studio for robot learning data and example robots. Each driver is one node to create; swap it for a simulator stand-in and the rest of the robot doesn't change.</p>
-        <p class="lead" lang="ko">작은 코어, 그리고 거기에 붙이는 것마다 따로인 저장소 — 뷰어, 시뮬레이터, 주행·팔, ROS 2 브리지, 하드웨어 드라이버, 로봇 학습 데이터 스튜디오, 예제 로봇. 드라이버는 만들 노드 하나이고, 시뮬레이터 대역으로 바꿔 끼워도 로봇의 나머지는 그대로입니다.</p>
+        <p class="lead" lang="en">A small core, and separate repositories for everything you attach to it — TF, localization and SLAM, maps, a scheduler, a system agent, viewers, the simulator, navigation and arm planning, the ROS 2 bridge, hardware drivers, a studio for robot learning data and example robots. Each driver is one node to create; swap it for a simulator stand-in and the rest of the robot doesn't change.</p>
+        <p class="lead" lang="ko">작은 코어, 그리고 거기에 붙이는 것마다 따로인 저장소 — TF·위치 추정·SLAM, 지도, 스케줄러, 시스템 에이전트, 뷰어, 시뮬레이터, 주행·팔, ROS 2 브리지, 하드웨어 드라이버, 로봇 학습 데이터 스튜디오, 예제 로봇. 드라이버는 만들 노드 하나이고, 시뮬레이터 대역으로 바꿔 끼워도 로봇의 나머지는 그대로입니다.</p>
         ${REPO_GROUPS.map(g => `<h2>${t(g.en, g.ko)}</h2><div class="grid">${g.repos.map(card).join('')}</div>`).join('')}
       </div>
       `;

@@ -26,8 +26,17 @@ export const REPO_GROUPS: RepoGroup[] = [
         en: 'The <code>srf</code> command and the docs — the place to start.',
         ko: '<code>srf</code> 명령과 문서 — 여기서 시작합니다.' },
       { id: 'srf-engine', icon: 'fa-gears', public: true,
-        en: 'The core library: nodes, topics, timers, services, actions, parameters and TF. C++20, standard library only.',
-        ko: '핵심 라이브러리: 노드·토픽·타이머·서비스·액션·파라미터·TF. C++20, 표준 라이브러리만.' },
+        en: 'The core library: nodes, topics, timers, services, actions, parameters, the peer network and hardware control. C++20, standard library only.',
+        ko: '핵심 라이브러리: 노드·토픽·타이머·서비스·액션·파라미터·피어 네트워크·하드웨어 제어. C++20, 표준 라이브러리만.' },
+      { id: 'srf-tf', icon: 'fa-diagram-project', public: true,
+        en: 'Coordinate transforms (TF): the frame tree buffer, listener and broadcasters, robot_state_publisher (URDF → TF) and tf_echo.',
+        ko: '좌표 변환(TF): 프레임 트리 버퍼·리스너·브로드캐스터, robot_state_publisher(URDF → TF), tf_echo.' },
+      { id: 'srf-system-agent', icon: 'fa-server', public: true,
+        en: 'The node on the robot\'s OS: CPU, memory, temperature and GPU on diagnostics, commands and terminals for the web viewer.',
+        ko: '로봇 OS 위의 노드: CPU·메모리·온도·GPU 를 diagnostics 로, 웹 뷰어용 명령 실행과 터미널.' },
+      { id: 'srf-scheduler', icon: 'fa-calendar-days', public: true,
+        en: 'Run robot tasks on a cron schedule ("sort the recycling every day at 9"). Jobs and run logs persist to files.',
+        ko: '로봇 작업을 cron 일정으로 실행합니다 ("매일 9시에 재활용 분류"). 작업과 실행 기록은 파일로 남습니다.' },
     ],
   },
   {
@@ -45,8 +54,17 @@ export const REPO_GROUPS: RepoGroup[] = [
     en: 'Navigate & manipulate', ko: '주행 · 팔',
     repos: [
       { id: 'srf-nav', icon: 'fa-route', public: true,
-        en: 'Navigation on srf: occupancy maps, 2D SLAM, path planning and following, and Nav2-style actions.',
-        ko: 'srf 위의 주행: 점유 지도, 2D SLAM, 경로 계획·추종, Nav2 형식 액션.' },
+        en: 'Navigation on srf: costmaps, path planning and following, behaviors, map server and Nav2-style actions.',
+        ko: 'srf 위의 주행: costmap, 경로 계획·추종, 행동, 지도 서버, Nav2 형식 액션.' },
+      { id: 'srf-localization', icon: 'fa-location-crosshairs', public: true,
+        en: 'Where the robot is: wheel odometry and an odometry + IMU EKF.',
+        ko: '로봇이 어디 있는지: 바퀴 오도메트리와 오도메트리 + IMU EKF.' },
+      { id: 'srf-cartographer', icon: 'fa-map-location-dot', public: true,
+        en: '2D SLAM: scan matching against a probability grid, map → odom correction, mapping and localization modes.',
+        ko: '2D SLAM: 확률 격자에 스캔 매칭, map → odom 보정, 지도 작성·위치 추정 모드.' },
+      { id: 'srf-map', icon: 'fa-map', public: true,
+        en: 'Map files (nav2 format) and named markers and keepout / speed zones on the map.',
+        ko: '지도 파일(nav2 형식)과 지도 위 이름 붙은 마커, 진입 금지·속도 제한 구역.' },
       { id: 'srf-manipulation', icon: 'fa-hand', public: true,
         en: 'Arm planning on srf: kinematics, IK, collision-aware motion planning and MoveIt-style move groups.',
         ko: 'srf 위의 팔 계획: 기구학, IK, 충돌을 피하는 동작 계획, MoveIt 형식 move group.' },
@@ -110,7 +128,7 @@ export const HOME_META: PageMeta = {
 export const ECOSYSTEM_META: PageMeta = {
   path: '/ecosystem',
   title: 'Ecosystem — dooboostore-robotics',
-  description: 'The srf ecosystem: core engine, viewers, MuJoCo simulator, navigation, arm planning, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense), robot learning data tools and example robot apps.',
+  description: 'The srf ecosystem: core engine, TF, localization, SLAM, maps, scheduler, system agent, viewers, MuJoCo simulator, navigation, arm planning, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense), robot learning data tools and example robot apps.',
 };
 
 // 패키지 상세 — SSG 때 <head>에 그대로 박힌다 (README 첫 줄 설명은 en)
