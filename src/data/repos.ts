@@ -72,6 +72,14 @@ export const REPO_GROUPS: RepoGroup[] = [
     ],
   },
   {
+    en: 'Perception', ko: '인식',
+    repos: [
+      { id: 'srf-point-cloud-reconstruction', icon: 'fa-cubes-stacked', public: true, shot: '/assets/tools/point-cloud-reconstruction-tsdf.jpg',
+        en: '3D reconstruction from point clouds, in the spirit of nvblox: a TSDF map built from the camera\'s point cloud on the GPU through OpenCL (cuda → gpu → mps, else the cpu), the objects on the floor published as 3D markers, and the robot\'s own body (arm and gripper included) filtered out with its URDF. A library only: point cloud and TF in, topics out — it draws nothing.',
+        ko: '포인트 클라우드로 하는 3D 재구성, nvblox 처럼: 카메라 포인트 클라우드로 TSDF 지도를 OpenCL 로 GPU 에서 만들고(cuda → gpu → mps, 안 되면 cpu), 바닥 위 물체를 3D 마커로 내며, 로봇 자기 몸(팔·집게까지)은 URDF 로 걸러 냅니다. 라이브러리만: 포인트 클라우드와 TF 를 받아 토픽을 냅니다 — 그리는 것은 없습니다.' },
+    ],
+  },
+  {
     en: 'Bridge', ko: '브리지',
     repos: [
       { id: 'ros2-bridge-srf', icon: 'fa-right-left', public: true,
@@ -147,7 +155,7 @@ export const TOOLS_META: PageMeta = {
 export const ECOSYSTEM_META: PageMeta = {
   path: '/ecosystem',
   title: 'Ecosystem — dooboostore-robotics',
-  description: 'The srf ecosystem: core engine, TF, localization, SLAM, maps, scheduler, system agent, viewers, MuJoCo simulator, navigation, arm planning, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense), robot learning data tools and example robot apps.',
+  description: 'The srf ecosystem: core engine, TF, localization, SLAM, maps, scheduler, system agent, viewers, MuJoCo simulator, navigation, arm planning, 3D reconstruction from point clouds, ROS 2 bridge, hardware drivers (OpenCR, LDS-03, RealSense), robot learning data tools and example robot apps.',
 };
 
 // 패키지 상세 — SSG 때 <head>에 그대로 박힌다 (README 첫 줄 설명은 en)
