@@ -3,7 +3,7 @@ import type { SwcAppMessage } from "@dooboostore/simple-web-component";
 import type { RouterEventType } from "@dooboostore/core-web";
 import { LANG_CHANGED, type Lang } from "@/utils/lang";
 import {GlobalStyle} from "@/styles/GlobalStyle";
-import { ORG_URL, DEVELOP_SITE_URL, repoUrl } from "@/data/repos";
+import { ORG_URL, ALL_REPOS, repoUrl } from "@/data/repos";
 
 export default (w: Window) => {
     const tagName = 'app-header';
@@ -60,7 +60,7 @@ export default (w: Window) => {
                     position: absolute; top: calc(100% + 8px); right: 0; min-width: 250px;
                     background: var(--surface); box-shadow: var(--shadow);
                     border: 1px solid var(--line); border-radius: 12px; padding: 6px;
-                    z-index: 10001;
+                    z-index: 10001; max-height: calc(100vh - 100px); overflow-y: auto;
                 }
                 app-header .dev.open .dev-menu { display: block; }
                 app-header .dev-opt { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: 14px; font-weight: 700; }
@@ -88,16 +88,16 @@ export default (w: Window) => {
                 app-header .lang-opt:hover { color: var(--text-strong); background: var(--surface-2); }
                 app-header .lang-opt.active { color: var(--text-strong); }
 
+                @media (max-width: 1024px) {
+                    app-header .links { gap: 28px; }
+                    app-header .links span { font-size: 0; }
+                    app-header .links i { font-size: 22px; margin-right: 0; }
+                }
                 @media (max-width: 768px) {
                     app-header .nav { padding: 0 16px; }
                     app-header .logo-text { display: none; }
-                    app-header .links { gap: 18px; }
+                    app-header .links { gap: 18px; flex: 1; justify-content: space-evenly; }
                     app-header .lang { margin-right: 0; }
-                }
-                @media (max-width: 640px) {
-                    app-header .links { gap: 14px; font-size: 11px; white-space: nowrap; }
-                    app-header .links span { flex-direction: column; gap: 3px; }
-                    app-header .links i { margin-right: 0; font-size: 17px; }
                 }
                 @media (max-width: 380px) {
                     app-header .links { gap: 12px; }
@@ -129,9 +129,7 @@ export default (w: Window) => {
                         </div>
                         <div class="dev-menu">
                             <a class="dev-opt" href="${ORG_URL}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>GitHub<small>dooboostore-robotics</small></a>
-                            <a class="dev-opt" href="${repoUrl('srf')}" target="_blank" rel="noopener"><i class="fa-solid fa-robot"></i>srf<small>docs · code</small></a>
-                            <a class="dev-opt" href="${repoUrl('srf')}/issues" target="_blank" rel="noopener"><i class="fa-regular fa-comment"></i>Issues<small>bugs · ideas</small></a>
-                            <a class="dev-opt" href="${DEVELOP_SITE_URL}" target="_blank" rel="noopener"><i class="fa-solid fa-code"></i>dooboostore-develop<small>web · TS</small></a>
+                            ${ALL_REPOS.filter(r => r.public).map(r => `<a class="dev-opt" href="${repoUrl(r.id)}" target="_blank" rel="noopener"><i class="fa-solid ${r.icon}"></i>${r.id}</a>`).join('')}
                         </div>
                     </div>
                     <div class="lang" id="lang-menu">
