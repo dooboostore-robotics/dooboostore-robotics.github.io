@@ -3,6 +3,10 @@ import { attribute, elementDefine, innerHtml, matchedElement, onConnectedBefore,
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { ALL_REPOS, HOME_META, ORG_URL, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
+import hljs from 'highlight.js/lib/core';
+import cpp from 'highlight.js/lib/languages/cpp';
+
+hljs.registerLanguage('cpp', cpp);
 
 // 숫자는 srf README(Philosophy) 기준 — README 가 바뀌면 같이 고칠 것
 const FACTS: Array<{ v: string; l: [string, string] }> = [
@@ -32,17 +36,17 @@ const PHILOSOPHY: Array<{ icon: string; name: [string, string]; points: Array<[s
 ];
 
 // srf README 의 "First node" 에서 노드 부분만
-const FIRST_NODE = `class Talker : public srf_engine::Node {
+const FIRST_NODE = hljs.highlight(`class Talker : public srf_engine::Node {
  public:
   explicit Talker(srf_engine::Context& context) : Node(context, "talker") {
-    rate_ = declare_parameter&lt;double&gt;("rate", 10.0, [](double hz) { return hz &gt; 0.0; });
-    chatter_ = create_publisher&lt;srf_engine::msgs::String&gt;("chatter");
+    rate_ = declare_parameter<double>("rate", 10.0, [](double hz) { return hz > 0.0; });
+    chatter_ = create_publisher<srf_engine::msgs::String>("chatter");
     timer_ = create_timer(1.0 / rate_.value(), [this] {
       chatter_.publish(srf_engine::msgs::String{"hello " + std::to_string(count_++)});  // no lock needed
     });
   }
   // ...
-};`;
+};`, { language: 'cpp' }).value;
 
 export default (w: Window) => {
   const tagName = 'app-home-page';
@@ -74,6 +78,7 @@ export default (w: Window) => {
     render() {
       const publicCount = ALL_REPOS.filter(r => r.public).length;
       return `
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
       <style>
         ${GlobalStyle}
         :host { display: block; background: var(--bg); min-height: 100vh; color: var(--text); font-family: 'Pretendard', sans-serif; overflow-x: hidden; word-break: keep-all; }
@@ -140,6 +145,7 @@ export default (w: Window) => {
         pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); padding: 24px; border-radius: 20px; overflow-x: auto;
           font-family: 'JetBrains Mono', monospace; font-size: 13.5px; line-height: 1.6; color: var(--code-text); }
         pre code { background: none; color: inherit; padding: 0; border-radius: 0; font-size: inherit; }
+        pre code.hljs { background: transparent; padding: 0; }
         .code-note { margin-top: 14px; font-size: 14px; color: var(--muted); }
         .code-note a { color: var(--accent-text); }
 
@@ -243,7 +249,7 @@ export default (w: Window) => {
       <section>
         <div class="kicker">${t('First node', '첫 노드')}</div>
         <h2>${t('One node = one class.', '노드 하나 = 클래스 하나.')}</h2>
-        <pre><code>${FIRST_NODE}</code></pre>
+        <pre><code class="hljs language-cpp">${FIRST_NODE}</code></pre>
         <div class="code-note">${t(`Full example and quick start in the <a href="${repoUrl('srf')}" target="_blank" rel="noopener">srf README</a>.`, `전체 예제와 빠른 시작은 <a href="${repoUrl('srf')}" target="_blank" rel="noopener">srf README</a> 에 있습니다.`)}</div>
       </section>
 
