@@ -88,7 +88,11 @@
         .readme-content a:hover { text-decoration: underline; }
         .readme-content table { border-collapse: collapse; width: 100%; margin: 22px 0; font-size: 14.5px; display: block; overflow-x: auto; }
         .readme-content th, .readme-content td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
-        .readme-content th { background: var(--surface-2, var(--code-bg)); color: var(--text-strong); }
+        .readme-content th { background: var(--surface-2, var(--code-bg)); color: var(--text-strong); white-space: nowrap; }
+        /* 좁은 화면에서 칸이 글자 하나씩 찌부되지 않게 — 넘치면 표가 가로로 스크롤된다 */
+        .readme-content td { min-width: 120px; }
+        .readme-content td:last-child { min-width: 260px; }
+        .readme-content td code { white-space: nowrap; }
         .readme-content img { max-width: 100%; border-radius: 10px; }
         .readme-content blockquote { margin: 20px 0; padding: 8px 18px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; color: var(--text); }
         .readme-content pre.mermaid { background: var(--surface); text-align: center; }

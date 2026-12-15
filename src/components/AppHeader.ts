@@ -60,10 +60,10 @@ export default (w: Window) => {
                     position: absolute; top: calc(100% + 8px); right: 0; min-width: 250px;
                     background: var(--surface); box-shadow: var(--shadow);
                     border: 1px solid var(--line); border-radius: 12px; padding: 6px;
-                    z-index: 10001; max-height: calc(100vh - 100px); overflow-y: auto;
+                    z-index: 10001; max-height: calc(100vh - 100px); max-height: calc(100dvh - 100px); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
                 }
                 app-header .dev.open .dev-menu { display: block; }
-                app-header .dev-opt { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: 14px; font-weight: 700; }
+                app-header .dev-opt { display: flex; align-items: center; gap: 12px; padding: 7px 12px; border-radius: 8px; text-decoration: none; color: var(--text); font-size: 14px; font-weight: 700; }
                 app-header .dev-opt:hover { background: var(--surface-2); color: var(--text-strong); }
                 app-header .dev-opt i { width: 20px; font-size: 18px; color: var(--accent-text); }
                 app-header .dev-opt small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
