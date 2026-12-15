@@ -30,7 +30,7 @@ const SHOTS: Shot[] = [
   { id: '3d', icon: 'fa-cubes', name: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', cap: ['The same robot in 3D with its URDF mesh and TF — in any browser, nothing to install.', '같은 로봇을 URDF 메시·TF 와 함께 3D 로 — 브라우저만 있으면 됩니다.'] },
   { id: 'diag', icon: 'fa-heart-pulse', name: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', cap: ['Every node, what it publishes, subscribes and serves, and whether it is healthy.', '노드마다 무엇을 발행·구독·제공하는지, 건강한지.'] },
   { id: 'data', icon: 'fa-database', name: ['Datasets', '데이터셋'], img: '/assets/tools/data-studio.jpg', cap: ['data-studio: a model drafts the boxes, a person reviews them, and the robot\'s detector trains on the result — 4,561 simulator images here.', 'data-studio: 모델이 상자를 그리고, 사람이 검토하고, 그 결과로 로봇의 검출기를 학습합니다 — 시뮬레이터 이미지 4,561 장.'] },
-  { id: 'tui', icon: 'fa-terminal', name: ['Over SSH', 'SSH 로'], html: TUI_DIAG, cap: ['No screen on the robot? The terminal viewer shows the same, over SSH.', '로봇에 화면이 없어도 터미널 뷰어가 SSH 로 같은 것을 보여 줍니다.'] },
+  { id: 'tui', icon: 'fa-terminal', name: ['TUI', 'TUI'], html: TUI_DIAG, cap: ['No screen on the robot? The terminal viewer shows the same, over SSH.', '로봇에 화면이 없어도 터미널 뷰어가 SSH 로 같은 것을 보여 줍니다.'] },
 ];
 
 const CAPS: Array<{ icon: string; name: [string, string]; text: [string, string]; path: string }> = [
@@ -307,7 +307,7 @@ const STYLE = [
   '@media (max-width: 600px) { .caps { grid-template-columns: 1fr; } }',
   '.cap { position: relative; text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 22px 22px 24px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); cursor: pointer; font-family: inherit; color: var(--text); transition: transform .2s, border-color .2s; }',
   '.cap:hover { transform: translateY(-3px); border-color: var(--accent); }',
-  '.cap > i { width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-size: 17px; margin-bottom: 4px; }',
+  '.cap > i { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); font-size: 17px; margin-bottom: 4px; }',
   '.cap b { font-size: 17px; }',
   '.cap span { font-size: 14px; line-height: 1.6; }',
   '.cap em { position: absolute; top: 24px; right: 22px; color: var(--muted); font-size: 13px; transition: transform .2s, color .2s; }',
