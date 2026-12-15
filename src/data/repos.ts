@@ -14,6 +14,7 @@ export type Repo = {
   ko: string;
   // 지금 공개된 저장소만 링크한다. 저장소를 공개하면 여기를 true 로 바꾼다.
   public: boolean;
+  shot?: string;       // 있으면 생태계 카드가 넓어지고 그림을 보여 준다
 };
 
 export type RepoGroup = { en: string; ko: string; repos: Repo[] };
@@ -96,7 +97,7 @@ export const REPO_GROUPS: RepoGroup[] = [
   {
     en: 'Robot learning data', ko: '로봇 학습 데이터',
     repos: [
-      { id: 'data-studio', icon: 'fa-database', public: true,
+      { id: 'data-studio', icon: 'fa-database', public: true, shot: '/assets/tools/data-studio-boxes.jpg',
         en: 'Build and curate robot learning data — detection labels with model drafts (YOLO, Grounding DINO, SAM or your own detector over HTTP) reviewed by a person and exported as train/val/test; imitation-learning episodes and supervised datasets next. Works with any robot that writes its session folder format — no srf needed.',
         ko: '로봇 학습 데이터를 만들고 다듬습니다 — 모델(YOLO · Grounding DINO · SAM · HTTP 로 붙인 자체 검출기)이 그린 검출 상자 초안을 사람이 고쳐 train/val/test 로 내보내고, 다음은 모방 학습 에피소드와 지도 학습 데이터. 세션 폴더 형식만 따르면 어떤 로봇이든 — srf 없이도.' },
     ],
@@ -125,6 +126,24 @@ export const HOME_META: PageMeta = {
   description: 'Open-source robotics by dooboostore. srf is a simple, fast C++20 robot framework: the same code runs on a real robot (Raspberry Pi) and in a simulator — no ROS required, with a ROS 2 bridge when you want one.',
 };
 
+export const ENGINE_META: PageMeta = {
+  path: '/srf-engine',
+  title: 'srf-engine — topics, services, actions, parameters and timers, interactively',
+  description: 'How the srf-engine core works: nodes in one Context talking through topics, services and actions, tuned by parameters and woken by timers; the worker pool and strands; the same code across processes. Try each one in the browser.',
+};
+
+export const START_META: PageMeta = {
+  path: '/start',
+  title: 'Quick start — a robot moving in the simulator in four steps',
+  description: 'Clone srf-examples, build the recycling robot and run it in the simulator with the web viewer; then start a robot project of your own with srf-engine.',
+};
+
+export const TOOLS_META: PageMeta = {
+  path: '/tools',
+  title: 'Tools — simulator, viewers (web · Qt · terminal) and the srf command',
+  description: 'Run, watch and record srf robots: a simulator that runs the same robot code, web / Qt / terminal viewers, and the srf command for topics, services, discovery and MCAP recording (srf::bag).',
+};
+
 export const ECOSYSTEM_META: PageMeta = {
   path: '/ecosystem',
   title: 'Ecosystem — dooboostore-robotics',
@@ -141,4 +160,4 @@ export const repoMeta = (id: string): PageMeta => {
   };
 };
 
-export const ROUTES = [HOME_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];
+export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];

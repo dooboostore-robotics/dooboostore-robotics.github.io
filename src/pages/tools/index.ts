@@ -1,0 +1,314 @@
+import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
+import { Router } from '@dooboostore/core-web';
+import { GlobalStyle } from '@/styles/GlobalStyle';
+import { TOOLS_META, SITE_URL, repoUrl } from '@/data/repos';
+import { t } from '@/utils/lang';
+import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_HZ, OUT_LIST, TUI_DIAG, TUI_TOPICS } from './captures';
+
+// 도구 소개: 시뮬레이터 · 뷰어(web/Qt/터미널) · srf 명령 · 녹화(srf::bag).
+// 그림과 터미널 출력은 recycling-ws 시뮬레이터에 붙어서 실제로 받은 것 (assets/tools/, ./captures.ts).
+// 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
+const cmd = (s: string) => '<pre class="cmd"><code>' + esc(s) + '</code></pre>';
+
+type Shot = { id: string; label: [string, string]; img?: string; html?: string; alt: string };
+const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; shots: Shot[]; points: Array<[string, string]>; run: string; repo: string }> = [
+  {
+    id: 'web', icon: 'fa-globe', name: ['Web', '웹'],
+    shots: [
+      { id: 'web-2d', label: ['2D map', '2D 지도'], img: '/assets/tools/web-2d.jpg', alt: 'web viewer, 2D map with markers, zones and the robot' },
+      { id: 'web-3d', label: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', alt: 'web viewer, 3D view with map points and the robot mesh' },
+      { id: 'web-diag', label: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', alt: 'web viewer, diagnostics panel listing every node' },
+    ],
+    points: [
+      ['Any browser, nothing to install — a small C++ gateway serves the page on <code>:8080</code> and relays topics, commands and RPCs over WebSocket.', '브라우저만 있으면 됩니다 — 작은 C++ 게이트웨이가 <code>:8080</code> 에서 페이지를 내주고 토픽·명령·RPC 를 WebSocket 으로 중계합니다.'],
+      ['Every panel and every map layer is a plugin of the library that owns the data: map from srf-map, costmaps and goals from srf-nav, the robot model from srf-tf, the scan from the lidar driver.', '패널과 지도 레이어는 모두 그 데이터를 가진 라이브러리의 플러그인입니다: 지도는 srf-map, costmap·목표는 srf-nav, 로봇 모델은 srf-tf, 스캔은 라이다 드라이버.'],
+      ['Click the map to send a goal or set the 2D pose; drive with W/A/S/D. The diagnostics panel shows every node with what it publishes, subscribes and serves.', '지도를 눌러 목표를 보내거나 2D Pose 를 잡고, W/A/S/D 로 몹니다. 진단 패널은 노드마다 무엇을 발행·구독·제공하는지 보여 줍니다.'],
+    ],
+    run: './build/web/srf_viz_web --robot 127.0.0.1:9000 --port 8080   # → http://localhost:8080/',
+    repo: 'srf-viz',
+  },
+  {
+    id: 'qt', icon: 'fa-desktop', name: ['Qt desktop', 'Qt 데스크톱'],
+    shots: [{ id: 'qt', label: ['3D', '3D'], img: '/assets/tools/qt.jpg', alt: 'Qt viewer, 3D scene with the map, costmaps and the robot' }],
+    points: [
+      ['A desktop viewer (Qt 6): TF, URDF meshes, maps and costmaps, scans, paths and logs in 3D or on the map.', '데스크톱 뷰어(Qt 6): TF, URDF 메시, 지도와 costmap, 스캔, 경로, 로그를 3D 나 지도 위에.'],
+      ['Panels are plugins too — teleop and diagnostics here; slam, navigation and manipulator come from their libraries.', '패널도 플러그인 — teleop·진단은 여기, slam·navigation·manipulator 는 각 라이브러리에서 옵니다.'],
+      ['W/A/S/D drives, F follows the robot, drag rotates, the wheel zooms.', 'W/A/S/D 로 몰고, F 로 로봇을 따라가고, 끌면 회전, 휠로 확대.'],
+    ],
+    run: './build/qt/srf_viz_app --server 127.0.0.1:9000',
+    repo: 'srf-viz',
+  },
+  {
+    id: 'tui', icon: 'fa-terminal', name: ['Terminal', '터미널'],
+    shots: [
+      { id: 'tui-topics', label: ['Topics', '토픽'], html: TUI_TOPICS, alt: 'terminal viewer, topics tab' },
+      { id: 'tui-diag', label: ['Diagnostics', '진단'], html: TUI_DIAG, alt: 'terminal viewer, diagnostics tab' },
+    ],
+    points: [
+      ['Works over SSH on the robot itself — no display, no browser.', '로봇에 SSH 로 들어가서도 됩니다 — 화면도 브라우저도 없이.'],
+      ['Tabs are plugins: topics (rate, size, content), teleop, log (rosout, filter by level) and diagnostics.', '탭은 플러그인: 토픽(빈도·크기·내용), 주행, 로그(rosout, 수준별 거르기), 진단.'],
+      ['Built with FTXUI; keys 1–9 switch tabs, q quits.', 'FTXUI 로 그립니다. 1–9 로 탭 전환, q 로 종료.'],
+    ],
+    run: './build/tui/srf_viz_tui --robot 127.0.0.1:9000',
+    repo: 'srf-viz',
+  },
+];
+
+// srf 명령 — 버튼을 누르면 실제 출력이 터미널에 찍힌다
+const CLI: Array<{ id: string; label: string; cmd: string; out: string; note: [string, string] }> = [
+  { id: 'list', label: 'topic list', cmd: 'srf topic list --robot 127.0.0.1:9000', out: OUT_LIST, note: ['Every topic the robot has, with its ROS type name.', '로봇에 있는 모든 토픽과 ROS 타입 이름.'] },
+  { id: 'hz', label: 'topic hz', cmd: 'srf topic hz scan --robot 127.0.0.1:9000', out: OUT_HZ, note: ['The receive rate, printed every second.', '받는 빈도를 1 초마다.'] },
+  { id: 'echo', label: 'topic echo', cmd: 'srf topic echo odom --robot 127.0.0.1:9000', out: OUT_ECHO, note: ['Prints messages as they arrive. Echo rosout to watch the robot\'s log from a PC without SSH.', '오는 대로 출력합니다. rosout 을 echo 하면 SSH 없이 PC 에서 로봇 로그를 봅니다.'] },
+  { id: 'discover', label: 'discover', cmd: 'srf discover --seconds 3', out: OUT_DISCOVER, note: ['srf apps on the same network (UDP announce). --robot auto attaches to the only one found.', '같은 네트워크의 srf 앱(UDP 알림). 하나뿐이면 --robot auto 로 붙습니다.'] },
+  { id: 'bag', label: 'bag record + info', cmd: 'srf bag record scan odom tf -o run1.mcap --robot 127.0.0.1:9000\nsrf bag info run1.mcap', out: OUT_BAG_INFO, note: ['Six seconds of driving, recorded and summarized: count, rate, size and gaps per topic.', '6 초 주행을 녹화하고 요약: 토픽마다 개수·빈도·크기·끊김.'] },
+];
+
+const BAG: Array<{ id: string; icon: string; name: [string, string]; cmd: string; text: [string, string] }> = [
+  { id: 'record', icon: 'fa-circle-dot', name: ['record', '녹화'], cmd: 'srf bag record -a -o run1.mcap --robot 192.168.0.10:9000', text: ['All topics (-a) or the ones you name, into a standard MCAP file.', '모든 토픽(-a) 또는 고른 토픽을 표준 MCAP 파일로.'] },
+  { id: 'info', icon: 'fa-list', name: ['info', '요약'], cmd: 'srf bag info run1.mcap', text: ['Duration, message counts, rates, sizes and gaps per topic.', '길이, 토픽마다 메시지 수·빈도·크기·끊김.'] },
+  { id: 'play', icon: 'fa-play', name: ['play', '재생'], cmd: 'srf bag play run1.mcap --robot 127.0.0.1:9000', text: ['Publishes the recording back to a robot or the simulator — replay a run to debug a node.', '녹화를 로봇이나 시뮬레이터에 다시 발행합니다 — 한 번의 주행을 되풀이해 노드를 고칩니다.'] },
+  { id: 'export', icon: 'fa-file-export', name: ['export', '내보내기'], cmd: 'srf bag export run1.mcap --format csv -o out/', text: ['To jsonl, csv or foxglove JSON — for notebooks and spreadsheets.', 'jsonl, csv, foxglove JSON 으로 — 노트북·스프레드시트용.'] },
+  { id: 'report', icon: 'fa-chart-line', name: ['report', '리포트'], cmd: 'srf bag report run1.mcap -o report.html', text: ['One HTML summary of the run to share.', '공유할 HTML 요약 하나.'] },
+];
+
+export default (w: Window) => {
+  const tagName = 'app-tools-page';
+  if (w.customElements.get(tagName)) return tagName;
+
+  @elementDefine(tagName, { window: w })
+  class ToolsPage extends w.HTMLElement {
+    private router?: Router;
+    private typing = 0;
+
+    @onInitialize
+    onInit(router: Router) {
+      this.router = router;
+    }
+
+    @onConnectedBefore
+    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
+    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
+    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
+    setPageMeta() {
+      return { title: TOOLS_META.title, description: TOOLS_META.description, url: SITE_URL + TOOLS_META.path };
+    }
+
+    private all(sel: string): HTMLElement[] {
+      return Array.from(this.shadowRoot?.querySelectorAll(sel) ?? []) as HTMLElement[];
+    }
+    private one(sel: string): HTMLElement | null {
+      return (this.shadowRoot?.querySelector(sel) as HTMLElement) ?? null;
+    }
+
+    // 같은 그룹(data-group) 안에서 하나만 켜기: 버튼 data-pick → 대상 data-show
+    @eventClickDelegate('[data-pick]')
+    onPick(@matchedElement el: HTMLElement) {
+      const group = el.dataset.group ?? '';
+      const id = el.dataset.pick ?? '';
+      this.all('[data-group="' + group + '"][data-pick]').forEach(b => b.classList.toggle('on', b === el));
+      this.all('[data-group="' + group + '"][data-show]').forEach(x => x.classList.toggle('on', x.dataset.show === id));
+      if (group === 'cli') this.typeOut(id);
+    }
+
+    @eventClickDelegate('[data-jump]')
+    onJump(@matchedElement el: HTMLElement) {
+      this.one('#' + el.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    @eventClickDelegate('[data-path]')
+    onNavigate(@matchedElement el: HTMLElement) {
+      if (el.dataset.path) this.router?.go(el.dataset.path);
+    }
+
+    // 명령을 한 글자씩 치고, 출력을 붙인다
+    private typeOut(id: string) {
+      const c = CLI.find(x => x.id === id);
+      const term = this.one('[data-term]');
+      if (!c || !term) return;
+      w.clearInterval(this.typing);
+      const lines = c.cmd.split('\n');
+      let li2 = 0, ch = 0, done = '';
+      const render = (cur: string, out: string) => {
+        term.innerHTML = done + '<span class="pr">$ </span>' + esc(cur) + '<span class="cur"></span>' + out;
+      };
+      this.typing = w.setInterval(() => {
+        const line = lines[li2];
+        ch++;
+        if (ch <= line.length) { render(line.slice(0, ch), ''); return; }
+        done += '<span class="pr">$ </span>' + esc(line) + '\n';
+        li2++;
+        ch = 0;
+        if (li2 < lines.length) return;
+        w.clearInterval(this.typing);
+        const out = esc(c.out) + '\n';
+        term.innerHTML = done + out + '<span class="pr">$ </span><span class="cur"></span>';
+      }, 22) as unknown as number;
+    }
+
+    @onConnectedBodyShadow
+    render() {
+      const viewerTabs = VIEWERS.map((v, i) => '<button class="tab' + (i === 0 ? ' on' : '') + '" data-group="viewer" data-pick="' + v.id + '"><i class="fa-solid ' + v.icon + '"></i>' + t(v.name[0], v.name[1]) + '</button>').join('');
+      const viewerPanes = VIEWERS.map((v, i) => {
+        const g = 'shot-' + v.id;
+        const chips = v.shots.length > 1 ? '<div class="chips">' + v.shots.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-group="' + g + '" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' : '';
+        const shots = v.shots.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-group="' + g + '" data-show="' + s.id + '">' +
+          (s.img ? '<img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy">' : '<pre class="tui" aria-label="' + esc(s.alt) + '">' + s.html + '</pre>') + '</div>').join('');
+        return '<div class="vpane' + (i === 0 ? ' on' : '') + '" data-group="viewer" data-show="' + v.id + '">' +
+          '<div class="vgrid"><div class="frame">' + chips + shots + '</div>' +
+          '<div><ul>' + v.points.map(([en, ko]) => li(en, ko)).join('') + '</ul>' + cmd(v.run) + '</div></div></div>';
+      }).join('');
+      const cliBtns = CLI.map((c, i) => '<button class="chip mono' + (i === 0 ? ' on' : '') + '" data-group="cli" data-pick="' + c.id + '">srf ' + c.label + '</button>').join('');
+      const cliNotes = CLI.map((c, i) => '<p class="note' + (i === 0 ? ' on' : '') + '" data-group="cli" data-show="' + c.id + '">' + t(c.note[0], c.note[1]) + '</p>').join('');
+      const first = CLI[0];
+      const bagSteps = BAG.map((b, i) => (i ? '<i class="fa-solid fa-chevron-right sep"></i>' : '') + '<button class="step' + (i === 0 ? ' on' : '') + '" data-group="bag" data-pick="' + b.id + '"><i class="fa-solid ' + b.icon + '"></i>' + t(b.name[0], b.name[1]) + '</button>').join('');
+      const bagPanes = BAG.map((b, i) => '<div class="bpane' + (i === 0 ? ' on' : '') + '" data-group="bag" data-show="' + b.id + '"><p>' + t(b.text[0], b.text[1]) + '</p>' + cmd(b.cmd) + '</div>').join('');
+
+      return [
+        '<style>', GlobalStyle, STYLE, '</style>',
+        '<div class="wrap">',
+        '<div class="kicker">' + t('Tools', '도구') + '</div>',
+        '<h1>' + t('Run it. Watch it. Record it.', '돌리고, 보고, 기록하고.') + '</h1>',
+        '<p class="lead" lang="en">Everything around a running robot: a <b>simulator</b> that runs the same robot code, <b>viewers</b> for the browser, the desktop and the terminal, and the <b>srf command</b> to inspect, call and record a robot from outside. All of it attaches over the network — robot code does not change. Plus <b>data-studio</b> to build training datasets, and a <b>bridge</b> when you need ROS 2.</p>',
+        '<p class="lead" lang="ko">돌고 있는 로봇 주변의 모든 것: 같은 로봇 코드를 그대로 돌리는 <b>시뮬레이터</b>, 브라우저·데스크톱·터미널용 <b>뷰어</b>, 밖에서 로봇을 들여다보고 부르고 기록하는 <b>srf 명령</b>. 모두 네트워크로 붙어서 로봇 코드는 바뀌지 않습니다. 학습 데이터셋을 만드는 <b>data-studio</b>, ROS 2 가 필요하면 <b>브리지</b>도.</p>',
+        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
+          .map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
+
+        '<section id="sim"><div class="kicker">srf-simulator</div>',
+        '<h2>' + t('A robot without the robot.', '로봇 없이 로봇을.') + '</h2>',
+        '<div class="vgrid"><div class="frame"><img src="/assets/tools/sim.jpg" alt="recycling-ws simulator: arena, bins, cans and bottles, the TurtleBot3 with its arm, the simulated RealSense images and arm sliders" loading="lazy"></div><div><ul>',
+        li('Runs <b>the same robot stack</b> as the real robot — only the drivers are swapped for simulated ones.', '실제 로봇과 <b>같은 로봇 스택</b>을 돌립니다 — 드라이버만 시뮬레이션용으로 바뀝니다.'),
+        li('MuJoCo physics, a lidar, an IMU and a simulated RealSense with color and depth images, the arm and the gripper.', 'MuJoCo 물리, 라이다, IMU, 컬러·깊이 영상을 내는 RealSense, 팔과 집게.'),
+        li('Simulated time from 1× up to 100× — timers and actions follow the clock, so a long mission finishes in minutes. Same seed, same run.', '1× 에서 100× 까지 시뮬레이션 시간 — 타이머와 액션이 시계를 따라가서 긴 미션도 몇 분이면 끝납니다. 같은 시드면 같은 결과.'),
+        li('The truth view shows what really happened; the viewers show what the robot believes. Put them side by side.', '진실 화면은 실제로 일어난 일을, 뷰어는 로봇이 믿는 것을 보여 줍니다. 나란히 놓고 비교합니다.'),
+        '</ul>' + cmd('cd srf-examples/recycling-ws\n./run-simulator-vizweb.sh          # simulator + web viewer → http://localhost:8080/') +
+        '<div class="links"><span data-path="/package/srf-simulator"><i class="fa-solid fa-book-open"></i>srf-simulator</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>',
+
+        '<section id="viewers"><div class="kicker">srf-viz</div>',
+        '<h2>' + t('Three viewers, one robot.', '뷰어 셋, 로봇 하나.') + '</h2>',
+        '<p class="sub">' + t('They attach to a robot or the simulator over the network and draw only what the robot publishes.', '네트워크로 로봇이나 시뮬레이터에 붙어서, 로봇이 발행하는 것만 그립니다.') + '</p>',
+        '<div class="tabs">' + viewerTabs + '</div>' + viewerPanes + '</section>',
+
+        '<section id="cli"><div class="kicker">srf</div>',
+        '<h2>' + t('The srf command.', 'srf 명령.') + '</h2>',
+        '<p class="sub">' + t('One executable to watch, call and record a robot from outside — like <code>ros2 topic</code> and <code>ros2 bag</code>. Press a command; the output is what it printed against the recycling simulator.', '밖에서 로봇을 보고, 부르고, 기록하는 실행 파일 하나 — <code>ros2 topic</code>·<code>ros2 bag</code> 같은. 명령을 눌러 보세요. 출력은 재활용 시뮬레이터에 대고 실제로 찍힌 것입니다.') + '</p>',
+        '<div class="chips">' + cliBtns + '</div>',
+        '<div class="term-wrap"><div class="term-bar"><span></span><span></span><span></span><b>srf</b></div><pre class="term" data-term><span class="pr">$ </span>' + esc(first.cmd) + '\n' + esc(first.out) + '\n<span class="pr">$ </span><span class="cur"></span></pre></div>',
+        cliNotes,
+        '<p class="small">' + t('<code>--robot</code> defaults to <code>$SRF_ROBOT</code>, else <code>127.0.0.1:9000</code>. <code>--token</code> for robots that require authentication.', '<code>--robot</code> 기본값은 <code>$SRF_ROBOT</code>, 없으면 <code>127.0.0.1:9000</code>. 인증이 필요한 로봇은 <code>--token</code>.') + '</p></section>',
+
+        '<section id="bag"><div class="kicker">srf::bag</div>',
+        '<h2>' + t('Record a run, replay it later.', '주행을 기록하고, 나중에 다시.') + '</h2>',
+        '<div class="steps">' + bagSteps + '</div>' + bagPanes,
+        '<ul class="facts">',
+        li('Files are standard <b>MCAP</b> — the <code>mcap</code> CLI and Foxglove open them too.', '파일은 표준 <b>MCAP</b> — <code>mcap</code> CLI 와 Foxglove 로도 열립니다.'),
+        li('To record inside the robot process (nothing is lost when WiFi drops), add the <code>srf::bag::Recorder</code> extension to your <code>srf_engine::App</code>.', '로봇 프로세스 안에서 기록하려면(WiFi 가 끊겨도 잃지 않게) <code>srf_engine::App</code> 에 <code>srf::bag::Recorder</code> 확장을 붙입니다.'),
+        '</ul>',
+        '<div class="links"><span data-path="/package/srf"><i class="fa-solid fa-book-open"></i>srf</span><span data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</span><a href="' + repoUrl('srf') + '/blob/main/docs/bag.md" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>bag.md</a></div></section>',
+        '<section id="data"><div class="kicker">data-studio</div>',
+        '<h2>' + t('Make the dataset your robot learns from.', '로봇이 배울 데이터셋을 만듭니다.') + '</h2>',
+        '<p class="sub">' + t('A model drafts the boxes, a person corrects them and marks each image reviewed, and only reviewed images are exported as train / val / test. A small local web app — this is the recycling robot\'s simulator dataset, 4,561 images.', '모델이 상자 초안을 그리고, 사람이 고쳐서 이미지마다 검토 표시를 하고, 검토한 이미지만 train / val / test 로 내보냅니다. 작은 로컬 웹 앱 — 화면은 재활용 로봇의 시뮬레이터 데이터셋(이미지 4,561 장)입니다.') + '</p>',
+        '<div class="vgrid"><div class="frame"><img src="/assets/tools/data-studio.jpg" alt="data-studio labeler: an image from the simulator with oriented boxes for a can, a crushed can and a cardboard box, with front/back/top faces" loading="lazy"></div><div><ul>',
+        li('<b>Drafters</b>: Grounding DINO (a text prompt), YOLO, your own detector over HTTP, and SAM / SAM2 to refine a box into a mask.', '<b>초안 모델</b>: Grounding DINO(텍스트 프롬프트), YOLO, HTTP 로 붙인 자체 검출기, 상자를 마스크로 다듬는 SAM / SAM2.'),
+        li('<b>Oriented boxes</b> with faces (front · back · top …) and direction — what a gripper needs to grab an object.', '면(front · back · top …)과 방향이 있는 <b>회전 상자</b> — 집게가 물건을 잡는 데 필요한 것.'),
+        li('<b>Originals stay untouched</b>: Import copies a session, labels are saved only in the copy, and Restore brings back the original.', '<b>원본은 그대로</b>: Import 가 세션을 복사하고, 라벨은 복사본에만 저장되며, Restore 로 원본을 되돌립니다.'),
+        li('<b>Split by step</b>, so near-identical frames never leak from train into val/test. Then one click runs your training command.', '<b>단계별로 나눠서</b> 거의 같은 프레임이 train 에서 val/test 로 새지 않습니다. 그다음 학습 명령을 버튼 하나로.'),
+        li('<b>Any robot</b>: input is a plain session folder (step / camera / images); srf is not required.', '<b>어떤 로봇이든</b>: 입력은 평범한 세션 폴더(단계 / 카메라 / 이미지) — srf 가 없어도 됩니다.'),
+        '</ul>' + cmd('git clone https://github.com/dooboostore-robotics/data-studio.git && cd data-studio\n./run.sh --root examples --classes examples/classes.json   # → http://127.0.0.1:7860/') +
+        '<div class="links"><span data-path="/package/data-studio"><i class="fa-solid fa-database"></i>data-studio</span></div></div></div></section>',
+        '<section id="bridge"><div class="kicker">ros2-bridge-srf</div>',
+        '<h2>' + t('Talk to ROS 2 when you need it.', '필요할 땐 ROS 2 와도.') + '</h2>',
+        '<p class="sub">' + t('The engine knows nothing about ROS. The bridge links rclcpp only where you use it, and connects srf topics, services and actions to rviz2, nav2, rosbag2 and the <code>ros2</code> CLI.', '엔진은 ROS 를 모릅니다. 브리지가 쓰는 곳에서만 rclcpp 를 링크해서 srf 의 토픽·서비스·액션을 rviz2, nav2, rosbag2, <code>ros2</code> CLI 에 잇습니다.') + '</p>',
+        '<div class="flow"><span class="fbox">' + t('srf robot', 'srf 로봇') + '<small>' + t('no ROS installed', 'ROS 설치 없음') + '</small></span><span class="farr">PeerNetwork<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox hl">srf_ros2_bridge_node<small>App + Ros2Bridge</small></span><span class="farr">DDS<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox">rviz2 · nav2 · ros2 CLI<small>rosbag2</small></span></div>',
+        '<div class="modes">',
+        '<div class="mode"><h3>' + t('① Standalone, on the PC', '① PC 에서 따로') + '</h3><p>' + t('The robot stays ROS-free; the bridge attaches over the network like any viewer. One extra hop (~0.1 ms on loopback).', '로봇은 ROS 없이 두고, 브리지가 뷰어처럼 네트워크로 붙습니다. 홉 하나 더(루프백 ~0.1 ms).') + '</p>' + cmd('./build/srf_ros2_bridge_node --robot 127.0.0.1:9000 &\nros2 topic list\nros2 topic echo /scan --qos-reliability best_effort') + '</div>',
+        '<div class="mode"><h3>' + t('② Inside the app', '② 앱 안에서') + '</h3><p>' + t('An <code>srf_engine::Extension</code> in the same process — no serialization or TCP, one copy for the conversion.', '같은 프로세스 안의 <code>srf_engine::Extension</code> — 직렬화도 TCP 도 없이 변환에 복사 한 번.') + '</p>' + cmd('srf_engine::App app(create_nodes,\n    srf_engine::extensions(std::make_unique<Ros2Bridge>()));') + '</div>',
+        '</div><ul class="facts">',
+        li('Default topics on the ROS side: <code>/scan</code>, <code>/odom</code>, <code>/imu</code>, <code>/joint_states</code>, <code>/map</code>, <code>/tf</code>, <code>/tf_static</code>, <code>/cmd_vel</code>.', 'ROS 쪽 기본 토픽: <code>/scan</code>, <code>/odom</code>, <code>/imu</code>, <code>/joint_states</code>, <code>/map</code>, <code>/tf</code>, <code>/tf_static</code>, <code>/cmd_vel</code>.'),
+        li('rviz2\'s <b>2D Goal Pose</b> drives srf navigation (NavigateToPose action bridge, when <code>nav2_msgs</code> is installed).', 'rviz2 의 <b>2D Goal Pose</b> 로 srf 내비게이션을 몹니다(<code>nav2_msgs</code> 가 있으면 NavigateToPose 액션 브리지).'),
+        li('Built and tested with ROS 2 Lyrical on Ubuntu 26.04; on macOS use the <code>ros:lyrical</code> Docker image.', 'Ubuntu 26.04 + ROS 2 Lyrical 에서 빌드·테스트. macOS 는 <code>ros:lyrical</code> Docker 이미지로.'),
+        '</ul><div class="links"><span data-path="/package/ros2-bridge-srf"><i class="fa-solid fa-right-left"></i>ros2-bridge-srf</span></div></section>',
+        '</div>',
+      ].join('');
+    }
+  }
+  return tagName;
+};
+
+const STYLE = [
+  ':host { display: block; background: var(--bg); color: var(--text); font-family: "Pretendard", sans-serif; word-break: keep-all; }',
+  'b { color: var(--text-strong); }',
+  'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
+  '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
+  '.kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 8px; }',
+  'h1 { font-size: 56px; font-weight: 850; letter-spacing: -2.5px; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
+  'h2 { font-size: 36px; font-weight: 850; letter-spacing: -1.2px; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
+  '.lead { font-size: 18px; line-height: 1.7; max-width: 840px; margin: 0; }',
+  '.sub { font-size: 16px; line-height: 1.7; max-width: 840px; margin: 0 0 18px; }',
+  'section { padding-top: 72px; }',
+  '.jump { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }',
+  '.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }',
+  '.chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }',
+  '.chip.big { padding: 11px 18px; font-size: 14px; box-shadow: var(--shadow); }',
+  '.chip i { color: var(--accent-text); }',
+  '.chip.mono { font-family: "JetBrains Mono", monospace; font-size: 12.5px; }',
+  '.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }',
+  '.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }',
+  '.tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; }',
+  '.tab i { color: var(--accent-text); }',
+  '.tab.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
+  '.tab.on i { color: var(--accent-ink); }',
+  '.vpane, .shot, .note, .bpane { display: none; }',
+  '.vpane.on, .shot.on, .note.on, .bpane.on { display: block; }',
+  '.vgrid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; }',
+  '.vgrid > * { min-width: 0; }',
+  '.frame { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 12px; }',
+  '.frame img { width: 100%; height: auto; display: block; border-radius: 12px; }',
+  'ul { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 1.6; }',
+  'pre { margin: 0; overflow-x: auto; font-family: "JetBrains Mono", monospace; }',
+  '.cmd { background: var(--code-bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
+  '.cmd code { background: none; padding: 0; color: inherit; }',
+  '.tui { background: #0d1117; color: #c9d1d9; border-radius: 12px; padding: 12px; font-size: 10.5px; line-height: 1.3; }',
+  '.links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-weight: 800; font-size: 14px; }',
+  '.links span, .links a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
+  '.term-wrap { background: #0d1117; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }',
+  '.term-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #161b22; }',
+  '.term-bar span { width: 11px; height: 11px; border-radius: 50%; background: #30363d; }',
+  '.term-bar b { margin-left: 8px; color: #8b949e; font-size: 12px; font-family: "JetBrains Mono", monospace; }',
+  '.term { color: #c9d1d9; padding: 16px 18px; font-size: 12.5px; line-height: 1.55; min-height: 300px; white-space: pre; }',
+  '.term .pr { color: #6fd6c2; }',
+  '.term .dim { color: #8b949e; }',
+  '.cur { display: inline-block; width: 8px; height: 15px; background: #6fd6c2; vertical-align: -2px; animation: blink 1s steps(1) infinite; }',
+  '@keyframes blink { 50% { opacity: 0; } }',
+  '.note { margin: 12px 0 0; font-size: 15px; }',
+  '.small { font-size: 13px; color: var(--muted); }',
+  '.steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }',
+  '.step { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; box-shadow: var(--shadow); }',
+  '.step i { color: var(--accent-text); }',
+  '.step.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
+  '.step.on i { color: var(--accent-ink); }',
+  '.sep { color: var(--muted); font-size: 12px; }',
+  '.bpane p { margin: 0 0 10px; font-size: 15px; }',
+  '.facts { margin-top: 18px; }',
+  '.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 18px; }',
+  '.fbox { display: inline-flex; flex-direction: column; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-weight: 800; color: var(--text-strong); font-size: 14px; box-shadow: var(--shadow); }',
+  '.fbox small { display: block; font-weight: 600; color: var(--muted); font-size: 12px; margin-top: 2px; }',
+  '.fbox.hl { background: var(--accent-soft); border-color: var(--accent); }',
+  '.farr { display: inline-flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--muted); font-family: "JetBrains Mono", monospace; }',
+  '.farr i { color: var(--accent-text); font-size: 18px; }',
+  '.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }',
+  '.mode { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }',
+  '.mode h3 { margin: 0 0 6px; font-size: 17px; color: var(--text-strong); }',
+  '.mode p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; }',
+  '@media (max-width: 640px) { .farr { flex-direction: row; gap: 6px; } .farr i { transform: rotate(90deg); } .flow { flex-direction: column; align-items: stretch; } .modes { grid-template-columns: 1fr; } }',
+  '@media (max-width: 1000px) { .vgrid { grid-template-columns: 1fr; } }',
+  '@media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -1.5px; } h2 { font-size: 28px; } .tui { font-size: 7px; } }',
+  '@media (prefers-reduced-motion: reduce) { .cur { animation: none; } }',
+].join('\n');

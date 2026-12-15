@@ -6,12 +6,12 @@ import { t } from '@/utils/lang';
 
 // 카드마다 사이트 안 패키지 페이지(/package/<id>, README)로 간다. 공개 전 저장소는 "곧 공개"
 const card = (r: Repo) => `
-  <div class="repo${r.public ? ' public' : ''}" data-path="/package/${r.id}">
+  <div class="repo${r.public ? ' public' : ''}${r.shot ? ' wide' : ''}" data-path="/package/${r.id}">${r.shot ? `<img class="shot" src="${r.shot}" alt="${r.id} screenshot" loading="lazy"><div class="txt">` : ''}
     <div class="head"><i class="fa-solid ${r.icon}"></i><span class="name">${r.id}</span>
       ${r.public ? `<span class="badge on">${t('Public', '공개')}</span>` : `<span class="badge">${t('Coming soon', '곧 공개')}</span>`}</div>
     <p>${t(r.en, r.ko)}</p>
     <div class="go"><i class="fa-solid fa-book-open"></i> ${t('Read the docs', '문서 보기')} <i class="fa-solid fa-arrow-right"></i></div>
-  </div>`;
+  ${r.shot ? '</div>' : ''}</div>`;
 
 export default (w: Window) => {
   const tagName = 'app-ecosystem-page';
@@ -69,6 +69,10 @@ export default (w: Window) => {
         .badge { margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
         .badge.on { background: var(--accent-soft); color: var(--accent-text); }
         .repo p { margin: 0; font-size: 14.5px; color: var(--text); line-height: 1.6; }
+        .repo.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+        .repo.wide .txt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+        .repo .shot { width: 100%; height: auto; display: block; border-radius: 16px; border: 1px solid var(--line); }
+        @media (max-width: 760px) { .repo.wide { grid-template-columns: 1fr; } }
         .repo code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
         .go { margin-top: auto; color: var(--accent-text); font-weight: 800; font-size: 12px; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 1px; }
         @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }

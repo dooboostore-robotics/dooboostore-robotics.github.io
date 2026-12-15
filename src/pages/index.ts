@@ -3,6 +3,9 @@ import { type RouterEventType, Router } from '@dooboostore/core-web';
 import HomePageFactory from './home';
 import EcosystemPageFactory from './ecosystem';
 import PackageDetailPageFactory from './package';
+import EnginePageFactory from './engine';
+import ToolsPageFactory from './tools';
+import StartPageFactory from './start';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { DEVELOP_SITE_URL } from '@/data/repos';
 
@@ -23,6 +26,24 @@ export const rootRouterFactory = (w: Window) => {
     @innerHtmlLight
     homePage() {
       return `<app-home-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/srf-engine'])
+    @innerHtmlLight
+    enginePage() {
+      return `<app-engine-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/start'])
+    @innerHtmlLight
+    startPage() {
+      return `<app-start-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/tools'])
+    @innerHtmlLight
+    toolsPage() {
+      return `<app-tools-page/>`;
     }
 
     @subscribeSwcAppRouteChange(['/ecosystem'])
@@ -68,6 +89,8 @@ export const rootRouterFactory = (w: Window) => {
           .footer-text { max-width: 1200px; margin: 0 auto; padding: 0 40px; font-size: 14px; font-weight: 500;
             display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
           .footer-text a { color: var(--accent-text); }
+          .hits { display: inline-flex; opacity: 0.9; }
+          .hits img { display: block; height: 20px; }
           @media (max-width: 768px) { .footer-text { padding: 0 20px; } }
         </style>
         <app-header on-emit-navigate="$host.onHeaderNavigate(event, $data)"></app-header>
@@ -78,6 +101,8 @@ export const rootRouterFactory = (w: Window) => {
           <div class="footer-text">
             © ${new Date().getFullYear()} dooboostore.
             <span lang="en">Built and pre-rendered with <a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>.</span><span lang="ko"><a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>로 빌드·사전 렌더.</span>
+            <!-- 페이지 조회 수 (hits.sh 배지: 이미지가 불릴 때마다 1 증가 — 새로고침·이동·CI 스모크도 셈). 키는 이 사이트 전용 -->
+            <a class="hits" href="https://hits.sh/dooboostore-robotics.github.io/" target="_blank" rel="noopener"><img alt="page views" height="20" src="https://hits.sh/dooboostore-robotics.github.io.svg?style=flat-square&amp;label=views&amp;color=2f9e8f&amp;labelColor=1a1a1a"></a>
           </div>
         </footer>
       `;
@@ -87,4 +112,4 @@ export const rootRouterFactory = (w: Window) => {
   return tagName;
 };
 
-export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory];
+export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory];

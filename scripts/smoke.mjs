@@ -64,7 +64,8 @@ await step('scroll restore', async () => {
   await card.click(); await page.waitForTimeout(2500);
   const onLink = await page.evaluate(() => window.scrollY);
   if (onLink > 5) throw new Error(`link should open at the top, scrollY=${onLink}`);
-  await page.locator('app-package-detail-page .readme-content h1, app-package-detail-page .readme-content h2').first().waitFor();
+  // 언어를 KO 로 바꾼 뒤라 영어 README 는 숨겨져 있다 — 보이는 제목을 기다린다
+  await page.locator('app-package-detail-page .readme-content h1:visible, app-package-detail-page .readme-content h2:visible').first().waitFor();
   await page.evaluate(() => window.scrollTo(0, 900)); await page.waitForTimeout(400);
   const readme = await page.evaluate(() => window.scrollY);
   await page.goBack(); await page.waitForTimeout(2500);

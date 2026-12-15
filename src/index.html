@@ -33,6 +33,11 @@
 
     <!-- 다국어 기본값(SSG=en). body[data-lang] 가 JS 에서 덮어쓴다. -->
     <style>
+      /* 섀도우 밖(라이트 DOM: README 등)의 두 언어 블록도 고른 언어만 — html[lang] 은 건드리지 않게 body 아래만 */
+      body [lang="en"] { display: var(--show-en, block); }
+      body [lang="ko"] { display: var(--show-ko, block); }
+    </style>
+    <style>
       :root { --show-en: block; --show-ko: none; }
     </style>
 

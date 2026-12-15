@@ -42,6 +42,7 @@ export default (w: Window) => {
                 app-header .links span { cursor: pointer; transition: 0.2s; display: flex; align-items: center; }
                 app-header .links span:hover { color: var(--text-strong); }
                 app-header .links span.active { color: var(--text-strong); }
+                app-header .links .lbl { font-weight: inherit; color: inherit; }
                 app-header .links span.active i { opacity: 1; }
                 app-header .links i { font-size: 16px; color: var(--accent-text); opacity: 0.8; margin-right: 8px; font-style: normal; }
                 app-header .cta { 
@@ -93,6 +94,11 @@ export default (w: Window) => {
                     app-header .links { gap: 18px; }
                     app-header .lang { margin-right: 0; }
                 }
+                @media (max-width: 640px) {
+                    app-header .links { gap: 14px; font-size: 11px; white-space: nowrap; }
+                    app-header .links span { flex-direction: column; gap: 3px; }
+                    app-header .links i { margin-right: 0; font-size: 17px; }
+                }
                 @media (max-width: 380px) {
                     app-header .links { gap: 12px; }
                     app-header .links i { font-size: 19px; }
@@ -111,6 +117,9 @@ export default (w: Window) => {
                     </div>
                 </div>
                 <div class="links">
+                    <span data-path="/start"><i class="fa-solid fa-rocket"></i><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></span>
+                    <span data-path="/srf-engine"><i class="fa-solid fa-gears"></i><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></span>
+                    <span data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></span>
                     <span data-path="/ecosystem"><i class="fa-solid fa-layer-group"></i>Ecosystem</span>
                 </div>
                 <div class="actions">
