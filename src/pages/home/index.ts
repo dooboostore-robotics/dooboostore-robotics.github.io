@@ -7,8 +7,10 @@ import { copyFrom, withCopy } from '@/utils/copy';
 import { TUI_DIAG } from '@/pages/tools/captures';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
+import bash from 'highlight.js/lib/languages/bash';
 
 hljs.registerLanguage('cpp', cpp);
+hljs.registerLanguage('bash', bash);
 
 // 첫 화면: 무엇을 하는지(그림) → 얼마나 빠른지(숫자) → 실제로 뭘 하는지(데모) → 무엇을 골라 쓰는지 → 코드 → 시작.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
@@ -149,7 +151,7 @@ export default (w: Window) => {
         '<div class="cta-row"><span class="btn primary" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run it in 4 steps', '4단계로 돌려 보기') + '</span>',
         '<span class="btn" data-path="/srf-engine"><i class="fa-solid fa-gears"></i>' + t('Tour the engine', '엔진 둘러보기') + '</span>',
         '<a class="btn ghost" href="' + repoUrl('srf') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>GitHub</a></div>',
-        '<div class="clone"><div class="clone-head"><span></span><span></span><span></span><b>' + t('no robot needed', '로봇 없어도 됩니다') + '</b><button class="copy" data-copy aria-label="copy"><i class="fa-regular fa-copy"></i><i class="fa-solid fa-check"></i></button></div><pre>' + esc(CLONE) + '</pre></div>',
+        '<div class="clone"><div class="clone-head"><span></span><span></span><span></span><b>' + t('no robot needed', '로봇 없어도 됩니다') + '</b><button class="copy" data-copy aria-label="copy"><i class="fa-regular fa-copy"></i><i class="fa-solid fa-check"></i></button></div><pre><code class="hljs language-bash">' + hljs.highlight(CLONE, { language: 'bash' }).value + '</code></pre></div>',
         '</div>',
         '<div class="visual" aria-hidden="true">',
         '<div class="win back"><div class="bar3"><span></span><span></span><span></span><b>srf recycling sim (truth)</b></div><img src="/assets/tools/sim.jpg" alt=""></div>',
@@ -240,11 +242,12 @@ const STYLE = [
   '.lead { font-size: 18px; line-height: 1.7; margin: 0; max-width: 560px; }',
   '.clone { margin-top: 32px; max-width: 560px; border-radius: 12px; background: #0d1117; overflow: hidden; }',
   '.clone-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #161b22; }',
-  '.clone-head span { width: 10px; height: 10px; border-radius: 50%; background: #30363d; }',
+  '.clone-head > span { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #30363d; }',
   '.clone-head b { white-space: nowrap; margin-left: 4px; color: #8b949e; font-size: 12px; font-weight: 500; }',
   '.copy { margin-left: auto; background: none; border: 1px solid #30363d; color: #c9d1d9; border-radius: 8px; width: 30px; height: 26px; cursor: pointer; }',
   '.copy .fa-check, .copy.done .fa-copy { display: none; }',
   '.copy.done .fa-check { display: inline-flex; color: #6fd6c2; }',
+  '.clone pre code { background: none; color: inherit; padding: 0; }',
   '.clone pre { margin: 0; padding: 14px 16px; color: #c9d1d9; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }',
   '.visual { position: relative; aspect-ratio: 1.05; }',
   '.win { position: absolute; border-radius: 12px; overflow: hidden; background: #0d1117; box-shadow: 0 8px 24px rgba(16, 40, 36, .12); border: 1px solid rgba(255,255,255,.08); }',

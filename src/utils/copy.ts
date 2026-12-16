@@ -9,8 +9,8 @@ export const withCopy = (pre: string, title: string, cls = '') => '<div class="c
 export const copyFrom = (w: Window, el: HTMLElement, text?: string) => {
   const s = text ?? el.closest('.cp')?.querySelector('pre')?.textContent ?? '';
   void w.navigator.clipboard?.writeText(s.replace(/\n+$/, ''));
-  el.classList.add('done');
-  w.setTimeout(() => el.classList.remove('done'), 1400);
+  el.classList.add('cp-done'); // 'done' 은 Start 페이지 박스 클래스와 겹친다
+  w.setTimeout(() => el.classList.remove('cp-done'), 1400);
 };
 
 const LANG: Record<string, string> = { bash: 'terminal', sh: 'terminal', shell: 'terminal', console: 'terminal', zsh: 'terminal', cpp: 'C++', 'c++': 'C++', cmake: 'CMake', yaml: 'YAML', yml: 'YAML', json: 'JSON', python: 'Python', py: 'Python' };
@@ -45,13 +45,13 @@ export const COPY_STYLE = `
     border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 13px; cursor: pointer; transition: background-color .15s, color .15s; }
   .cp-btn:hover { background: var(--surface); color: var(--text-strong); }
   .cp-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-  .cp-btn .fa-check, .cp-btn.done .fa-copy { display: none; }
-  .cp-btn.done .fa-check { display: inline-flex; color: var(--accent-text); }
+  .cp-btn .fa-check, .cp-btn.cp-done .fa-copy { display: none; }
+  .cp-btn.cp-done .fa-check { display: inline-flex; color: var(--accent-text); }
   .cp.cp-dark, .cp-dark > .cp { border-color: #262626; background: #0d1117; }
   .cp-dark .cp-head { background: #161b22; border-bottom-color: #222; }
   .cp-dark pre { scrollbar-color: #30363d #0d1117; }
   .cp-dark .cp-head b { color: #8b949e; }
   .cp-dark .cp-btn { border-color: #30363d; color: #c9d1d9; }
   .cp-dark .cp-btn:hover { background: #21262d; color: #fff; }
-  .cp-dark .cp-btn.done .fa-check { color: #6fd6c2; }
+  .cp-dark .cp-btn.cp-done .fa-check { color: #6fd6c2; }
 `;
