@@ -38,13 +38,14 @@ export default (w: Window) => {
                 app-header .brand-name { color: var(--text-strong); transition: 0.3s; }
                 app-header .brand-name .dim { color: var(--accent-text); font-weight: 700; }
 
-                app-header .links { display: flex; gap: 32px; font-weight: 600; color: var(--muted); }
-                app-header .links span { cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; }
+                app-header .links { display: flex; gap: 32px; font-weight: 600; color: var(--muted); align-self: stretch; }
+                app-header .links span { cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; position: relative; }
                 app-header .links span:hover { color: var(--text-strong); }
                 app-header .links span.active { color: var(--text-strong); }
                 app-header .links .lbl { font-weight: inherit; color: inherit; }
-                app-header .links span.active i { opacity: 1; }
-                app-header .links i { font-size: 16px; color: var(--accent-text); opacity: 0.8; margin-right: 8px; font-style: normal; }
+                app-header .links span:hover i, app-header .links span.active i { color: var(--accent-text); opacity: 1; }
+                app-header .links span.active::after { content: ''; position: absolute; left: -6px; right: -6px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent-text); }
+                app-header .links i { font-size: 16px; color: var(--muted); opacity: 0.8; margin-right: 8px; font-style: normal; }
                 app-header .cta { 
                     padding: 0; width: 44px; height: 44px; border-radius: 12px; 
                     background: var(--surface); border: 1px solid var(--line);
