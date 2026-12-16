@@ -3,6 +3,7 @@ import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { ENGINE_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
+import { copyFrom, withCopy } from '@/utils/copy';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 
@@ -287,7 +288,7 @@ const show = (o: { id: string; kicker: [string, string]; h2: [string, string]; s
   '<div class="show-bar"><div class="controls">' + o.buttons.map(r => '<div class="row">' + r.join('') + '</div>').join('') + '</div>' +
   '<div class="log" data-log="' + o.id + '" aria-live="polite"><div class="ll hint">' + t('Press a button — what happens shows up here.', '버튼을 눌러 보세요 — 일어난 일이 여기에 찍힙니다.') + '</div></div></div>' +
   '<ul class="cards">' + o.cards.map(c => card(c.title, c.body)).join('') + '</ul>' +
-  '<div class="show-code"><pre><code class="hljs language-cpp">' + o.code + '</code></pre><div><div class="ros"><b>ROS 2</b> ' + esc(o.ros) + '</div>' +
+  '<div class="show-code">' + withCopy('<pre><code class="hljs language-cpp">' + o.code + '</code></pre>', 'C++') + '<div><div class="ros"><b>ROS 2</b> ' + esc(o.ros) + '</div>' +
   '<a class="more" href="' + o.more[1] + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>' + o.more[0] + '</a></div></div></section>';
 
 // ── PeerNetwork: 로봇 셋 + 노트북
@@ -997,6 +998,11 @@ export default (w: Window) => {
       this.log('timer', 'period is fixed at creation — this makes a new timer of ' + p.toFixed(1) + ' s', '주기는 만들 때 정해짐 — ' + p.toFixed(1) + ' s 짜리 타이머를 새로 만든 셈');
     }
 
+    @eventClickDelegate('[data-cp]')
+    onCopyCode(@matchedElement el: HTMLElement) {
+      copyFrom(w, el);
+    }
+
     @onConnectedBodyShadow
     render() {
       const tabs = TABS.map((x, i) => '<button class="tab' + (i === 0 ? ' on' : '') + '" data-tab="' + x.id + '"><i class="fa-solid ' + x.icon + '"></i>' + t(x.name[0], x.name[1]) + '</button>').join('');
@@ -1007,7 +1013,7 @@ export default (w: Window) => {
         '<div class="controls">' + x.controls + '</div>' +
         '<div class="log" data-log="' + x.id + '" aria-live="polite"><div class="ll hint">' + t('Press a button — what happens shows up here.', '버튼을 눌러 보세요 — 일어난 일이 여기에 찍힙니다.') + '</div></div>' +
         '<ul>' + x.points.map(([en, ko]) => '<li>' + t(en, ko) + '</li>').join('') + '</ul>' +
-        '<pre><code class="hljs language-cpp">' + x.code + '</code></pre>' +
+        withCopy('<pre><code class="hljs language-cpp">' + x.code + '</code></pre>', 'C++') +
         '<div class="ros"><b>ROS 2</b> ' + esc(x.ros) + '</div>' +
         '</div>').join('');
       return [
@@ -1080,14 +1086,14 @@ const STYLE = [
   'b { color: var(--text-strong); }',
   'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
   '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
-  '.kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 8px; }',
-  'h1 { font-size: 56px; font-weight: 850; letter-spacing: -2.5px; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
-  'h2 { font-size: 36px; font-weight: 850; letter-spacing: -1.2px; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
+  '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
+  'h1 { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
+  'h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
   '.lead { font-size: 18px; line-height: 1.7; max-width: 820px; margin: 0; }',
   '.sub { font-size: 16px; line-height: 1.7; max-width: 820px; margin: 0 0 20px; }',
   'section { padding-top: 64px; }',
   '.cta-row { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }',
-  '.btn { padding: 13px 22px; border-radius: 999px; font-weight: 800; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 10px; text-decoration: none; box-shadow: var(--shadow); }',
+  '.btn { padding: 13px 22px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 10px; text-decoration: none; box-shadow: var(--shadow); }',
   '.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
   '.card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); padding: 18px; }',
   'svg { width: 100%; height: auto; display: block; font-family: "JetBrains Mono", monospace; }',
@@ -1120,7 +1126,7 @@ const STYLE = [
   '.dot.fb { fill: #8b5cf6; r: 5; }',
   '.dot.err { fill: #e0664f; }',
   '.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }',
-  '.tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; }',
+  '.tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; }',
   '.tab i { color: var(--accent-text); }',
   '.tab.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
   '.tab.on i { color: var(--accent-ink); }',
@@ -1136,7 +1142,7 @@ const STYLE = [
   '.b:hover { border-color: var(--accent-text); }',
   '.b.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
   '.b.on { background: var(--accent-2-soft); border-color: #d9826e; }',
-  '.chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); font-size: 12px; font-weight: 700; color: var(--muted); font-family: "JetBrains Mono", monospace; cursor: pointer; }',
+  '.chip { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); font-size: 12px; font-weight: 700; color: var(--muted); font-family: "JetBrains Mono", monospace; cursor: pointer; }',
   '.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }',
   '.states .chip { cursor: default; }',
   '.log { height: 132px; overflow-y: auto; background: var(--code-bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.55; }',
@@ -1157,7 +1163,7 @@ const STYLE = [
   '.show-code pre { margin: 0; }',
   '.cnt { font-size: 12px; fill: var(--accent-text); font-weight: 700; }',
   '@media (max-width: 900px) { .show-bar, .show-code { grid-template-columns: 1fr; } }',
-  '.more { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; font-weight: 800; font-size: 14px; color: var(--accent-text); text-decoration: none; }',
+  '.more { display: inline-flex; gap: 8px; align-items: center; margin-top: 12px; font-weight: 600; font-size: 14px; color: var(--accent-text); text-decoration: none; }',
   '.pane ul, .facts { margin: 14px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14.5px; line-height: 1.6; }',
   'pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); padding: 16px 18px; border-radius: 16px; overflow-x: auto; font-family: "JetBrains Mono", monospace; font-size: 12.5px; line-height: 1.55; color: var(--code-text); }',
   'pre code, pre code.hljs { background: transparent; color: inherit; padding: 0; font-size: inherit; }',
@@ -1167,9 +1173,9 @@ const STYLE = [
   '.table { overflow-x: auto; padding: 6px; }',
   'table { border-collapse: collapse; width: 100%; font-size: 14px; }',
   'th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }',
-  'th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }',
+  'th { color: var(--muted); font-size: 12px; }',
   'tr:last-child td { border-bottom: none; }',
   '@media (max-width: 1000px) { .play, .two { grid-template-columns: 1fr; } .stage-card { position: static; } }',
-  '@media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -1.5px; } h2 { font-size: 28px; } }',
+  '@media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -0.02em; } h2 { font-size: 28px; } }',
   '@media (prefers-reduced-motion: reduce) { .bar, .nd rect { transition: none; } }',
 ].join('\n');

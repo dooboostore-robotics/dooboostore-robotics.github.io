@@ -27,7 +27,9 @@
     <link rel="icon" type="image/svg+xml" href="/assets/dooboostore-robotics.svg">
     <link rel="icon" type="image/png" href="/assets/avatar.png">
 
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;850&display=swap">
+    <!-- Pretendard 는 Google Fonts 에 없다(요청 400 → 시스템 글꼴로 떨어지던 원인) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
 
@@ -80,7 +82,7 @@
 
         /* 패키지 페이지의 README (light DOM 이라 여기서 칠한다) */
         .readme-content { line-height: 1.75; color: var(--text); font-size: 16px; word-break: keep-all; overflow-wrap: anywhere; }
-        .readme-content h1, .readme-content h2, .readme-content h3 { color: var(--text-strong); margin-top: 44px; margin-bottom: 18px; font-weight: 850; letter-spacing: -0.8px; }
+        .readme-content h1, .readme-content h2, .readme-content h3 { color: var(--text-strong); margin-top: 44px; margin-bottom: 16px; font-weight: 700; letter-spacing: -0.02em; }
         .readme-content h1 { font-size: 40px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
         .readme-content h2 { font-size: 28px; border-left: 4px solid var(--accent); padding-left: 16px; }
         .readme-content code:not(.hljs) { background: var(--accent-soft); color: var(--accent-text); padding: 2px 7px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.88em; }

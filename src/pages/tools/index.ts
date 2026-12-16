@@ -3,6 +3,7 @@ import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { TOOLS_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
+import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
 import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_HZ, OUT_LIST, TUI_DIAG, TUI_TOPICS } from './captures';
 
 // 도구 소개: 시뮬레이터 · 뷰어(web/Qt/터미널) · srf 명령 · 녹화(srf::bag).
@@ -11,7 +12,7 @@ import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_HZ, OUT_LIST, TUI_DIAG, TUI_T
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
-const cmd = (s: string) => '<pre class="cmd"><code>' + esc(s) + '</code></pre>';
+const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + esc(s) + '</code></pre>', 'terminal');
 
 type Shot = { id: string; label: [string, string]; img?: string; html?: string; alt: string };
 const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; shots: Shot[]; points: Array<[string, string]>; run: string; repo: string }> = [
@@ -153,6 +154,18 @@ export default (w: Window) => {
       }, 22) as unknown as number;
     }
 
+    // 터미널은 출력 말고 지금 고른 명령만 복사
+    @eventClickDelegate('[data-cp-term]')
+    onCopyTerm(@matchedElement el: HTMLElement) {
+      const id = this.one('[data-group="cli"][data-pick].on')?.dataset.pick;
+      copyFrom(w, el, (CLI.find(c => c.id === id) ?? CLI[0]).cmd);
+    }
+
+    @eventClickDelegate('[data-cp]')
+    onCopyCode(@matchedElement el: HTMLElement) {
+      copyFrom(w, el);
+    }
+
     @onConnectedBodyShadow
     render() {
       const viewerTabs = VIEWERS.map((v, i) => '<button class="tab' + (i === 0 ? ' on' : '') + '" data-group="viewer" data-pick="' + v.id + '"><i class="fa-solid ' + v.icon + '"></i>' + t(v.name[0], v.name[1]) + '</button>').join('');
@@ -200,7 +213,7 @@ export default (w: Window) => {
         '<h2>' + t('The srf command.', 'srf 명령.') + '</h2>',
         '<p class="sub">' + t('One executable to watch, call and record a robot from outside — like <code>ros2 topic</code> and <code>ros2 bag</code>. Press a command; the output is what it printed against the recycling simulator.', '밖에서 로봇을 보고, 부르고, 기록하는 실행 파일 하나 — <code>ros2 topic</code>·<code>ros2 bag</code> 같은. 명령을 눌러 보세요. 출력은 재활용 시뮬레이터에 대고 실제로 찍힌 것입니다.') + '</p>',
         '<div class="chips">' + cliBtns + '</div>',
-        '<div class="term-wrap"><div class="term-bar"><span></span><span></span><span></span><b>srf</b></div><pre class="term" data-term><span class="pr">$ </span>' + esc(first.cmd) + '\n' + esc(first.out) + '\n<span class="pr">$ </span><span class="cur"></span></pre></div>',
+        '<div class="term-wrap cp-dark"><div class="term-bar"><b>srf</b>' + COPY_BTN.replace('data-cp', 'data-cp-term') + '</div><pre class="term" data-term><span class="pr">$ </span>' + esc(first.cmd) + '\n' + esc(first.out) + '\n<span class="pr">$ </span><span class="cur"></span></pre></div>',
         cliNotes,
         '<p class="small">' + t('<code>--robot</code> defaults to <code>$SRF_ROBOT</code>, else <code>127.0.0.1:9000</code>. <code>--token</code> for robots that require authentication.', '<code>--robot</code> 기본값은 <code>$SRF_ROBOT</code>, 없으면 <code>127.0.0.1:9000</code>. 인증이 필요한 로봇은 <code>--token</code>.') + '</p></section>',
 
@@ -247,21 +260,21 @@ const STYLE = [
   'b { color: var(--text-strong); }',
   'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
   '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
-  '.kicker { font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 8px; }',
-  'h1 { font-size: 56px; font-weight: 850; letter-spacing: -2.5px; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
-  'h2 { font-size: 36px; font-weight: 850; letter-spacing: -1.2px; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
+  '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
+  'h1 { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
+  'h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
   '.lead { font-size: 18px; line-height: 1.7; max-width: 840px; margin: 0; }',
   '.sub { font-size: 16px; line-height: 1.7; max-width: 840px; margin: 0 0 18px; }',
   'section { padding-top: 72px; }',
   '.jump { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }',
   '.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }',
-  '.chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }',
+  '.chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }',
   '.chip.big { padding: 11px 18px; font-size: 14px; box-shadow: var(--shadow); }',
   '.chip i { color: var(--accent-text); }',
   '.chip.mono { font-family: "JetBrains Mono", monospace; font-size: 12.5px; }',
   '.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }',
   '.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }',
-  '.tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; }',
+  '.tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; }',
   '.tab i { color: var(--accent-text); }',
   '.tab.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
   '.tab.on i { color: var(--accent-ink); }',
@@ -276,12 +289,12 @@ const STYLE = [
   '.cmd { background: var(--code-bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.cmd code { background: none; padding: 0; color: inherit; }',
   '.tui { background: #0d1117; color: #c9d1d9; border-radius: 12px; padding: 12px; font-size: 10.5px; line-height: 1.3; }',
-  '.links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-weight: 800; font-size: 14px; }',
+  '.links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-weight: 600; font-size: 14px; }',
   '.links span, .links a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
   '.term-wrap { background: #0d1117; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }',
-  '.term-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #161b22; }',
+  '.term-bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 16px; background: #161b22; }',
   '.term-bar span { width: 11px; height: 11px; border-radius: 50%; background: #30363d; }',
-  '.term-bar b { margin-left: 8px; color: #8b949e; font-size: 12px; font-family: "JetBrains Mono", monospace; }',
+  '.term-bar b { color: #8b949e; font-size: 12px; font-family: "JetBrains Mono", monospace; }',
   '.term { color: #c9d1d9; padding: 16px 18px; font-size: 12.5px; line-height: 1.55; min-height: 300px; white-space: pre; }',
   '.term .pr { color: #6fd6c2; }',
   '.term .dim { color: #8b949e; }',
@@ -290,7 +303,7 @@ const STYLE = [
   '.note { margin: 12px 0 0; font-size: 15px; }',
   '.small { font-size: 13px; color: var(--muted); }',
   '.steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }',
-  '.step { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit; box-shadow: var(--shadow); }',
+  '.step { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; box-shadow: var(--shadow); }',
   '.step i { color: var(--accent-text); }',
   '.step.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
   '.step.on i { color: var(--accent-ink); }',
@@ -298,7 +311,7 @@ const STYLE = [
   '.bpane p { margin: 0 0 10px; font-size: 15px; }',
   '.facts { margin-top: 18px; }',
   '.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 18px; }',
-  '.fbox { display: inline-flex; flex-direction: column; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-weight: 800; color: var(--text-strong); font-size: 14px; box-shadow: var(--shadow); }',
+  '.fbox { display: inline-flex; flex-direction: column; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; color: var(--text-strong); font-size: 14px; box-shadow: var(--shadow); }',
   '.fbox small { display: block; font-weight: 600; color: var(--muted); font-size: 12px; margin-top: 2px; }',
   '.fbox.hl { background: var(--accent-soft); border-color: var(--accent); }',
   '.farr { display: inline-flex; flex-direction: column; align-items: center; font-size: 11px; color: var(--muted); font-family: "JetBrains Mono", monospace; }',
@@ -309,6 +322,6 @@ const STYLE = [
   '.mode p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; }',
   '@media (max-width: 640px) { .farr { flex-direction: row; gap: 6px; } .farr i { transform: rotate(90deg); } .flow { flex-direction: column; align-items: stretch; } .modes { grid-template-columns: 1fr; } }',
   '@media (max-width: 1000px) { .vgrid { grid-template-columns: 1fr; } }',
-  '@media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -1.5px; } h2 { font-size: 28px; } .tui { font-size: 7px; } }',
+  '@media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -0.02em; } h2 { font-size: 28px; } .tui { font-size: 7px; } }',
   '@media (prefers-reduced-motion: reduce) { .cur { animation: none; } }',
 ].join('\n');

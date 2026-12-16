@@ -34,12 +34,12 @@ export default (w: Window) => {
                 app-header .actions { display: flex; align-items: center; }
                 app-header .logo-container { display: flex; align-items: center; gap: 12px; cursor: pointer; text-decoration: none; }
                 app-header .logo-img { height: 40px; width: auto;  }
-                app-header .logo-text { font-size: 24px; font-weight: 850; color: var(--text-strong); letter-spacing: -1px; display: flex; align-items: center; }
+                app-header .logo-text { font-size: 20px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.02em; display: flex; align-items: center; }
                 app-header .brand-name { color: var(--text-strong); transition: 0.3s; }
-                app-header .brand-name .dim { color: var(--accent-text); font-weight: 850; }
+                app-header .brand-name .dim { color: var(--accent-text); font-weight: 700; }
 
                 app-header .links { display: flex; gap: 32px; font-weight: 600; color: var(--muted); }
-                app-header .links span { cursor: pointer; transition: 0.2s; display: flex; align-items: center; }
+                app-header .links span { cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; }
                 app-header .links span:hover { color: var(--text-strong); }
                 app-header .links span.active { color: var(--text-strong); }
                 app-header .links .lbl { font-weight: inherit; color: inherit; }
@@ -48,7 +48,7 @@ export default (w: Window) => {
                 app-header .cta { 
                     padding: 0; width: 44px; height: 44px; border-radius: 12px; 
                     background: var(--surface); border: 1px solid var(--line);
-                    color: var(--text); cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;
+                    color: var(--text); cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; justify-content: center;
                 }
                 app-header .cta:hover { background: var(--accent-soft); color: var(--accent-text); }
                 app-header .cta span { display: none; }
@@ -73,7 +73,7 @@ export default (w: Window) => {
                     font-size: 13px; font-weight: 700; color: var(--text);
                     padding: 10px 12px; border-radius: 12px; cursor: pointer;
                     background: var(--surface); border: 1px solid var(--line);
-                    transition: 0.2s;
+                    transition: color .15s, border-color .15s, background-color .15s;
                 }
                 app-header .lang-current:hover { color: var(--text-strong); }
                 app-header .lang-menu {

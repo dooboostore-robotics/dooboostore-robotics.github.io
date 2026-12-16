@@ -1,3 +1,5 @@
+import { COPY_STYLE } from '../utils/copy';
+
 /**
  * Global Styles for Shadow DOM Components
  * Includes FontAwesome and common reset styles
@@ -24,4 +26,4 @@ export const GlobalStyle = `
      [lang] 래퍼는 블록 요소로만 쓸 것 (fallback block). */
   [lang="en"] { display: var(--show-en, block); }
   [lang="ko"] { display: var(--show-ko, block); }
-`;
+` + COPY_STYLE;

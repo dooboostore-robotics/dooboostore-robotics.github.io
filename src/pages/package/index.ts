@@ -2,6 +2,7 @@ import { attribute, elementDefine, eventClickDelegate, innerHtml, innerHtmlLight
 import { Inject } from '@dooboostore/simple-boot';
 import { Router } from '@dooboostore/core-web';
 import { createMarked, runMermaid } from '@/utils/markdown';
+import { addCopyButtons } from '@/utils/copy';
 import { RepositoryService } from '@/services/RepositoryService';
 import { findRepo, repoBase, repoMeta, repoUrl, SITE_URL } from '@/data/repos';
 import { GlobalStyle } from '@/styles/GlobalStyle';
@@ -87,7 +88,7 @@ export default (w: Window) => {
         const marked = createMarked(repoBase(id));
         // 이 값이 DOM 에 들어간 다음 차례에 mermaid 를 그린다 (SSR no-op). 프레임워크는 자기 렌더를 컴포넌트의 @mutationObserver 에 알리지 않아
         // README 삽입을 관찰자로 잡을 수 없다 — 브라우저에서 확인 (2026-12-14). 클라이언트는 페이지 요소를 새로 만들어 README 를 다시 받는다
-        setTimeout(() => void runMermaid(this));
+        setTimeout(() => { void runMermaid(this); addCopyButtons(w, this); });
         // 한국어 README 가 없으면 한국어 화면에도 영어 README
         return `<div class="readme-content" lang="en">${marked.parse(strip(en))}</div><div class="readme-content" lang="ko">${marked.parse(strip(ko ?? en))}</div>`;
       } catch (e) {
@@ -108,15 +109,15 @@ export default (w: Window) => {
         :host { display: block; background: var(--bg); min-height: 100vh; color: var(--text); font-family: 'Pretendard', sans-serif; }
         .container { max-width: 1000px; margin: 0 auto; padding: 60px 40px; word-break: keep-all; }
         .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; min-height: 40px; }
-        .back-btn { display: inline-flex; align-items: center; color: var(--muted); font-weight: 700; cursor: pointer; transition: 0.2s; gap: 8px; }
+        .back-btn { display: inline-flex; align-items: center; color: var(--muted); font-weight: 700; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; gap: 8px; }
         .back-btn:hover { color: var(--accent-text); transform: translateX(-6px); }
         .summary { margin-bottom: 28px; }
-        .pkg-name { font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 12px; font-family: 'JetBrains Mono', monospace; }
-        .pkg-tagline { font-size: 30px; font-weight: 850; letter-spacing: -1px; color: var(--text-strong); line-height: 1.3; }
+        .pkg-name { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 12px; font-family: 'JetBrains Mono', monospace; }
+        .pkg-tagline { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); line-height: 1.3; }
         .pkg-tagline code { background: var(--accent-soft); color: var(--accent-text); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
         .external-links { display: flex; gap: 12px; align-items: center; margin-bottom: 40px; padding: 20px; background: var(--surface); border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); flex-wrap: wrap; }
-        .link-btn { padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; border: 1px solid var(--line); font-size: 13px; display: flex; align-items: center; gap: 8px; transition: 0.2s; text-decoration: none; color: var(--text); background: var(--surface); }
-        .link-btn:hover { border-color: var(--accent); color: var(--accent-text); transform: translateY(-2px); }
+        .link-btn { padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; border: 1px solid var(--line); font-size: 13px; display: flex; align-items: center; gap: 8px; transition: color .15s, border-color .15s, background-color .15s; text-decoration: none; color: var(--text); background: var(--surface); }
+        .link-btn:hover { border-color: var(--accent); color: var(--accent-text); }
         .link-btn.primary { background: var(--accent); color: var(--accent-ink); border: none; }
         .soon { color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
         @media (max-width: 768px) {
