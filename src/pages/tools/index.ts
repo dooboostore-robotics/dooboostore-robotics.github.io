@@ -4,7 +4,7 @@ import { GlobalStyle } from '@/styles/GlobalStyle';
 import { TOOLS_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
-import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_HZ, OUT_LIST, TUI_DIAG, TUI_TOPICS } from './captures';
+import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_GRAPH, OUT_HZ, OUT_LIST, TUI_DIAG, TUI_TOPICS } from './captures';
 
 // 도구 소개: 시뮬레이터 · 뷰어(web/Qt/터미널) · srf 명령 · 녹화(srf::bag).
 // 그림과 터미널 출력은 recycling-ws 시뮬레이터에 붙어서 실제로 받은 것 (assets/tools/, ./captures.ts).
@@ -22,11 +22,13 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; shots: 
       { id: 'web-2d', label: ['2D map', '2D 지도'], img: '/assets/tools/web-2d.jpg', alt: 'web viewer, 2D map with markers, zones and the robot' },
       { id: 'web-3d', label: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', alt: 'web viewer, 3D view with map points and the robot mesh' },
       { id: 'web-diag', label: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', alt: 'web viewer, diagnostics panel listing every node' },
+      { id: 'web-apps', label: ['Apps', '앱'], img: '/assets/tools/web-apps.jpg', alt: 'web viewer, Apps tab with the app tree and per-link round-trip time and rates' },
     ],
     points: [
       ['Any browser, nothing to install — a small C++ gateway serves the page on <code>:8080</code> and relays topics, commands and RPCs over WebSocket.', '브라우저만 있으면 됩니다 — 작은 C++ 게이트웨이가 <code>:8080</code> 에서 페이지를 내주고 토픽·명령·RPC 를 WebSocket 으로 중계합니다.'],
       ['Every panel and every map layer is a plugin of the library that owns the data: map from srf-map, costmaps and goals from srf-nav, the robot model from srf-tf, the scan from the lidar driver.', '패널과 지도 레이어는 모두 그 데이터를 가진 라이브러리의 플러그인입니다: 지도는 srf-map, costmap·목표는 srf-nav, 로봇 모델은 srf-tf, 스캔은 라이다 드라이버.'],
       ['Click the map to send a goal or set the 2D pose; drive with W/A/S/D. The diagnostics panel shows every node with what it publishes, subscribes and serves.', '지도를 눌러 목표를 보내거나 2D Pose 를 잡고, W/A/S/D 로 몹니다. 진단 패널은 노드마다 무엇을 발행·구독·제공하는지 보여 줍니다.'],
+      ['The Apps tab draws every connected app as a tree, with round-trip time, rates, queue and drops per link and a one-minute trend. With <code>--peer-port 9100</code> other apps can reach the robot through the gateway.', 'Apps 탭은 붙은 앱을 트리로 그리고, 연결마다 왕복 지연·속도·큐·버림과 1 분 추이를 보여 줍니다. <code>--peer-port 9100</code> 을 주면 다른 앱이 게이트웨이를 거쳐 로봇에 닿습니다.'],
     ],
     run: './build/web/srf_viz_web --robot 127.0.0.1:9000 --port 8080   # → http://localhost:8080/',
     repo: 'srf-viz',
@@ -64,6 +66,7 @@ const CLI: Array<{ id: string; label: string; cmd: string; out: string; note: [s
   { id: 'hz', label: 'topic hz', cmd: 'srf topic hz scan --robot 127.0.0.1:9000', out: OUT_HZ, note: ['The receive rate, printed every second.', '받는 빈도를 1 초마다.'] },
   { id: 'echo', label: 'topic echo', cmd: 'srf topic echo odom --robot 127.0.0.1:9000', out: OUT_ECHO, note: ['Prints messages as they arrive. Echo rosout to watch the robot\'s log from a PC without SSH.', '오는 대로 출력합니다. rosout 을 echo 하면 SSH 없이 PC 에서 로봇 로그를 봅니다.'] },
   { id: 'discover', label: 'discover', cmd: 'srf discover --seconds 3', out: OUT_DISCOVER, note: ['srf apps on the same network (UDP announce). --robot auto attaches to the only one found.', '같은 네트워크의 srf 앱(UDP 알림). 하나뿐이면 --robot auto 로 붙습니다.'] },
+  { id: 'graph', label: 'graph', cmd: 'srf graph --robot 127.0.0.1:9000', out: OUT_GRAPH, note: ['Every app reachable from one address: who connects to whom, round-trip time and rates per link, which app publishes each topic. Here the simulator and the web viewer watching it.', '주소 하나로 닿는 모든 앱: 누가 누구에 붙었는지, 연결마다 왕복 지연·속도, 토픽마다 내는 앱. 여기서는 시뮬레이터와 그것을 보는 웹 뷰어.'] },
   { id: 'bag', label: 'bag record + info', cmd: 'srf bag record scan odom tf -o run1.mcap --robot 127.0.0.1:9000\nsrf bag info run1.mcap', out: OUT_BAG_INFO, note: ['Six seconds of driving, recorded and summarized: count, rate, size and gaps per topic.', '6 초 주행을 녹화하고 요약: 토픽마다 개수·빈도·크기·끊김.'] },
 ];
 

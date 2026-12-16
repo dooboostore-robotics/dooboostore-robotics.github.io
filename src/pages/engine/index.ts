@@ -319,12 +319,14 @@ const PEER_CODE = code([
 ]);
 const PEER_CARDS: Card[] = [
   { title: ['One address, no middleware', '주소 하나, 미들웨어 없음'], body: ['Set <code>host</code> to listen, <code>add_server</code> to connect. No DDS, no domain IDs, no XML. Once connected both sides are equal peers.', '<code>host</code> 로 듣고 <code>add_server</code> 로 붙습니다. DDS·도메인 ID·XML 없음. 붙고 나면 양쪽은 똑같은 피어입니다.'] },
-  { title: ['Spreads across the fleet', '로봇 무리 전체로 퍼짐'], body: ['A received topic is relayed to every other peer — robots that are not directly connected still get it. A hub, a chain, a mesh: all work.', '받은 토픽은 다른 모든 피어로 전달됩니다 — 직접 연결되지 않은 로봇도 받습니다. 허브든 사슬이든 메시든.'] },
+  { title: ['Spreads across the fleet', '로봇 무리 전체로 퍼짐'], body: ['Subscriptions travel hop by hop, so a topic reaches robots that are not directly connected — and only over links where someone asked for it. A relay forwards the frame as received, without decoding it. A hub, a chain, a mesh: all work.', '구독이 한 홉씩 전달되어, 직접 연결되지 않은 로봇에도 토픽이 닿습니다 — 누군가 원한 연결로만. 중계는 받은 프레임을 디코드하지 않고 그대로 넘깁니다. 허브든 사슬이든 메시든.'] },
   { title: ['Exactly once, even in loops', '고리가 있어도 딱 한 번'], body: ['Every frame carries its first publisher (<code>origin</code>) and <code>seq</code>. A copy arriving by a second path is dropped — try the loop link.', '프레임마다 첫 발행자(<code>origin</code>)와 <code>seq</code> 가 붙습니다. 두 번째 길로 온 사본은 버립니다 — 고리 연결을 켜 보세요.'] },
   { title: ['Only what is subscribed', '구독한 것만'], body: ['Nobody subscribed? The message is not even serialized. One encoded frame is shared by all peers that want it.', '아무도 구독하지 않으면 직렬화조차 하지 않습니다. 인코딩한 프레임 하나를 원하는 피어가 나눠 씁니다.'] },
   { title: ['Find each other', '서로 찾기'], body: ['Listening apps announce themselves on UDP 9099 every second. <code>srf discover</code> lists them; <code>--robot auto</code> attaches to the only one.', '듣고 있는 앱은 1 초마다 UDP 9099 로 자신을 알립니다. <code>srf discover</code> 가 목록을 보여 주고, <code>--robot auto</code> 는 하나뿐이면 붙습니다.'] },
-  { title: ['Token, not open doors', '열린 문 대신 토큰'], body: ['Optional HMAC-SHA256 challenge with a fresh nonce; the token never crosses the wire. Not encrypted — use WireGuard, Tailscale or SSH on shared networks.', '선택 사항인 HMAC-SHA256 챌린지(매번 새 nonce). 토큰은 선을 타지 않습니다. 암호화는 없으니 공용 망에서는 WireGuard·Tailscale·SSH 위에서.'] },
-  { title: ['Services, actions, parameters too', '서비스·액션·파라미터도'], body: ['The same calls reach directly connected peers (one hop): call a service on robot2 from the laptop, send it a goal, set its parameters.', '같은 호출이 직접 연결된 피어(한 홉)에 닿습니다: 노트북에서 robot2 의 서비스를 부르고, 목표를 보내고, 파라미터를 바꿉니다.'] },
+  { title: ['Token, not open doors', '열린 문 대신 토큰'], body: ['Optional HMAC-SHA256 challenge with a fresh nonce; the token never crosses the wire. Before auth, frames over 4 KiB, handshakes longer than 5 s and too many pending connections are cut. Not encrypted — use WireGuard, Tailscale or SSH on shared networks.', '선택 사항인 HMAC-SHA256 챌린지(매번 새 nonce). 토큰은 선을 타지 않습니다. 인증 전에는 4 KiB 넘는 프레임, 5 초 넘는 핸드셰이크, 너무 많은 대기 연결을 끊습니다. 암호화는 없으니 공용 망에서는 WireGuard·Tailscale·SSH 위에서.'] },
+  { title: ['Services, actions, parameters too', '서비스·액션·파라미터도'], body: ['They cross relays too. Services are advertised with their distance; a call goes once, to the nearest owner, and the reply comes back the same way.', '이것들도 중계를 건넙니다. 서비스는 거리와 함께 알려지고, 호출은 가장 가까운 주인에게 한 번만 가며, 응답은 온 길로 돌아옵니다.'] },
+  { title: ['Pick the sender', '보낸 앱 고르기'], body: ['Two detectors on one topic? <code>subscribe(…, net::app_named("object_detector"))</code> takes only that app\'s messages, and <code>call(…, net::app_id(id))</code> reaches one owner. A guard against mistakes, not authentication.', '한 토픽에 검출기가 둘? <code>subscribe(…, net::app_named("object_detector"))</code> 는 그 앱의 메시지만 받고, <code>call(…, net::app_id(id))</code> 는 주인 하나에게만 갑니다. 실수 방지용이지 인증이 아닙니다.'] },
+  { title: ['See the whole graph', '전체 그래프 보기'], body: ['From any one app, <code>srf graph</code> lists every app, every link with round-trip time, rates, queue and drops, who publishes each topic and who owns each service. The web viewer\'s Apps tab shows the same, live.', '아무 앱 하나에 붙어 <code>srf graph</code> 를 치면 모든 앱, 연결마다 왕복 지연·속도·큐·버림, 토픽마다 내는 앱, 서비스마다 주인이 나옵니다. 웹 뷰어의 Apps 탭은 같은 것을 실시간으로 보여 줍니다.'] },
   { title: ['Fast', '빠름'], body: ['Inter-process round trip (64 B), same machine: <b>54 µs</b> vs ROS 2 245 µs. Lossless 1 KiB throughput: 0.97 M msg/s.', '프로세스 간 왕복(64 B), 같은 머신: <b>54 µs</b>, ROS 2 는 245 µs. 손실 없는 1 KiB 처리량: 0.97 M msg/s.'] },
 ];
 
@@ -573,8 +575,10 @@ export default (w: Window) => {
       else if (a === 'pn-cmd') await this.pnFlood('lap', 'cmd_vel');
       else if (a === 'pn-svc') {
         await this.pnFly('lap', 'r2'); this.flash('pn-r2');
+        await this.pnFly('r2', 'r1'); this.flash('pn-r1');
+        await this.pnFly('r1', 'r2', 'res'); this.flash('pn-r2');
         await this.pnFly('r2', 'lap', 'res'); this.flash('pn-lap');
-        this.log('peer', 'laptop → robot2: call_service map_saver/save → ok (services go to direct peers, one hop)', '노트북 → robot2: call_service map_saver/save → ok (서비스는 직접 연결된 피어, 한 홉)', 'ok');
+        this.log('peer', 'laptop → robot1 via robot2: call_service map_saver/save → ok (robot2 relays the call, the reply comes back the same way)', '노트북 → robot2 거쳐 robot1: call_service map_saver/save → ok (robot2 가 호출을 중계하고, 응답은 온 길로 돌아옴)', 'ok');
       } else if (a === 'pn-loop') {
         P2.loop = !P2.loop;
         this.q('[data-line="pn-loop"]')?.classList.toggle('off', !P2.loop);
@@ -1040,7 +1044,7 @@ export default (w: Window) => {
 
         show({ id: 'peer', kicker: ['PeerNetwork · robot to robot', 'PeerNetwork · 로봇과 로봇'], h2: ['Robots talk to robots. Write one address.', '로봇끼리 말합니다. 주소 하나만 적으세요.'],
           sub: ['The feature srf is built around: the same topics, services, actions and parameters cross processes, machines and whole fleets over plain TCP — no DDS, no config. Press the buttons.', 'srf 가 중심에 둔 기능: 같은 토픽·서비스·액션·파라미터가 평범한 TCP 로 프로세스·머신·로봇 무리 전체를 건넙니다 — DDS 도 설정도 없이. 버튼을 눌러 보세요.'],
-          svg: PEER, buttons: [[btn('pn-pub', 'robot1 publishes scan', 'robot1 이 scan 발행', 'primary'), btn('pn-cmd', 'laptop sends cmd_vel', '노트북이 cmd_vel 보냄'), btn('pn-svc', 'laptop calls robot2', '노트북이 robot2 호출')],
+          svg: PEER, buttons: [[btn('pn-pub', 'robot1 publishes scan', 'robot1 이 scan 발행', 'primary'), btn('pn-cmd', 'laptop sends cmd_vel', '노트북이 cmd_vel 보냄'), btn('pn-svc', 'laptop calls robot1', '노트북이 robot1 호출')],
             [btn('pn-loop', 'Add the loop link', '고리 연결 켜기'), btn('pn-sub', 'laptop unsubscribes', '노트북 구독 끊기'), btn('pn-disc', 'Discover', '찾기'), btn('pn-bad', 'Wrong token', '틀린 토큰')]],
           cards: PEER_CARDS, code: PEER_CODE, ros: 'DDS: vendor, domain ID, QoS XML, multicast; every participant to every other (N²). srf: one TCP link per pair, relayed, once-only.',
           more: ['docs/peer-network.md', repoUrl('srf-engine') + '/blob/main/docs/peer-network.md'] }),
@@ -1158,6 +1162,7 @@ const STYLE = [
   '.show-bar .log { height: auto; min-height: 104px; max-height: 150px; }',
   '.cards { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }',
   '.cards li { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; font-size: 14px; line-height: 1.65; }',
+  '.cards code { overflow-wrap: anywhere; }',
   '.cards .ct { display: block; font-size: 15px; margin-bottom: 6px; color: var(--text-strong); }',
   '.show-code { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }',
   '.show-code pre { margin: 0; }',
