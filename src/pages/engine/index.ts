@@ -370,6 +370,45 @@ const MUX_CARDS: Card[] = [
   { title: ['One pattern, any message', '어떤 메시지에도 같은 틀'], body: ['<code>MuxNode&lt;T&gt;</code> is generic: <code>TwistMuxNode</code> for wheels, <code>JointStateMuxNode</code> for the arm (mission · MoveIt · servo · teleop → <code>arm_joint_command</code>).', '<code>MuxNode&lt;T&gt;</code> 는 범용입니다: 바퀴는 <code>TwistMuxNode</code>, 팔은 <code>JointStateMuxNode</code>(mission · MoveIt · servo · teleop → <code>arm_joint_command</code>).'] },
 ];
 
+// ── Diagnostics: 노드·드라이버 → diagnostics → aggregator
+const DG: Record<string, P> = {
+  nav: [160, 53], slam: [160, 118], ocr: [160, 183], lds: [160, 248],
+  tIn: [210, 150], tOut: [330, 150], aIn: [360, 150], aOut: [540, 150], agg: [580, 83], top: [580, 223],
+};
+const DG_SVG =
+  '<svg data-stage="diag" viewBox="0 0 760 310" role="img" aria-label="nodes and drivers report on diagnostics, the aggregator publishes one view and the worst level">' +
+  (['nav', 'slam', 'ocr', 'lds'] as const).map(k => ln(DG[k], DG.tIn)).join('') +
+  ln(DG.tOut, DG.aIn) + ln(DG.aOut, DG.agg) + ln(DG.aOut, DG.top) +
+  box('dg-nav', 20, 30, 140, 46, 'node/navigator', 'Node') + box('dg-slam', 20, 95, 140, 46, 'node/slam', 'Node') +
+  box('dg-ocr', 20, 160, 140, 46, 'OpenCR', 'driver · ok') + box('dg-lds', 20, 225, 140, 46, 'LDS-03', 'driver · ok') +
+  box('dg-topic', 210, 125, 120, 50, 'diagnostics', 'topic', 'chan') +
+  box('dg-agg', 360, 115, 180, 70, 'diagnostic_aggregator', 'period 1 s') +
+  box('dg-all', 580, 60, 165, 46, 'diagnostics_agg', '/Nodes /Wheels /Lidar', 'chan') +
+  box('dg-top', 580, 200, 165, 46, 'toplevel_state', 'OK', 'chan') +
+  lbl(360, 230, 'STALE = no update for 15 s') + lbl(360, 248, 'nodes report every 5 s') +
+  '</svg>';
+const DG_CODE = code([
+  '// nothing to write per node: every Node reports itself every 5 s',
+  '//   node/slam  "publisher 3 · subscriber 2 · service 5"',
+  '//   publisher/map → OccupancyGrid, param/resolution → 0.05, …',
+  '',
+  '// drivers add their own: LDS-03 "ok" · "scan is stale" · "not connected"',
+  '',
+  'using srf_engine::nodes::DiagnosticAggregatorNode;',
+  'nodes.push_back(std::make_unique<DiagnosticAggregatorNode>(context,',
+  '    "diagnostic_aggregator", std::map<std::string, srf_engine::ParamValue>{',
+  '        {"analyzers", std::vector<std::string>{',
+  '            "Nodes=node/", "Wheels=OpenCR", "Lidar=LDS"}},',
+  '        {"stale_timeout", 15.0}}));',
+  '// → diagnostics_agg, diagnostics_toplevel_state (worst level)',
+]);
+const DG_CARDS: Card[] = [
+  { title: ['Every node reports itself', '노드마다 스스로 보고'], body: ['The Node base class publishes <code>node/&lt;name&gt;</code> on <code>diagnostics</code>: the topics it publishes and subscribes, its services, clients, actions and current parameter values. <code>node_diagnostics_period</code> (5 s, 0 = off).', 'Node 기본 클래스가 <code>diagnostics</code> 에 <code>node/&lt;이름&gt;</code> 을 냅니다: 내고 받는 토픽, 서비스, 클라이언트, 액션, 지금 파라미터 값. <code>node_diagnostics_period</code>(5 초, 0 이면 끔).'] },
+  { title: ['Drivers say how the device is', '드라이버는 장치 상태를'], body: ['<code>Lds03Node</code> and <code>OpenCrNode</code> publish OK, WARN (data stale) or ERROR (not connected) under their device name, on the same topic.', '<code>Lds03Node</code>, <code>OpenCrNode</code> 는 같은 토픽에 장치 이름으로 OK, WARN(데이터 끊김), ERROR(연결 안 됨)를 냅니다.'] },
+  { title: ['One view, one level', '한 장으로, 한 단계로'], body: ['<code>DiagnosticAggregatorNode</code> groups statuses by name prefix (<code>analyzers</code>) into <code>diagnostics_agg</code>, and puts the worst level in <code>diagnostics_toplevel_state</code> for a watchdog.', '<code>DiagnosticAggregatorNode</code> 가 이름 접두어(<code>analyzers</code>)로 묶어 <code>diagnostics_agg</code> 로 내고, 가장 나쁜 단계를 <code>diagnostics_toplevel_state</code> 에 담아 감시 쪽에 줍니다.'] },
+  { title: ['Silence is a state', '조용해지면 그것도 상태'], body: ['A status not heard for <code>stale_timeout</code> becomes STALE and stays in the list, so a crashed node does not just vanish. STALE ranks worse than ERROR.', '<code>stale_timeout</code> 동안 소식이 없으면 STALE 이 되어 목록에 남습니다. 죽은 노드가 그냥 사라지지 않습니다. STALE 은 ERROR 보다 나쁘게 칩니다.'] },
+];
+
 const ROS: Array<[string, string, string, string]> = [
   ['Node', 'srf_engine::Node', 'rclcpp::Node', 'One class per node. Callbacks of one node never overlap.'],
   ['Topic', 'create_publisher · subscribe', 'create_publisher · create_subscription', 'In-process: one shared_ptr, no copies, no serialization.'],
@@ -537,6 +576,7 @@ export default (w: Window) => {
       else if (a.startsWith('hw-')) this.hwAct(a);
       else if (a.startsWith('pn-')) void this.pnAct(a);
       else if (a.startsWith('mx-')) this.mxAct(a);
+      else if (a.startsWith('dg-')) this.dgAct(a);
     }
 
 // ── PeerNetwork ──
@@ -614,6 +654,41 @@ export default (w: Window) => {
     }
 
     // ── Mux ──
+    private dg = { unplugged: false, silent: false, busy: false };
+    private async dgAct(a: string) {
+      const D = this.dg;
+      if (a === 'dg-unplug') {
+        D.unplugged = !D.unplugged;
+        this.toggle('dg-unplug', D.unplugged);
+        this.node('dg-lds')?.classList.toggle('bad', D.unplugged);
+        this.sub('dg-lds', D.unplugged ? 'driver · ERROR' : 'driver · ok');
+        this.log('diag', D.unplugged ? 'LDS-03 unplugged: its next status is ERROR "not connected"' : 'LDS-03 plugged back: status ok', D.unplugged ? 'LDS-03 뽑힘: 다음 보고는 ERROR "not connected"' : 'LDS-03 다시 꽂음: 상태 ok', D.unplugged ? 'warn' : 'ok');
+        return;
+      }
+      if (a === 'dg-silent') {
+        D.silent = !D.silent;
+        this.toggle('dg-silent', D.silent);
+        this.node('dg-slam')?.classList.toggle('off', D.silent);
+        this.log('diag', D.silent ? 'node/slam stopped reporting (crashed, or its process is gone)' : 'node/slam reports again', D.silent ? 'node/slam 이 보고를 멈춤 (죽었거나 프로세스가 사라짐)' : 'node/slam 이 다시 보고', D.silent ? 'warn' : 'ok');
+        return;
+      }
+      if (D.busy) return;
+      D.busy = true;
+      const f = (p: P, q: P, cls = 'msg') => this.fly('diag', p, q, cls, 380);
+      const src = ([['nav', 'dg-nav'], ['slam', 'dg-slam'], ['ocr', 'dg-ocr'], ['lds', 'dg-lds']] as const).filter(([k]) => !(k === 'slam' && D.silent));
+      await Promise.all(src.map(([k, id]) => { this.flash(id); return f(DG[k], DG.tIn, k === 'lds' && D.unplugged ? 'err' : 'msg'); }));
+      this.flash('dg-topic');
+      await f(DG.tOut, DG.aIn);
+      this.flash('dg-agg');
+      const level = D.silent ? 'STALE' : D.unplugged ? 'ERROR' : 'OK';
+      await Promise.all([f(DG.aOut, DG.agg).then(() => this.flash('dg-all')), f(DG.aOut, DG.top, level === 'OK' ? 'res' : 'err').then(() => this.flash('dg-top', level === 'OK' ? 'hit' : 'err'))]);
+      this.sub('dg-top', level);
+      this.node('dg-top')?.classList.toggle('bad', level !== 'OK');
+      const groups = '/Nodes ' + (D.silent ? 'Stale' : 'OK') + ' · /Wheels OK · /Lidar ' + (D.unplugged ? 'Error' : 'OK');
+      this.log('diag', 'diagnostics_agg: ' + groups + (D.silent ? ' (node/slam silent past stale_timeout → STALE, kept in the list)' : ''), 'diagnostics_agg: ' + groups + (D.silent ? ' (node/slam 이 stale_timeout 넘게 조용 → STALE, 목록에 남음)' : ''));
+      this.log('diag', 'diagnostics_toplevel_state: ' + level + (level === 'STALE' ? ' (STALE ranks worse than ERROR)' : ''), 'diagnostics_toplevel_state: ' + level + (level === 'STALE' ? ' (STALE 은 ERROR 보다 나쁨)' : ''), level === 'OK' ? 'ok' : 'warn');
+      D.busy = false;
+    }
     private mx = { last: { nav: -1e9, script: -1e9, teleop: -1e9 } as Record<string, number>, estop: false, navLoop: 0 };
     private mxWinner(): string | null {
       const now = w.performance.now();
@@ -1097,6 +1172,12 @@ export default (w: Window) => {
           cards: MUX_CARDS, code: MUX_CODE, ros: 'twist_mux — same inputs / priorities / locks model; the next stage (velocity_smoother) ramps to zero when every input goes stale',
           more: ['docs/nodes/twist_mux.md', repoUrl('srf-engine') + '/blob/main/docs/nodes/twist_mux.md'] }),
 
+        show({ id: 'diag', kicker: ['Diagnostics', '진단'], h2: ['Is the robot healthy? One topic says.', '로봇이 멀쩡한가? 토픽 하나가 답합니다.'],
+          sub: ['Every node and driver reports on diagnostics; the aggregator turns it into one view and one level. Run a round, unplug the lidar, let a node go silent.', '모든 노드와 드라이버가 diagnostics 에 보고하고, aggregator 가 그것을 한 장과 한 단계로 만듭니다. 한 번 돌리고, 라이다를 뽑고, 노드 하나를 조용하게 만들어 보세요.'],
+          svg: DG_SVG, buttons: [[btn('dg-round', 'Report round', '보고 한 번', 'primary'), btn('dg-unplug', 'Unplug the lidar', '라이다 뽑기'), btn('dg-silent', 'slam goes silent', 'slam 이 조용해짐')]],
+          cards: DG_CARDS, code: DG_CODE, ros: 'diagnostic_msgs + diagnostic_aggregator — same DiagnosticArray / DiagnosticStatus, levels OK · WARN · ERROR · STALE, diagnostics_agg and diagnostics_toplevel_state',
+          more: ['docs/nodes/diagnostic_aggregator.md', repoUrl('srf-engine') + '/blob/main/docs/nodes/diagnostic_aggregator.md'] }),
+
         '<section id="executor"><div class="kicker">' + t('Execution model', '실행 모델') + '</div>',
         '<h2>' + t('One worker pool, one queue per node.', '작업 풀 하나, 노드마다 큐 하나.') + '</h2>',
         '<div class="two"><div class="card">' + EXECUTOR + '</div><ul class="facts">',
@@ -1139,6 +1220,7 @@ const STYLE = [
   '.nd .t { font-size: 14px; font-weight: 700; fill: var(--text-strong); text-anchor: middle; }',
   '.nd .s { font-size: 11px; fill: var(--muted); text-anchor: middle; }',
   '.nd.chan rect { fill: var(--accent-soft); stroke: var(--accent); }',
+  '.nd.bad rect, .nd.chan.err rect, .nd.chan.bad rect { fill: var(--accent-2); stroke: #d9826e; }',
   '.nd.dash rect { stroke-dasharray: 6 5; }',
   '.nd.off { opacity: .35; }',
   '.nd.hit rect { fill: var(--accent); stroke: var(--accent-text); }',
