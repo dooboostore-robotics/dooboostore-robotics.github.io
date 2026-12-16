@@ -326,6 +326,11 @@ const PEER_CODE = code([
   'network.add_server("192.168.0.12", 9000);    // … and connect to robot2',
   'network.token = token;                       // optional: HMAC challenge, never sent',
   'srf_engine::App app(create_nodes, network);  // topics, services, actions now cross machines',
+  '',
+  '// every app also says who it is, nothing to write:',
+  '//   srf/apps        topic, every 2 s: name, id, links (rtt, rates)',
+  '//   srf/apps/<id>   service: the full card + topics, services',
+  'auto card = call_service<msgs::Empty, msgs::String>("srf/apps/" + id, {});',
 ]);
 const PEER_CARDS: Card[] = [
   { title: ['One address, no middleware', '주소 하나, 미들웨어 없음'], body: ['Set <code>host</code> to listen, <code>add_server</code> to connect. No DDS, no domain IDs, no XML. Once connected both sides are equal peers.', '<code>host</code> 로 듣고 <code>add_server</code> 로 붙습니다. DDS·도메인 ID·XML 없음. 붙고 나면 양쪽은 똑같은 피어입니다.'] },
@@ -336,6 +341,7 @@ const PEER_CARDS: Card[] = [
   { title: ['Token, not open doors', '열린 문 대신 토큰'], body: ['Optional HMAC-SHA256 challenge with a fresh nonce; the token never crosses the wire. Before auth, frames over 4 KiB, handshakes longer than 5 s and too many pending connections are cut. Not encrypted — use WireGuard, Tailscale or SSH on shared networks.', '선택 사항인 HMAC-SHA256 챌린지(매번 새 nonce). 토큰은 선을 타지 않습니다. 인증 전에는 4 KiB 넘는 프레임, 5 초 넘는 핸드셰이크, 너무 많은 대기 연결을 끊습니다. 암호화는 없으니 공용 망에서는 WireGuard·Tailscale·SSH 위에서.'] },
   { title: ['Services, actions, parameters too', '서비스·액션·파라미터도'], body: ['They cross relays too. Services are advertised with their distance; a call goes once, to the nearest owner, and the reply comes back the same way.', '이것들도 중계를 건넙니다. 서비스는 거리와 함께 알려지고, 호출은 가장 가까운 주인에게 한 번만 가며, 응답은 온 길로 돌아옵니다.'] },
   { title: ['Pick the sender', '보낸 앱 고르기'], body: ['Two detectors on one topic? <code>subscribe(…, net::app_named("object_detector"))</code> takes only that app\'s messages, and <code>call(…, net::app_id(id))</code> reaches one owner. A guard against mistakes, not authentication.', '한 토픽에 검출기가 둘? <code>subscribe(…, net::app_named("object_detector"))</code> 는 그 앱의 메시지만 받고, <code>call(…, net::app_id(id))</code> 는 주인 하나에게만 갑니다. 실수 방지용이지 인증이 아닙니다.'] },
+  { title: ['Every app introduces itself', '앱마다 자기소개'], body: ['Each App publishes <code>srf/apps</code> every 2 s: its name, id and links with round-trip time and rates, so anyone can see who is alive. For the rest, call <code>srf/apps/&lt;id&gt;</code>: the full card with queue, drops, the topics it publishes and subscribes, and its services, as JSON. The id tells apart two apps with the same name.', '앱마다 2 초마다 <code>srf/apps</code> 를 냅니다: 이름, id, 연결마다 왕복 지연과 속도. 그래서 누가 살아 있는지 누구나 봅니다. 자세한 건 <code>srf/apps/&lt;id&gt;</code> 를 부르면 큐, 버림, 내는·받는 토픽, 서비스까지 담긴 전체 카드가 JSON 으로 옵니다. 이름이 같은 앱 둘은 id 로 가립니다.'] },
   { title: ['See the whole graph', '전체 그래프 보기'], body: ['From any one app, <code>srf graph</code> lists every app, every link with round-trip time, rates, queue and drops, who publishes each topic and who owns each service. The web viewer\'s Apps tab shows the same, live.', '아무 앱 하나에 붙어 <code>srf graph</code> 를 치면 모든 앱, 연결마다 왕복 지연·속도·큐·버림, 토픽마다 내는 앱, 서비스마다 주인이 나옵니다. 웹 뷰어의 Apps 탭은 같은 것을 실시간으로 보여 줍니다.'] },
   { title: ['Fast', '빠름'], body: ['Inter-process round trip (64 B), same machine: <b>54 µs</b> vs ROS 2 245 µs. Lossless 1 KiB throughput: 0.97 M msg/s.', '프로세스 간 왕복(64 B), 같은 머신: <b>54 µs</b>, ROS 2 는 245 µs. 손실 없는 1 KiB 처리량: 0.97 M msg/s.'] },
 ];
@@ -630,6 +636,14 @@ export default (w: Window) => {
         await this.pnFly('r1', 'r2', 'res'); this.flash('pn-r2');
         await this.pnFly('r2', 'lap', 'res'); this.flash('pn-lap');
         this.log('peer', 'laptop → robot1 via robot2: call_service map_saver/save → ok (robot2 relays the call, the reply comes back the same way)', '노트북 → robot2 거쳐 robot1: call_service map_saver/save → ok (robot2 가 호출을 중계하고, 응답은 온 길로 돌아옴)', 'ok');
+      } else if (a === 'pn-apps') {
+        await Promise.all(['r1', 'r2', 'r3'].map(s => this.pnFlood(s, 'srf/apps')));
+        this.log('peer', 'srf/apps heartbeats (every 2 s): app, id, links with rtt and rates — laptop now knows 3 apps and that they are alive', 'srf/apps 심장 박동(2 초마다): 앱 이름, id, 연결마다 왕복 지연·속도 — 노트북이 앱 셋과 살아 있음을 앎');
+        await this.pnFly('lap', 'r2'); this.flash('pn-r2');
+        await this.pnFly('r2', 'r1'); this.flash('pn-r1');
+        await this.pnFly('r1', 'r2', 'res'); this.flash('pn-r2');
+        await this.pnFly('r2', 'lap', 'res'); this.flash('pn-lap');
+        this.log('peer', 'call srf/apps/6f8a51… → robot1\'s full card: links, queue, drops, the topics it publishes and subscribes, its services', 'call srf/apps/6f8a51… → robot1 의 전체 카드: 연결, 큐, 버림, 내는·받는 토픽, 서비스', 'ok');
       } else if (a === 'pn-loop') {
         P2.loop = !P2.loop;
         this.q('[data-line="pn-loop"]')?.classList.toggle('off', !P2.loop);
@@ -1153,7 +1167,7 @@ export default (w: Window) => {
 
         show({ id: 'peer', kicker: ['PeerNetwork · robot to robot', 'PeerNetwork · 로봇과 로봇'], h2: ['Robots talk to robots. Write one address.', '로봇끼리 말합니다. 주소 하나만 적으세요.'],
           sub: ['The feature srf is built around: the same topics, services, actions and parameters cross processes, machines and whole fleets over plain TCP — no DDS, no config. Press the buttons.', 'srf 가 중심에 둔 기능: 같은 토픽·서비스·액션·파라미터가 평범한 TCP 로 프로세스·머신·로봇 무리 전체를 건넙니다 — DDS 도 설정도 없이. 버튼을 눌러 보세요.'],
-          svg: PEER, buttons: [[btn('pn-pub', 'robot1 publishes scan', 'robot1 이 scan 발행', 'primary'), btn('pn-cmd', 'laptop sends cmd_vel', '노트북이 cmd_vel 보냄'), btn('pn-svc', 'laptop calls robot1', '노트북이 robot1 호출')],
+          svg: PEER, buttons: [[btn('pn-pub', 'robot1 publishes scan', 'robot1 이 scan 발행', 'primary'), btn('pn-cmd', 'laptop sends cmd_vel', '노트북이 cmd_vel 보냄'), btn('pn-svc', 'laptop calls robot1', '노트북이 robot1 호출'), btn('pn-apps', 'Who is there? (srf/apps)', '누가 있나? (srf/apps)')],
             [btn('pn-loop', 'Add the loop link', '고리 연결 켜기'), btn('pn-sub', 'laptop unsubscribes', '노트북 구독 끊기'), btn('pn-disc', 'Discover', '찾기'), btn('pn-bad', 'Wrong token', '틀린 토큰')]],
           cards: PEER_CARDS, code: PEER_CODE, ros: 'DDS: vendor, domain ID, QoS XML, multicast; every participant to every other (N²). srf: one TCP link per pair, relayed, once-only.',
           more: ['docs/peer-network.md', repoUrl('srf-engine') + '/blob/main/docs/peer-network.md'] }),
