@@ -73,7 +73,7 @@ const STAGES: Record<string, string> = {
     box('p-viewer', 20, 40, 130, 60, 'viewer', 'set_parameters') +
     box('p-talker', 250, 120, 140, 70, 'talker', 'rate = 10.0') +
     box('p-events', 470, 200, 150, 56, 'parameter_events', 'topic', 'chan') +
-    lbl(205, 95, 'talker/set_parameters') + lbl(470, 120, 'validator: hz > 0'),
+    lbl(205, 95, 'talker/set_parameters') + lbl(470, 120, 'validator: hz > 0') + lbl(470, 140, 'scan_topic: read-only'),
   timer:
     ln(MP.timer, MP.strandIn) + ln(MP.strandOut, MP.cb) +
     box('m-timer', 20, 120, 140, 70, 'TimerManager', 'period 1.0 s') +
@@ -160,19 +160,24 @@ const TABS: Tab[] = [
   },
   {
     id: 'param', icon: 'fa-sliders', name: ['Parameter', '파라미터'],
-    lead: ['A declared setting with a default, a validator and a change callback. Every node gets the ROS 2 parameter services, so a viewer or another process can change it.',
-      '기본값·검사기·변경 콜백이 있는 설정값. 모든 노드에 ROS 2 와 같은 파라미터 서비스가 붙어서, 뷰어나 다른 프로세스가 바꿀 수 있습니다.'],
+    lead: ['A declared setting with a default, a validator and a change callback. Every node gets the ROS 2 parameter services, so a viewer or another process can change it while the robot runs.',
+      '기본값·검사기·변경 콜백이 있는 설정값. 모든 노드에 ROS 2 와 같은 파라미터 서비스가 붙어서, 로봇이 도는 중에 뷰어나 다른 프로세스가 바꿀 수 있습니다.'],
     points: [
-      ['<code>set</code> order: declared? → same type? → validator → store → <code>on_change</code> → <code>parameter_events</code>.', '<code>set</code> 순서: 선언됐나 → 같은 타입인가 → 검사기 → 저장 → <code>on_change</code> → <code>parameter_events</code>.'],
+      ['<code>set</code> order: declared? → read-only? → same type? → validator → store → <code>on_change</code> → <code>parameter_events</code>.', '<code>set</code> 순서: 선언됐나 → 읽기 전용인가 → 같은 타입인가 → 검사기 → 저장 → <code>on_change</code> → <code>parameter_events</code>.'],
+      ['A set value takes effect or is refused with a reason. Tuning values (rates, limits, gains) apply live; wiring fixed at startup (topic and frame names, plugins, file paths) is declared <code>read_only</code>, as in ROS 2.', '바꾼 값은 바로 적용되거나, 이유와 함께 거절됩니다. 주기·한계·게인 같은 조정값은 즉시 반영되고, 켤 때 정하는 연결(토픽·프레임 이름, 플러그인, 파일 경로)은 ROS 2 처럼 <code>read_only</code> 로 선언합니다.'],
+      ['Built-in nodes follow it: mux timeouts and priorities, <code>controller_manager</code> <code>update_rate</code> and the diagnostics period change at runtime; their topic and joint wiring is read-only.', '내장 노드도 그렇게 합니다: mux 의 timeout·priority, <code>controller_manager</code> 의 <code>update_rate</code>, 진단 주기는 도는 중에 바뀌고, 토픽·조인트 연결은 읽기 전용입니다.'],
       ['Initial values: code default, then the node constructor, then <code>Context::Options::parameters</code> (highest).', '초기값: 코드 기본값 → 노드 생성자 → <code>Context::Options::parameters</code>(가장 우선).'],
       ['<code>on_change</code> runs on the thread that called <code>set</code> — outside the node\'s queue.', '<code>on_change</code> 는 <code>set</code> 을 부른 스레드에서 돕니다 — 노드 큐 밖.'],
     ],
-    controls: '<div class="row">' + btn('par-5', 'rate = 5', 'rate = 5', 'primary') + btn('par-20', 'rate = 20', 'rate = 20') + btn('par-0', 'rate = 0', 'rate = 0') + btn('par-neg', 'rate = -3', 'rate = -3') + '</div>',
+    controls: '<div class="row">' + btn('par-5', 'rate = 5', 'rate = 5', 'primary') + btn('par-20', 'rate = 20', 'rate = 20') + btn('par-0', 'rate = 0', 'rate = 0') + btn('par-neg', 'rate = -3', 'rate = -3') + btn('par-ro', 'scan_topic = "lidar"', 'scan_topic = "lidar"') + '</div>',
     code: code([
       'rate_ = declare_parameter<double>("rate", 10.0,',
       '    [](double hz) { return hz > 0.0; },                          // validator',
       '    [this](double hz) { logger().info("rate=%.1f", hz); });     // on_change',
       'rate_.value();                                                  // always current',
+      '',
+      'auto topic = declare_parameter<std::string>("scan_topic", "scan",',
+      '    msgs::rcl_interfaces::ParameterDescriptor{.description = "input scan", .read_only = true});',
       '',
       '// from anywhere, also another process:',
       'call_service<SetParametersRequest, SetParametersResponse>("talker/set_parameters", request);',
@@ -231,28 +236,32 @@ const EXECUTOR =
 
 const HWP: Record<string, P> = {
   lds: [160, 65], sensorIn: [225, 69], sensorOut: [385, 69], scanIn: [450, 69], scanOut: [560, 69], slam: [620, 69],
-  board: [160, 215], ctlIn: [225, 215], ctlOut: [385, 215],
-  jsb: [440, 157], dd: [440, 201], jtc: [440, 245], fwd: [440, 289],
-  jsbOut: [570, 157], ddOut: [570, 201], jtcOut: [570, 245], fwdOut: [570, 289],
-  js: [610, 157], ddR: [610, 201], traj: [610, 245], arm: [610, 289],
+  imuIn: [225, 135], imuOut: [385, 135], imuT: [450, 135],
+  board: [160, 275], ctlIn: [225, 275], ctlOut: [385, 275],
+  jsb: [440, 217], dd: [440, 261], jtc: [440, 305], fwd: [440, 349],
+  jsbOut: [570, 217], ddOut: [570, 261], jtcOut: [570, 305], fwdOut: [570, 349],
+  js: [610, 217], ddR: [610, 261], traj: [610, 305], arm: [610, 349],
 };
 const HW_SVG =
-  '<svg data-stage="hw" viewBox="0 0 760 320" role="img" aria-label="hardware, sensor and control layers">' +
-  '<rect class="ctx" x="210" y="14" width="190" height="100" rx="18"/>' + lbl(222, 34, 'context.sensors()', 'ctx-l') +
-  '<rect class="ctx" x="210" y="130" width="190" height="180" rx="18"/>' + lbl(222, 150, 'context.controls()', 'ctx-l') +
-  ln(HWP.lds, HWP.sensorIn) + ln(HWP.sensorOut, HWP.scanIn) + ln(HWP.scanOut, HWP.slam) + ln(HWP.board, HWP.ctlIn) +
+  '<svg data-stage="hw" viewBox="0 0 760 380" role="img" aria-label="hardware, sensor and control layers">' +
+  '<rect class="ctx" x="210" y="14" width="190" height="160" rx="18"/>' + lbl(222, 34, 'context.sensors()', 'ctx-l') +
+  '<rect class="ctx" x="210" y="190" width="190" height="180" rx="18"/>' + lbl(222, 210, 'context.controls()', 'ctx-l') +
+  ln(HWP.lds, HWP.sensorIn) + ln(HWP.sensorOut, HWP.scanIn) + ln(HWP.scanOut, HWP.slam) + ln(HWP.board, HWP.ctlIn) + ln(HWP.board, HWP.imuIn) + ln(HWP.imuOut, HWP.imuT) +
   (['jsb', 'dd', 'jtc', 'fwd'] as const).map(k => ln(HWP.ctlOut, HWP[k]) + ln(HWP[k + 'Out'], [610, HWP[k][1]])).join('') +
   box('hw-lds', 20, 40, 140, 50, 'LDS-03', 'Hardware') +
   box('hw-sensor', 225, 44, 160, 50, 'Lds03Sensor', 'Sensor · read()') +
   box('hw-scan', 450, 44, 110, 50, 'scan', 'topic', 'chan') +
   box('hw-slam', 620, 44, 120, 50, 'slam · nav') +
-  box('hw-board', 20, 190, 140, 50, 'OpenCR', 'Hardware') +
-  box('hw-control', 225, 190, 160, 50, 'OpenCrControl', 'Control') +
-  lbl(305, 268, 'state: wheel/position') + lbl(305, 286, 'command: wheel/velocity') +
-  box('hw-jsb', 440, 140, 130, 34, 'JSB') + box('hw-dd', 440, 184, 130, 34, 'DiffDrive') +
-  box('hw-jtc', 440, 228, 130, 34, 'JTC') + box('hw-fwd', 440, 272, 130, 34, 'Forward', '', 'off') +
-  box('hw-js', 610, 140, 140, 34, 'joint_states', '', 'chan') + box('hw-ddr', 610, 184, 140, 34, 'cmd_vel / odom', '', 'chan') +
-  box('hw-traj', 610, 228, 140, 34, 'trajectory', '', 'chan') + box('hw-arm', 610, 272, 140, 34, 'arm_command', '', 'chan') +
+  box('hw-imu', 225, 110, 160, 50, 'OpenCrImu', 'Sensor · read()') +
+  box('hw-imut', 450, 116, 110, 38, 'imu', 'topic', 'chan') +
+  box('hw-board', 20, 250, 140, 50, 'OpenCR', 'Hardware') +
+  lbl(20, 322, 'one board, two roles') +
+  box('hw-control', 225, 250, 160, 50, 'OpenCrControl', 'Control') +
+  lbl(305, 328, 'state: wheel/position') + lbl(305, 346, 'command: wheel/velocity') +
+  box('hw-jsb', 440, 200, 130, 34, 'JSB') + box('hw-dd', 440, 244, 130, 34, 'DiffDrive') +
+  box('hw-jtc', 440, 288, 130, 34, 'JTC') + box('hw-fwd', 440, 332, 130, 34, 'Forward', '', 'off') +
+  box('hw-js', 610, 200, 140, 34, 'joint_states', '', 'chan') + box('hw-ddr', 610, 244, 140, 34, 'cmd_vel / odom', '', 'chan') +
+  box('hw-traj', 610, 288, 140, 34, 'trajectory', '', 'chan') + box('hw-arm', 610, 332, 140, 34, 'arm_command', '', 'chan') +
   '</svg>';
 const HW_CODE = code([
   '// lds03_srf::Lds03Node — a driver node registers its sensor',
@@ -276,6 +285,7 @@ const HW_CARDS: Card[] = [
   { title: ['Control — named values', 'Control — 이름 붙은 값'], body: ['<b>State</b> (<code>joint/position</code>) and <b>command</b> (<code>joint/velocity</code>) interfaces. <code>read()</code> device → state, <code>write()</code> command → device, on <code>context.controls()</code>\'s own thread.', '<b>state</b>(<code>joint/position</code>)와 <b>command</b>(<code>joint/velocity</code>) interface. <code>read()</code> 장치 → state, <code>write()</code> command → 장치. <code>context.controls()</code> 전용 스레드에서.'] },
   { title: ['Controllers — between read and write', '컨트롤러 — read 와 write 사이'], body: ['In <code>ControllerManagerNode</code>: JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → wheels + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control type names.', '<code>ControllerManagerNode</code> 안에: JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → 바퀴 + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control 과 같은 타입 이름.'] },
   { title: ['Claims', '점유'], body: ['Two active controllers cannot command the same interface. Switch with stop + start in one <code>switch_controller</code> request.', '활성 컨트롤러 둘이 같은 interface 에 명령할 수 없습니다. <code>switch_controller</code> 한 요청에 stop + start 를 함께.'] },
+  { title: ['One device, two roles', '장치 하나, 역할 둘'], body: ['A Hardware is not a Sensor or a Control; they hold a reference to it. The OpenCR board is one serial link that drives the wheels and carries an IMU, so <code>OpenCrNode</code> registers <code>OpenCrControl</code> (wheels) and <code>OpenCrImu</code> (Sensor → <code>imu</code>) on the same device.', 'Hardware 는 Sensor 도 Control 도 아니고, 둘이 Hardware 를 참조합니다. OpenCR 보드는 시리얼 연결 하나로 바퀴도 돌리고 IMU 도 실어서, <code>OpenCrNode</code> 가 같은 장치에 <code>OpenCrControl</code>(바퀴)과 <code>OpenCrImu</code>(Sensor → <code>imu</code>)를 함께 등록합니다.'] },
   { title: ['Driver nodes register themselves', '드라이버 노드가 알아서 등록'], body: ['<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> add their Sensor / Control when created and remove them when destroyed. Swap them for the simulator; the rest stays.', '<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> 가 생성될 때 Sensor / Control 을 등록하고 소멸할 때 뺍니다. 시뮬레이터로 바꿔도 나머지는 그대로.'] },
 ];
 
@@ -519,6 +529,7 @@ export default (w: Window) => {
       else if (a === 'act-empty') this.actSend(true);
       else if (a === 'act-cancel') this.actCancel();
       else if (a === 'act-throw') this.actThrow();
+      else if (a === 'par-ro') this.parRo();
       else if (a.startsWith('par-')) this.parSet({ '5': 5, '20': 20, '0': 0, 'neg': -3 }[a.slice(4)] ?? 10);
       else if (a === 'tim-run') this.timRun();
       else if (a === 'tim-long') { this.tim.slow = !this.tim.slow; this.toggle('tim-long', this.tim.slow); }
@@ -668,6 +679,10 @@ export default (w: Window) => {
           await f(HWP.scanOut, HWP.slam); this.flash('hw-slam');
           this.log('hardware', 'SensorManager: Lds03Sensor.read() → publish scan', 'SensorManager: Lds03Sensor.read() → scan 발행');
         })();
+        const imu = (async () => {
+          await f(HWP.board, HWP.imuIn); this.flash('hw-imu');
+          await f(HWP.imuOut, HWP.imuT); this.flash('hw-imut');
+        })();
         const control = (async () => {
           await f(HWP.board, HWP.ctlIn); this.flash('hw-control');
           await Promise.all([
@@ -676,7 +691,14 @@ export default (w: Window) => {
           ]);
           this.log('hardware', 'ControlManager: read() wheel/position → hook: JSB → joint_states, DiffDrive → odom', 'ControlManager: read() wheel/position → 훅: JSB → joint_states, DiffDrive → odom');
         })();
-        await Promise.all([sensor, control]);
+        await Promise.all([sensor, imu, control]);
+      } else if (a === 'hw-two') {
+        this.flash('hw-board');
+        await Promise.all([
+          f(HWP.board, HWP.ctlIn).then(() => this.flash('hw-control')),
+          f(HWP.board, HWP.imuIn).then(() => { this.flash('hw-imu'); return f(HWP.imuOut, HWP.imuT); }).then(() => this.flash('hw-imut')),
+        ]);
+        this.log('hardware', 'OpenCR is one serial link (Hardware). OpenCrControl reads wheel positions and writes wheel speeds on context.controls(); OpenCrImu reads the IMU and publishes imu on context.sensors(). Same device, two roles, each on its own period.', 'OpenCR 은 시리얼 연결 하나(Hardware). OpenCrControl 은 context.controls() 에서 바퀴 위치를 읽고 바퀴 속도를 쓰고, OpenCrImu 는 context.sensors() 에서 IMU 를 읽어 imu 를 발행. 장치 하나, 역할 둘, 주기도 각자.', 'ok');
       } else if (a === 'hw-drive') {
         await f(HWP.ddR, HWP.ddOut); this.flash('hw-dd');
         await f(HWP.dd, HWP.ctlOut, 'res'); this.flash('hw-control');
@@ -963,6 +985,18 @@ export default (w: Window) => {
       P.busy = false;
     }
 
+    private async parRo() {
+      const P = this.par;
+      if (P.busy) return;
+      P.busy = true;
+      this.log('param', 'set_parameters(talker, scan_topic = "lidar")', 'set_parameters(talker, scan_topic = "lidar")');
+      await this.fly('param', PP.viewer, PP.talker);
+      this.flash('p-talker', 'err');
+      await this.fly('param', PP.talker, PP.viewer, 'err');
+      this.log('param', 'rejected: scan_topic is read-only (wired at startup) — describe_parameters reports read_only', '거절: scan_topic 은 읽기 전용(켤 때 연결됨) — describe_parameters 가 read_only 로 알려 줌', 'warn');
+      P.busy = false;
+    }
+
     // ── Timer ──
     private timTick() {
       const M = this.tim;
@@ -1051,7 +1085,7 @@ export default (w: Window) => {
 
         show({ id: 'hardware', kicker: ['Hardware · Sensor · Control', 'Hardware · Sensor · Control'], h2: ['From a serial port to a topic.', '시리얼 포트에서 토픽까지.'],
           sub: ['Three small layers sit between a device and the nodes. One cycle, drive, move the arm, switch controllers, unplug the lidar.', '장치와 노드 사이에 작은 층 셋이 있습니다. 한 주기, 주행, 팔 움직이기, 컨트롤러 바꾸기, 라이다 뽑기.'],
-          svg: HW_SVG, buttons: [[btn('hw-tick', 'One cycle', '한 주기', 'primary'), btn('hw-drive', 'cmd_vel', 'cmd_vel'), btn('hw-arm', 'Move the arm', '팔 움직이기')],
+          svg: HW_SVG, buttons: [[btn('hw-tick', 'One cycle', '한 주기', 'primary'), btn('hw-drive', 'cmd_vel', 'cmd_vel'), btn('hw-arm', 'Move the arm', '팔 움직이기'), btn('hw-two', 'One board, two roles', '보드 하나, 역할 둘')],
             [btn('hw-switch', 'Switch JTC ⇄ Forward', 'JTC ⇄ Forward 바꾸기'), btn('hw-both', 'Start both', '둘 다 켜기'), btn('hw-unplug', 'Unplug the lidar', '라이다 뽑기')]],
           cards: HW_CARDS, code: HW_CODE, ros: 'hardware_interface + controller_manager + ros2_controllers — same controller type names, 4 services (list · load · configure · switch), no URDF <ros2_control> tag',
           more: ['docs/control', repoUrl('srf-engine') + '/blob/main/docs/control/README.md'] }),
