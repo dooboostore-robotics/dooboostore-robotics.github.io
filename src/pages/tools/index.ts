@@ -16,6 +16,12 @@ const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + esc(s) + '</code
 
 type Shot = { id: string; label: [string, string]; img?: string; html?: string; alt: string };
 
+const NAV3D: Shot[] = [
+  { id: 'm3-fly', label: ['Drone flying: world + viewer', '드론 비행: 실제 + 뷰어'], img: '/assets/tools/nav3d-fly-roof.jpg', alt: 'left: the simulator, a drone flying over a house roof; right: the web viewer 3D tab with the map the drone built and its path at 2.1 m' },
+  { id: 'm3-fly2', label: ['Drone over the street', '거리 위의 드론'], img: '/assets/tools/nav3d-fly-street.jpg', alt: 'left: the simulator, the drone over the street next to the house; right: the web viewer 3D tab following it, path in red' },
+  { id: 'm3-nav', label: ['Drone: 3D costmap + path', '드론: 3D costmap + 경로'], img: '/assets/tools/nav3d-costmap.jpg', alt: 'web viewer 3D tab: the drone and its planned path over the voxel costmap; obstacles are an opaque magenta shell, inflation a haze that fades with cost' },
+  { id: 'm3-plan', label: ['Drone: path around a house', '드론: 집을 돌아가는 경로'], img: '/assets/tools/nav3d-plan.jpg', alt: 'web viewer 2D tab: the drone\'s global costmap with inflation and the planned path around a house to the clicked goal' },
+];
 const MAP3D: Shot[] = [
   { id: 'm3-tb', label: ['TurtleBot 3D', 'TurtleBot 3D'], img: '/assets/tools/map3d-turtlebot.jpg', alt: 'web viewer 3D tab: the colored 3D map (map_surface) a TurtleBot built from its lidar and depth camera, walls, a target mat and the robot' },
   { id: 'm3-tb2', label: ['Same run, 2D', '같은 주행, 2D'], img: '/assets/tools/map3d-turtlebot-2d.jpg', alt: 'web viewer 2D tab: the 2D map from the same run' },
@@ -202,7 +208,7 @@ export default (w: Window) => {
         '<h1>' + t('Run it. Watch it. Record it.', '돌리고, 보고, 기록하고.') + '</h1>',
         '<p class="lead" lang="en">Everything around a running robot: a <b>simulator</b> that runs the same robot code, <b>viewers</b> for the browser, the desktop and the terminal, and the <b>srf command</b> to inspect, call and record a robot from outside. All of it attaches over the network — robot code does not change. Plus <b>data-studio</b> to build training datasets, and a <b>bridge</b> when you need ROS 2.</p>',
         '<p class="lead" lang="ko">돌고 있는 로봇 주변의 모든 것: 같은 로봇 코드를 그대로 돌리는 <b>시뮬레이터</b>, 브라우저·데스크톱·터미널용 <b>뷰어</b>, 밖에서 로봇을 들여다보고 부르고 기록하는 <b>srf 명령</b>. 모두 네트워크로 붙어서 로봇 코드는 바뀌지 않습니다. 학습 데이터셋을 만드는 <b>data-studio</b>, ROS 2 가 필요하면 <b>브리지</b>도.</p>',
-        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['maps3d', 'fa-cubes-stacked', '3D maps', '3D 지도'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
+        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['maps3d', 'fa-cubes-stacked', '3D maps', '3D 지도'], ['nav3d', 'fa-helicopter', '3D navigation', '3D 내비게이션'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
           .map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
 
         '<section id="sim"><div class="kicker">srf-simulator</div>',
@@ -217,17 +223,28 @@ export default (w: Window) => {
         '<div class="links"><span data-path="/package/srf-simulator"><i class="fa-solid fa-book-open"></i>srf-simulator</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>',
 
         (() => {
-          const chips = '<div class="chips">' + MAP3D.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-group="map3d" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>';
-          const shots = MAP3D.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-group="map3d" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('');
-          return '<section id="maps3d"><div class="kicker">srf-cartographer · srf-point-cloud-reconstruction</div>' +
+          const gallery = (group: string, list: Shot[]) => '<div class="chips">' + list.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-group="' + group + '" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' +
+            list.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-group="' + group + '" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('');
+          return '<section id="maps3d"><div class="kicker">srf-cartographer · srf-point-cloud-reconstruction · srf-map</div>' +
             '<h2>' + t('Maps in 3D, from a lidar, a camera or both.', '라이다로, 카메라로, 또는 둘로 만드는 3D 지도.') + '</h2>' +
-            '<div class="vgrid"><div class="frame">' + chips + shots + '</div><div><ul>' +
+            '<div class="vgrid"><div class="frame">' + gallery('map3d', MAP3D) + '</div><div><ul>' +
             li('<b>SLAM takes what the robot has.</b> srf-cartographer matches the lidar scan, the depth camera\'s <code>points</code>, or both. A robot without a lidar maps with its camera alone.', '<b>SLAM 은 로봇에 있는 것으로.</b> srf-cartographer 가 라이다 스캔, 깊이 카메라의 <code>points</code>, 또는 둘 다를 지도에 맞춥니다. 라이다가 없는 로봇은 카메라만으로 지도를 만듭니다.') +
             li('<b>The 3D map comes with the 2D one.</b> srf-point-cloud-reconstruction stacks the camera into <code>map_surface</code>, with the robot\'s own body removed. Saving a map writes <code>surface.ply</code> next to <code>map.yaml</code>; loading brings both back.', '<b>3D 지도는 2D 지도와 함께.</b> srf-point-cloud-reconstruction 이 카메라를 쌓아 <code>map_surface</code> 를 만듭니다. 로봇 자기 몸은 빼고요. 지도를 저장하면 <code>map.yaml</code> 옆에 <code>surface.ply</code> 가 생기고, 불러오면 둘 다 돌아옵니다.') +
-            li('<b>Ground robots and drones.</b> The EKF can estimate height, the navigator takes goals with a height, and the viewer has drone teleop and a 3D goal tool.', '<b>바닥 로봇도, 드론도.</b> EKF 가 높이까지 추정하고, 내비게이터는 높이 있는 목표를 받고, 뷰어에는 드론 teleop 과 3D 목표 도구가 있습니다.') +
+            li('<b>Ground robots and drones.</b> The same nodes map a room from a TurtleBot and a town from a drone.', '<b>바닥 로봇도, 드론도.</b> 같은 노드가 TurtleBot 으로 방을, 드론으로 마을을 지도로 만듭니다.') +
             li('<b>Checked against the truth.</b> <code>sim.sh</code> drives each robot, saves and reloads the map and navigates on it. In the TurtleBot run here the map said 0.314 m and 72.5°; the simulator said 0.323 m and 72.1°.', '<b>정답과 맞춰 봅니다.</b> <code>sim.sh</code> 가 로봇마다 몰고, 지도를 저장했다 다시 불러오고, 그 위에서 주행합니다. 여기 TurtleBot 주행에서 지도는 0.314 m · 72.5°, 시뮬레이터 정답은 0.323 m · 72.1° 였습니다.') +
             '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh              # TurtleBot\n./run-simulator-vizweb.sh --robot drone-lidar\nSIM_ROBOT=drone ./sim.sh               # auto check') +
-            '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-point-cloud-reconstruction"><i class="fa-solid fa-book-open"></i>srf-point-cloud-reconstruction</span><span data-path="/package/srf-map"><i class="fa-solid fa-book-open"></i>srf-map</span></div></div></div></section>';
+            '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-point-cloud-reconstruction"><i class="fa-solid fa-book-open"></i>srf-point-cloud-reconstruction</span><span data-path="/package/srf-map"><i class="fa-solid fa-book-open"></i>srf-map</span></div></div></div></section>' +
+
+            '<section id="nav3d"><div class="kicker">srf-nav · srf-localization</div>' +
+            '<h2>' + t('Navigation in 3D: plan and fly at height.', '3D 내비게이션: 높이까지 계획하고 날아갑니다.') + '</h2>' +
+            '<p class="sub">' + t('Localization, costmaps and paths work in 3D space, so the stack that drives a TurtleBot on the floor flies a drone over a house. In the flight pictures the left half is the simulator and the right half is the web viewer at the same moment.', '위치 추정, costmap, 경로가 3D 공간에서 돕니다. 그래서 바닥의 TurtleBot 을 모는 스택이 집 위로 드론을 날립니다. 비행 사진의 왼쪽은 시뮬레이터, 오른쪽은 같은 순간의 웹 뷰어입니다.') + '</p>' +
+            '<div class="vgrid"><div class="frame">' + gallery('nav3d', NAV3D) + '</div><div><ul>' +
+            li('<b>A costmap with height.</b> For a drone the costmap gets a voxel layer: obstacles from the 3D map in 20 cm layers up to 10 m, inflated like nav2. The viewer draws obstacles as a solid shell and the inflation as a haze that fades as the cost drops.', '<b>높이가 있는 costmap.</b> 드론의 costmap 에는 복셀 층이 붙습니다: 3D 지도의 장애물을 20 cm 층으로 10 m 까지 쌓고, nav2 처럼 부풀립니다. 뷰어는 장애물을 속이 찬 껍질로, inflation 을 비용이 낮을수록 옅어지는 안개로 그립니다.') +
+            li('<b>Goals with a height.</b> The planner keeps the current altitude for a 2D goal, or climbs and descends to a 3D goal.', '<b>높이 있는 목표.</b> 플래너는 2D 목표면 지금 고도를 지키고, 3D 목표면 오르내려 갑니다.') +
+            li('<b>Localization in 3D.</b> The cartographer fixes x, y and heading against the map; the EKF adds height and vertical speed. In the drone run here it held its altitude within 8 cm while flying, and reached a goal 0.5 m lower within 6 cm.', '<b>3D 위치 추정.</b> cartographer 가 지도에 맞춰 x · y · 방향을 바로잡고, EKF 가 높이와 위아래 속도를 더합니다. 여기 드론 주행에서 나는 동안 고도를 8 cm 안으로 지켰고, 0.5 m 낮은 목표에 6 cm 안으로 도착했습니다.') +
+            li('<b>The viewer speaks 3D.</b> Voxel costmaps and paths drawn at their height, a 3D goal tool (drag a goal, Shift-drag its height), drone teleop and the robot\'s x y z.', '<b>뷰어도 3D 로.</b> 복셀 costmap 과 경로를 그 높이에 그리고, 3D 목표 도구(목표를 끌어 놓고 Shift+끌기로 높이), 드론 teleop, 로봇 x y z 표시가 있습니다.') +
+            '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh --robot drone-lidar\n# viewer: Navigation tab → 이동, click a goal') +
+            '<div class="links"><span data-path="/package/srf-nav"><i class="fa-solid fa-book-open"></i>srf-nav</span><span data-path="/package/srf-localization"><i class="fa-solid fa-book-open"></i>srf-localization</span><span data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</span></div></div></div></section>';
         })(),
 
         '<section id="viewers"><div class="kicker">srf-viz</div>',

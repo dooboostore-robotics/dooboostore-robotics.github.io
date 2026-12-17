@@ -289,6 +289,53 @@ const HW_CARDS: Card[] = [
   { title: ['Driver nodes register themselves', '드라이버 노드가 알아서 등록'], body: ['<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> add their Sensor / Control when created and remove them when destroyed. Swap them for the simulator; the rest stays.', '<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> 가 생성될 때 Sensor / Control 을 등록하고 소멸할 때 뺍니다. 시뮬레이터로 바꿔도 나머지는 그대로.'] },
 ];
 
+// ── 참조: QoS 프로필 · 파라미터 설명자 · 메시지 타입 (srf-engine include/srf_engine/qos.hpp · parameter.hpp · msgs.hpp)
+const QOS_ROWS: Array<[string, string, string, [string, string], string]> = [
+  ['QOS_DEFAULT', '10', 'Volatile', ['Most topics', '대부분의 토픽'], 'rmw_qos_profile_default'],
+  ['QOS_SENSOR_DATA', '5', 'Volatile', ['scan, images, point clouds: a slow reader skips to the newest', 'scan · 영상 · 점구름: 느린 쪽은 최신으로 건너뜀'], 'rmw_qos_profile_sensor_data'],
+  ['QOS_COMMAND', '1', 'Volatile', ['cmd_vel, arm commands: only the latest counts', 'cmd_vel · 팔 명령: 마지막 것만 의미 있음'], 'srf only'],
+  ['QOS_LATCHED', '1', 'TransientLocal', ['map, robot_description: a late subscriber still gets the last one', 'map · robot_description: 늦게 온 구독자도 마지막 것을 받음'], 'KEEP_LAST 1 + TRANSIENT_LOCAL'],
+  ['QOS_TF', '100', 'Volatile', ['tf', 'tf'], 'tf2_ros DynamicBroadcasterQoS'],
+  ['QOS_TF_STATIC', '100', 'TransientLocal', ['tf_static: one record per topic shared by every static broadcaster', 'tf_static: 정적 발행자 여럿이 토픽 하나의 기록을 나눠 씀'], 'StaticListenerQoS'],
+  ['QOS_PARAMETER_EVENTS', '1000', 'Volatile', ['parameter_events', 'parameter_events'], 'rmw_qos_profile_parameter_events'],
+  ['QOS_KEEP_ALL', 'all', 'Volatile', ['Never drop: the queue grows without bound', '절대 버리지 않음: 큐가 끝없이 자람 (메모리 주의)'], 'KEEP_ALL'],
+];
+const PARAM_ROWS: Array<[string, [string, string]]> = [
+  ['default', ['Fixes the type: <code>bool</code>, <code>int64</code>, <code>double</code>, <code>string</code> or an array of one of them. Setting another type is refused.', '타입을 정합니다: <code>bool</code>, <code>int64</code>, <code>double</code>, <code>string</code> 이나 그 배열. 다른 타입으로 set 하면 거절.']],
+  ['validator', ['<code>bool(const T&amp;)</code>. Returns false → the set is refused with a reason and the old value stays. Also checks the default and the initial value.', '<code>bool(const T&amp;)</code>. false 면 이유와 함께 거절되고 이전 값이 남습니다. 기본값과 초기값도 검사합니다.']],
+  ['on_change', ['Runs after the value is stored, on the thread that called <code>set</code> (outside the node queue). Apply the new rate, limit or gain here.', '값이 저장된 뒤, <code>set</code> 을 부른 스레드에서(노드 큐 밖) 돕니다. 새 주기·한계·게인을 여기서 반영.']],
+  ['read_only', ['<code>ParameterDescriptor{.read_only = true}</code>. After declare, neither code nor <code>set_parameters</code> can change it. For what is wired at startup: topic, frame and joint names, plugins, file paths.', '<code>ParameterDescriptor{.read_only = true}</code>. 선언 뒤에는 코드로도 <code>set_parameters</code> 로도 못 바꿉니다. 켤 때 연결이 정해지는 값용: 토픽·프레임·조인트 이름, 플러그인, 파일 경로.']],
+  ['description', ['Shown by <code>describe_parameters</code> and in the viewer\'s Parameter panel, together with read_only and the type.', '<code>describe_parameters</code> 와 뷰어의 Parameter 패널이 read_only · 타입과 함께 보여 줍니다.']],
+];
+const RO_ROWS: Array<[string, string, string]> = [
+  ['controller_manager', 'hardware.plugin · hardware.name · controller_plugins · &lt;c&gt;.type · &lt;c&gt;.auto_activate', 'update_rate'],
+  ['diff_drive_controller', '&lt;c&gt;.left_wheel · &lt;c&gt;.right_wheel · &lt;c&gt;.cmd_vel_topic', 'wheel_separation · wheel_radius · command_timeout · odom_publish_rate'],
+  ['joint_trajectory_controller', '&lt;c&gt;.joints · &lt;c&gt;.action_name · &lt;c&gt;.command_topic', 'goal_time_tolerance'],
+  ['twist_mux', 'topics · locks · &lt;input&gt;.topic · &lt;lock&gt;.topic', '&lt;input&gt;.timeout · &lt;input&gt;.priority'],
+];
+const MSG_GROUPS: Array<[string, string]> = [
+  ['std_msgs', 'Header · String · Bool · Empty'],
+  ['geometry_msgs', 'Vector3 · Point · PointStamped · Quaternion · Pose · Pose2D · PoseStamped · PoseWithCovariance(Stamped) · Twist · TwistStamped · TwistWithCovariance · Transform · TransformStamped'],
+  ['sensor_msgs', 'LaserScan · Image · PointCloud2 · PointField · JointState · Imu'],
+  ['nav_msgs', 'Odometry · Path · OccupancyGrid · MapMetaData'],
+  ['tf2_msgs', 'TFMessage'],
+  ['diagnostic_msgs', 'DiagnosticArray · DiagnosticStatus · KeyValue'],
+  ['rcl_interfaces', 'Log · Parameter · ParameterValue · ParameterDescriptor · Get/Set/List/DescribeParameters'],
+  ['std_srvs', 'SetBool · Trigger'],
+  ['control_msgs · trajectory_msgs', 'JointTrajectory · JointTrajectoryPoint · FollowJointTrajectory (goal · feedback · result) · JointTrajectoryControllerState'],
+  ['srf_msgs', 'MapMarkers (MapMarker · MapZone)'],
+];
+const MSG_CODE = code([
+  'struct BatteryState { double voltage = 0; double percent = 0; };   // a message is a plain struct',
+  'SRF_MESSAGE_NAME(BatteryState, "my_robot/BatteryState")            // global scope, once',
+  '',
+  '// in one process that is all. To cross the network and go into bags, register a codec:',
+  'srf_engine::net::register_topic_type<BatteryState>(',
+  '    64,                                                             // kind 64-255, same on every peer',
+  '    [](srf_engine::net::RpcWriter& w, const BatteryState& m) { w.f64(m.voltage); w.f64(m.percent); },',
+  '    [](srf_engine::net::RpcReader& r, BatteryState& m) { m.voltage = r.f64(); m.percent = r.f64(); return true; });',
+]);
+
 const card = (title: [string, string], body: [string, string]) => '<li><b class="ct">' + t(title[0], title[1]) + '</b>' + t(body[0], body[1]) + '</li>';
 type Card = { title: [string, string]; body: [string, string] };
 const show = (o: { id: string; kicker: [string, string]; h2: [string, string]; sub: [string, string]; svg: string; buttons: string[][]; cards: Card[]; code: string; ros: string; more: [string, string] }) =>
@@ -1192,6 +1239,39 @@ export default (w: Window) => {
           cards: DG_CARDS, code: DG_CODE, ros: 'diagnostic_msgs + diagnostic_aggregator — same DiagnosticArray / DiagnosticStatus, levels OK · WARN · ERROR · STALE, diagnostics_agg and diagnostics_toplevel_state',
           more: ['docs/nodes/diagnostic_aggregator.md', repoUrl('srf-engine') + '/blob/main/docs/nodes/diagnostic_aggregator.md'] }),
 
+        '<section id="reference"><div class="kicker">' + t('Reference', '참조') + '</div>',
+        '<h2>' + t('QoS, parameters and message types, in full.', 'QoS, 파라미터, 메시지 타입 — 전부.') + '</h2>',
+        
+        '<h3>QoS</h3>',
+        '<p class="sub">' + t('A QoS is two fields: <code>depth</code> and <code>durability</code>. For a subscriber, depth is its queue: when full, the oldest message is dropped (KEEP_LAST). For a TransientLocal publisher, it is how many recent messages are kept for late subscribers. There is no reliability setting: inside a process delivery is a queue, across processes it is TCP, so nothing is lost on the way. The profiles keep the ROS 2 depths:', 'QoS 는 두 값입니다: <code>depth</code> 와 <code>durability</code>. 구독 쪽 depth 는 큐 크기라서, 차면 가장 오래된 메시지를 버립니다(KEEP_LAST). TransientLocal 발행 쪽 depth 는 늦게 온 구독자를 위해 기억할 최근 메시지 수입니다. reliability 설정은 없습니다: 프로세스 안은 큐, 프로세스 사이는 TCP 라 가는 길에 잃지 않습니다. 프로필은 ROS 2 의 depth 를 그대로 씁니다:') + '</p>',
+        '<div class="card table"><table><thead><tr><th>' + t('Profile', '프로필') + '</th><th>depth</th><th>durability</th><th>' + t('For', '쓰는 곳') + '</th><th>ROS 2</th></tr></thead><tbody>',
+        QOS_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + t(r[3][0], r[3][1]) + '</td><td>' + esc(r[4]) + '</td></tr>').join(''),
+        '</tbody></table></div>',
+        '<ul class="facts">',
+        '<li>' + t('Your own: <code>srf_engine::QoS{20, srf_engine::Durability::TransientLocal}</code>.', '직접 만들기: <code>srf_engine::QoS{20, srf_engine::Durability::TransientLocal}</code>.') + '</li>',
+        '<li>' + t('Latching needs both sides: a TransientLocal publisher remembers, and only a TransientLocal subscriber is handed the remembered messages when it joins.', 'latch 는 양쪽 다 필요합니다: TransientLocal 발행자가 기억하고, TransientLocal 구독자만 붙을 때 그 기억을 받습니다.') + '</li>',
+        '<li>' + t('Each subscription counts what it dropped (<code>dropped()</code>), so a slow callback shows up as a number, not a mystery.', '구독마다 버린 수를 셉니다(<code>dropped()</code>). 느린 콜백이 수수께끼가 아니라 숫자로 보입니다.') + '</li>',
+        '</ul>',
+        
+        '<h3>' + t('Parameters', '파라미터') + '</h3>',
+        '<p class="sub">' + t('<code>declare_parameter&lt;T&gt;(name, default, [descriptor], validator, on_change)</code>. Every node answers <code>&lt;node&gt;/get_parameters</code>, <code>set_parameters</code>, <code>set_parameters_atomically</code>, <code>list_parameters</code> and <code>describe_parameters</code>, and each change goes out on <code>parameter_events</code>.', '<code>declare_parameter&lt;T&gt;(이름, 기본값, [설명자], 검사기, on_change)</code>. 모든 노드가 <code>&lt;node&gt;/get_parameters</code>, <code>set_parameters</code>, <code>set_parameters_atomically</code>, <code>list_parameters</code>, <code>describe_parameters</code> 에 답하고, 바뀔 때마다 <code>parameter_events</code> 로 알립니다.') + '</p>',
+        '<div class="card table"><table><tbody>',
+        PARAM_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + t(r[1][0], r[1][1]) + '</td></tr>').join(''),
+        '</tbody></table></div>',
+        '<p class="sub">' + t('Built-in nodes split their parameters the same way:', '내장 노드도 같은 기준으로 나눕니다:') + '</p>',
+        '<div class="card table"><table><thead><tr><th>' + t('Node', '노드') + '</th><th>' + t('Read-only (wiring)', '읽기 전용 (연결)') + '</th><th>' + t('Changes while running', '도는 중에 바뀜') + '</th></tr></thead><tbody>',
+        RO_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join(''),
+        '</tbody></table></div>',
+        
+        '<h3>' + t('Message types', '메시지 타입') + '</h3>',
+        '<p class="sub">' + t('Messages are plain C++ structs in <code>srf_engine::msgs</code> with the ROS 2 field names, so code ports field for field. Each has a type name like <code>sensor_msgs/LaserScan</code>, used by the network, bags, the viewer and <code>srf topic</code>. A topic keeps the type it was first used with.', '메시지는 <code>srf_engine::msgs</code> 의 평범한 C++ 구조체이고 필드 이름이 ROS 2 와 같아서, 코드를 필드 그대로 옮깁니다. 타입마다 <code>sensor_msgs/LaserScan</code> 같은 이름이 있어서 네트워크·bag·뷰어·<code>srf topic</code> 이 그 이름으로 구분합니다. 토픽은 처음 쓴 타입을 계속 씁니다.') + '</p>',
+        '<div class="card table"><table><tbody>',
+        MSG_GROUPS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td></tr>').join(''),
+        '</tbody></table></div>',
+        '<p class="sub">' + t('Your own type:', '직접 만든 타입:') + '</p>',
+        withCopy('<pre><code class="hljs language-cpp">' + MSG_CODE + '</code></pre>', 'C++'),
+        '</section>',
+
         '<section id="executor"><div class="kicker">' + t('Execution model', '실행 모델') + '</div>',
         '<h2>' + t('One worker pool, one queue per node.', '작업 풀 하나, 노드마다 큐 하나.') + '</h2>',
         '<div class="two"><div class="card">' + EXECUTOR + '</div><ul class="facts">',
@@ -1306,6 +1386,9 @@ const STYLE = [
   '.ros b { color: var(--accent-text); margin-right: 6px; }',
   '.two { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }',
   '.table { overflow-x: auto; padding: 6px; }',
+  '#reference h3 { margin: 40px 0 8px; font-size: 20px; }',
+  '#reference .table { margin-bottom: 16px; }',
+  '#reference .table td:first-child { white-space: nowrap; }',
   'table { border-collapse: collapse; width: 100%; font-size: 14px; }',
   'th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }',
   'th { color: var(--muted); font-size: 12px; }',

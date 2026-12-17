@@ -31,7 +31,6 @@ const SHOTS: Shot[] = [
   { id: 'sim', icon: 'fa-cube', name: ['Simulator', '시뮬레이터'], img: '/assets/tools/sim.jpg', cap: ['MuJoCo physics, the TurtleBot3 with its arm, a simulated RealSense — the real robot stack runs against it.', 'MuJoCo 물리, 팔 달린 TurtleBot3, 시뮬레이션 RealSense — 실제 로봇 스택이 그대로 붙어 돕니다.'] },
   { id: 'web', icon: 'fa-globe', name: ['Web viewer', '웹 뷰어'], img: '/assets/tools/web-2d.jpg', cap: ['What the robot believes: its map, zones and markers, lidar, plan. Click to send a goal, W/A/S/D to drive.', '로봇이 믿는 세상: 지도, 구역·마커, 라이다, 경로. 눌러서 목표를 보내고 W/A/S/D 로 몹니다.'] },
   { id: '3d', icon: 'fa-cubes', name: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', cap: ['The same robot in 3D with its URDF mesh and TF — in any browser, nothing to install.', '같은 로봇을 URDF 메시·TF 와 함께 3D 로 — 브라우저만 있으면 됩니다.'] },
-  { id: 'map3d', icon: 'fa-cubes-stacked', name: ['3D map', '3D 지도'], img: '/assets/tools/map3d-turtlebot.jpg', cap: ['The 3D map a TurtleBot built from its lidar and depth camera, saved with the 2D map. A drone makes one the same way.', 'TurtleBot 이 라이다와 깊이 카메라로 만든 3D 지도, 2D 지도와 함께 저장됩니다. 드론도 같은 방법으로 만듭니다.'] },
   { id: 'diag', icon: 'fa-heart-pulse', name: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', cap: ['Every node, what it publishes, subscribes and serves, and whether it is healthy.', '노드마다 무엇을 발행·구독·제공하는지, 건강한지.'] },
   { id: 'data', icon: 'fa-database', name: ['Datasets', '데이터셋'], img: '/assets/tools/data-studio.jpg', cap: ['data-studio: a model drafts the boxes, a person reviews them, and the robot\'s detector trains on the result — 4,561 simulator images here.', 'data-studio: 모델이 상자를 그리고, 사람이 검토하고, 그 결과로 로봇의 검출기를 학습합니다 — 시뮬레이터 이미지 4,561 장.'] },
   { id: 'tui', icon: 'fa-terminal', name: ['TUI', 'TUI'], html: TUI_DIAG, cap: ['No screen on the robot? The terminal viewer shows the same, over SSH.', '로봇에 화면이 없어도 터미널 뷰어가 SSH 로 같은 것을 보여 줍니다.'] },
@@ -40,7 +39,7 @@ const SHOTS: Shot[] = [
 const CAPS: Array<{ icon: string; name: [string, string]; text: [string, string]; path: string }> = [
   { icon: 'fa-gears', name: ['Engine', '엔진'], text: ['Nodes, topics, services, actions, parameters, timers — C++20, standard library only.', '노드·토픽·서비스·액션·파라미터·타이머 — C++20, 표준 라이브러리만.'], path: '/srf-engine' },
   { icon: 'fa-network-wired', name: ['Robot to robot', '로봇과 로봇'], text: ['One address and topics cross machines and whole fleets — relayed, exactly once.', '주소 하나면 토픽이 머신과 로봇 무리를 건넙니다 — 전달되고, 딱 한 번.'], path: '/srf-engine' },
-  { icon: 'fa-route', name: ['Navigation', '내비게이션'], text: ['Nav2-style planners, controllers, costmaps, behavior tree navigator.', 'Nav2 식 플래너·컨트롤러·costmap·행동 트리 내비게이터.'], path: '/package/srf-nav' },
+  { icon: 'fa-route', name: ['Navigation', '내비게이션'], text: ['Nav2-style planners, controllers, costmaps, behavior tree navigator — in 3D too, with voxel costmaps and goals with a height for drones.', 'Nav2 식 플래너·컨트롤러·costmap·행동 트리 내비게이터 — 3D 로도: 드론을 위한 복셀 costmap 과 높이 있는 목표.'], path: '/package/srf-nav' },
   { icon: 'fa-map', name: ['SLAM & maps', 'SLAM · 지도'], text: ['Map in 2D and 3D from a lidar, a depth camera or both, localize in it, mark zones and named spots.', '라이다·깊이 카메라·둘 다로 2D 와 3D 지도를 만들고, 그 안에서 위치를 잡고, 구역·이름 붙은 지점을 표시.'], path: '/package/srf-cartographer' },
   { icon: 'fa-hand-back-fist', name: ['Arm', '팔'], text: ['MoveIt-style move_group, kinematics, trajectories, servo.', 'MoveIt 식 move_group, 기구학, 궤적, 서보.'], path: '/package/srf-manipulation' },
   { icon: 'fa-microchip', name: ['Hardware', '하드웨어'], text: ['ros2_control-style controllers; drivers for OpenCR, LDS-03, RealSense.', 'ros2_control 식 컨트롤러; OpenCR·LDS-03·RealSense 드라이버.'], path: '/srf-engine' },
@@ -179,6 +178,16 @@ export default (w: Window) => {
         '<div class="steps">' + [['fa-comment', 'You say it', '말하면'], ['fa-map-location-dot', 'It plans the route', '길을 계획하고'], ['fa-eye', 'It finds the object', '물건을 찾고'], ['fa-hand-back-fist', 'It picks it up', '집어서'], ['fa-recycle', 'Into the right bin', '맞는 통에']].map(([ic, en, ko], i) => (i ? '<i class="fa-solid fa-chevron-right sep"></i>' : '') + '<span class="step"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</span>').join('') + '</div>',
         '<div class="gallery"><div class="tabs">' + tabs + '</div><div class="frame">' + panes + '</div></div>',
         '<div class="cta-row center"><span class="btn primary" data-path="/start"><i class="fa-solid fa-play"></i>' + t('Run this yourself', '직접 돌려 보기') + '</span><span class="btn" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('Viewers & tools', '뷰어와 도구') + '</span></div>',
+        '</div></section>',
+
+        // ── 3b. 3D navigation
+        '<section class="tint"><div class="in">',
+        '<div class="kicker">srf-nav · srf-cartographer · srf-localization</div>',
+        '<h2>' + t('It flies too: maps, localization and paths in 3D.', '날기도 합니다: 3D 로 하는 지도, 위치, 경로.') + '</h2>',
+        '<p class="sub">' + t('The navigation stack that drives the TurtleBot also flies a drone. SLAM builds a 3D map, the costmap gets height layers, and the planner holds altitude or climbs to a goal with a height. Left is the simulator, right is what the robot knows.', 'TurtleBot 을 모는 내비게이션 스택이 드론도 날립니다. SLAM 이 3D 지도를 만들고, costmap 에 높이 층이 생기고, 플래너는 고도를 지키거나 높이 있는 목표로 올라갑니다. 왼쪽은 시뮬레이터, 오른쪽은 로봇이 아는 세상입니다.') + '</p>',
+        '<div class="gallery"><div class="frame"><figure class="pane on"><img src="/assets/tools/nav3d-fly-roof.jpg" alt="' + esc(t('A drone flying over a house roof: the simulator on the left, the web viewer 3D map and path on the right', '집 지붕 위를 나는 드론: 왼쪽 시뮬레이터, 오른쪽 웹 뷰어의 3D 지도와 경로')) + '" loading="lazy">',
+        '<figcaption>' + t('Flying over a house roof at 2.1 m. Right: the map the drone built with its lidar and camera, and its path (red).', '고도 2.1 m 로 집 지붕 위를 지나는 중. 오른쪽: 드론이 라이다와 카메라로 만든 지도와 경로(빨강).') + '</figcaption></figure></div></div>',
+        '<div class="cta-row center"><span class="btn" data-path="/tools"><i class="fa-solid fa-cubes-stacked"></i>' + t('3D maps and navigation', '3D 지도와 내비게이션') + '</span></div>',
         '</div></section>',
 
         // ── 4. capabilities
