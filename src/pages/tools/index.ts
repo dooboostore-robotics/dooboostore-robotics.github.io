@@ -14,13 +14,17 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
 const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + esc(s) + '</code></pre>', 'terminal');
 
-type Shot = { id: string; label: [string, string]; img?: string; html?: string; alt: string };
+type Shot = { id: string; label: [string, string]; img?: string | [string, string]; html?: string; alt: string };
 
 const NAV3D: Shot[] = [
   { id: 'm3-fly', label: ['Drone flying: world + viewer', '드론 비행: 실제 + 뷰어'], img: '/assets/tools/nav3d-fly-roof.jpg', alt: 'left: the simulator, a drone flying over a house roof; right: the web viewer 3D tab with the map the drone built and its path at 2.1 m' },
   { id: 'm3-fly2', label: ['Drone over the street', '거리 위의 드론'], img: '/assets/tools/nav3d-fly-street.jpg', alt: 'left: the simulator, the drone over the street next to the house; right: the web viewer 3D tab following it, path in red' },
   { id: 'm3-nav', label: ['Drone: 3D costmap + path', '드론: 3D costmap + 경로'], img: '/assets/tools/nav3d-costmap.jpg', alt: 'web viewer 3D tab: the drone and its planned path over the voxel costmap; obstacles are an opaque magenta shell, inflation a haze that fades with cost' },
   { id: 'm3-plan', label: ['Drone: path around a house', '드론: 집을 돌아가는 경로'], img: '/assets/tools/nav3d-plan.jpg', alt: 'web viewer 2D tab: the drone\'s global costmap with inflation and the planned path around a house to the clicked goal' },
+];
+const PCSLAM: Shot[] = [
+  { id: 'pc-cmp', label: ['scan vs point cloud', 'scan vs point cloud'], img: ['/assets/tools/slam-scan-vs-points-en.jpg', '/assets/tools/slam-scan-vs-points-ko.jpg'], alt: 'the same room mapped by SLAM from a 2D lidar scan and from a depth camera point cloud, each laid over the ground-truth map, with a table of goals reached and pose errors' },
+  { id: 'pc-nav', label: ['Point cloud only: driving', 'point cloud 만: 주행'], img: '/assets/tools/slam-points-nav.jpg', alt: 'web viewer 2D tab: the map built from the depth camera alone, the robot localized on it and its trail through four goals' },
 ];
 const MAP3D: Shot[] = [
   { id: 'm3-tb', label: ['TurtleBot 3D', 'TurtleBot 3D'], img: '/assets/tools/map3d-turtlebot.jpg', alt: 'web viewer 3D tab: the colored 3D map (map_surface) a TurtleBot built from its lidar and depth camera, walls, a target mat and the robot' },
@@ -208,7 +212,7 @@ export default (w: Window) => {
         '<h1>' + t('Run it. Watch it. Record it.', '돌리고, 보고, 기록하고.') + '</h1>',
         '<p class="lead" lang="en">Everything around a running robot: a <b>simulator</b> that runs the same robot code, <b>viewers</b> for the browser, the desktop and the terminal, and the <b>srf command</b> to inspect, call and record a robot from outside. All of it attaches over the network — robot code does not change. Plus <b>data-studio</b> to build training datasets, and a <b>bridge</b> when you need ROS 2.</p>',
         '<p class="lead" lang="ko">돌고 있는 로봇 주변의 모든 것: 같은 로봇 코드를 그대로 돌리는 <b>시뮬레이터</b>, 브라우저·데스크톱·터미널용 <b>뷰어</b>, 밖에서 로봇을 들여다보고 부르고 기록하는 <b>srf 명령</b>. 모두 네트워크로 붙어서 로봇 코드는 바뀌지 않습니다. 학습 데이터셋을 만드는 <b>data-studio</b>, ROS 2 가 필요하면 <b>브리지</b>도.</p>',
-        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['maps3d', 'fa-cubes-stacked', '3D maps', '3D 지도'], ['nav3d', 'fa-helicopter', '3D navigation', '3D 내비게이션'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
+        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['maps3d', 'fa-cubes-stacked', '3D maps', '3D 지도'], ['pcslam', 'fa-camera', 'Camera SLAM', '카메라 SLAM'], ['nav3d', 'fa-helicopter', '3D navigation', '3D 내비게이션'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
           .map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
 
         '<section id="sim"><div class="kicker">srf-simulator</div>',
@@ -224,7 +228,7 @@ export default (w: Window) => {
 
         (() => {
           const gallery = (group: string, list: Shot[]) => '<div class="chips">' + list.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-group="' + group + '" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' +
-            list.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-group="' + group + '" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('');
+            list.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-group="' + group + '" data-show="' + s.id + '">' + (Array.isArray(s.img) ? '<img lang="en" src="' + s.img[0] + '" alt="' + esc(s.alt) + '" loading="lazy"><img lang="ko" src="' + s.img[1] + '" alt="' + esc(s.alt) + '" loading="lazy">' : '<img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy">') + '</div>').join('');
           return '<section id="maps3d"><div class="kicker">srf-cartographer · srf-point-cloud-reconstruction · srf-map</div>' +
             '<h2>' + t('Maps in 3D, from a lidar, a camera or both.', '라이다로, 카메라로, 또는 둘로 만드는 3D 지도.') + '</h2>' +
             '<div class="vgrid"><div class="frame">' + gallery('map3d', MAP3D) + '</div><div><ul>' +
@@ -234,6 +238,17 @@ export default (w: Window) => {
             li('<b>Checked against the truth.</b> <code>sim.sh</code> drives each robot, saves and reloads the map and navigates on it. In the TurtleBot run here the map said 0.314 m and 72.5°; the simulator said 0.323 m and 72.1°.', '<b>정답과 맞춰 봅니다.</b> <code>sim.sh</code> 가 로봇마다 몰고, 지도를 저장했다 다시 불러오고, 그 위에서 주행합니다. 여기 TurtleBot 주행에서 지도는 0.314 m · 72.5°, 시뮬레이터 정답은 0.323 m · 72.1° 였습니다.') +
             '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh              # TurtleBot\n./run-simulator-vizweb.sh --robot drone-lidar\nSIM_ROBOT=drone ./sim.sh               # auto check') +
             '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-point-cloud-reconstruction"><i class="fa-solid fa-book-open"></i>srf-point-cloud-reconstruction</span><span data-path="/package/srf-map"><i class="fa-solid fa-book-open"></i>srf-map</span></div></div></div></section>' +
+
+            '<section id="pcslam"><div class="kicker">srf-cartographer · scan · points</div>' +
+            '<h2>' + t('No lidar: one depth camera is enough.', '라이다 없이: 깊이 카메라 하나면 됩니다.') + '</h2>' +
+            '<p class="sub">' + t('SLAM matches a 2D lidar <code>scan</code>, a <code>point cloud</code> from a depth camera or a 3D lidar, or both. Here the recycling robot maps its room twice, once from each, then saves the map, reloads it and drives to four goals.', 'SLAM 은 2D 라이다의 <code>scan</code>, 깊이 카메라나 3D 라이다의 <code>point cloud</code>, 또는 둘 다에 맞춥니다. 여기서는 재활용 로봇이 같은 방을 각각 한 번씩 지도로 만들고, 저장했다 다시 불러와 목표 네 곳으로 갑니다.') + '</p>' +
+            '<div class="vgrid"><div class="frame">' + gallery('pcslam', PCSLAM) + '</div><div><ul>' +
+            li('<b>Same result.</b> Both reached 4 of 4 goals. The point cloud kept the pose within 4.2 cm on average and ended 1.3 cm off; the lidar 3.4 cm and 0.9 cm.', '<b>결과는 거의 같습니다.</b> 둘 다 목표 4/4 도착. point cloud 는 자세 오차 평균 4.2 cm · 끝 1.3 cm, 라이다는 3.4 cm · 0.9 cm.') +
+            li('<b>3D from the same sensor.</b> The point cloud that localizes the robot can also be stacked into the 3D map by srf-point-cloud-reconstruction. A 2D lidar sees one line at its own height.', '<b>3D 는 같은 센서로.</b> 위치를 잡는 그 point cloud 를 srf-point-cloud-reconstruction 이 3D 지도로도 쌓습니다. 2D 라이다는 자기 높이의 한 줄만 봅니다.') +
+            li('<b>Where it is weaker.</b> A camera sees a narrow cone, so one pass maps less of the floor (82 % against 94 %) and fewer wall cells. A visual odometry step keeps the heading steady while turning.', '<b>약한 곳.</b> 카메라는 보는 폭이 좁아 한 번 돌아서는 바닥을 덜 채웁니다(82 % 대 94 %), 벽 칸도 덜 찍힙니다. 도는 동안에는 영상 주행거리계가 방향을 붙잡습니다.') +
+            li('<b>Measured against the truth.</b> <code>slam_trial</code> drives the simulator, records the pose next to the true one and lays the map over the real room.', '<b>정답과 맞춰 잽니다.</b> <code>slam_trial</code> 이 시뮬레이터를 몰며 자세를 진실값 옆에 적고, 지도를 실제 방에 겹쳐 봅니다.') +
+            '</ul>' + cmd('cd srf-examples/recycling-ws\nSRF_RECYCLING_WS_SLAM_SENSORS=camera ./build/srf_recycling_ws_simulator --slam --headless --no-map\n./build/srf_recycling_ws_slam_trial --laps 2 --nav --save trial') +
+            '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>' +
 
             '<section id="nav3d"><div class="kicker">srf-nav · srf-localization</div>' +
             '<h2>' + t('Navigation in 3D: plan and fly at height.', '3D 내비게이션: 높이까지 계획하고 날아갑니다.') + '</h2>' +
@@ -323,6 +338,8 @@ const STYLE = [
   '.tab.on i { color: var(--accent-ink); }',
   '.vpane, .shot, .note, .bpane { display: none; }',
   '.vpane.on, .shot.on, .note.on, .bpane.on { display: block; }',
+  '.shot img[lang="en"] { display: var(--show-en, block); }',
+  '.shot img[lang="ko"] { display: var(--show-ko, block); }',
   '.vgrid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; }',
   '.vgrid > * { min-width: 0; }',
   '.frame { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 12px; }',
