@@ -61,8 +61,8 @@ export const REPO_GROUPS: RepoGroup[] = [
         en: 'Where the robot is: wheel odometry and an odometry + IMU EKF (2D for ground robots, or 3D with height for drones), with the odometry / trail display for the web viewer.',
         ko: '로봇이 어디 있는지: 바퀴 오도메트리와 오도메트리 + IMU EKF(지상 로봇은 2D, 드론은 높이까지 3D), 웹 뷰어의 오도메트리 · 지나온 길 표시.' },
       { id: 'srf-cartographer', icon: 'fa-map-location-dot', public: true,
-        en: 'SLAM: matches the lidar scan, a depth camera\'s point cloud, or both against a probability grid; map → odom correction, mapping and localization modes. A robot without a lidar maps with its camera alone.',
-        ko: 'SLAM: 라이다 스캔, 깊이 카메라 포인트 클라우드, 또는 둘 다를 확률 격자에 맞춥니다. map → odom 보정, 지도 작성·위치 추정 모드. 라이다가 없는 로봇은 카메라만으로 지도를 만듭니다.' },
+        en: 'SLAM: matches the lidar scan, a depth camera\'s point cloud, or both against a probability grid; map → odom correction, mapping and localization modes. A robot without a lidar maps with its camera alone, and the same node stacks the cloud into the 3D map.',
+        ko: 'SLAM: 라이다 스캔, 깊이 카메라 포인트 클라우드, 또는 둘 다를 확률 격자에 맞춥니다. map → odom 보정, 지도 작성·위치 추정 모드. 라이다가 없는 로봇은 카메라만으로 지도를 만들고, 같은 노드가 구름을 쌓아 3D 지도도 만듭니다.' },
       { id: 'srf-map', icon: 'fa-map', public: true,
         en: 'Maps: map server, map saver and map catalog (list, load, save, delete), nav2 map files plus the 3D surface (`surface.ply`) in the same folder, named markers and keepout / speed zones; the web viewer\'s map layer (2D, live 3D, loaded 3D) and markers panel.',
         ko: '지도: map server·map saver·map catalog(목록·불러오기·저장·지우기), nav2 지도 파일과 같은 폴더의 3D 표면(`surface.ply`), 이름 붙은 마커와 진입 금지·속도 제한 구역, 웹 뷰어의 지도 레이어(2D·지금 쌓는 3D·불러온 3D)와 마커 패널.' },
@@ -75,8 +75,8 @@ export const REPO_GROUPS: RepoGroup[] = [
     en: 'Perception', ko: '인식',
     repos: [
       { id: 'srf-point-cloud-reconstruction', icon: 'fa-cubes-stacked', public: true, shot: '/assets/tools/point-cloud-reconstruction-tsdf.jpg',
-        en: '3D reconstruction from point clouds, in the spirit of nvblox: a TSDF map built from the camera\'s point cloud on the GPU through OpenCL (cuda → gpu → mps, else the cpu), the objects on the floor published as 3D markers, and the robot\'s own body (arm and gripper included) filtered out with its URDF. It builds the 3D map (`map_surface`, saved with the 2D map) and hands the self-filtered `points` to SLAM. A library only: point cloud and TF in, topics out — it draws nothing.',
-        ko: '포인트 클라우드로 하는 3D 재구성, nvblox 처럼: 카메라 포인트 클라우드로 TSDF 지도를 OpenCL 로 GPU 에서 만들고(cuda → gpu → mps, 안 되면 cpu), 바닥 위 물체를 3D 마커로 내며, 로봇 자기 몸(팔·집게까지)은 URDF 로 걸러 냅니다. 3D 지도(`map_surface`, 2D 지도와 함께 저장)를 쌓고, 몸을 뺀 `points` 를 SLAM 에 넘깁니다. 라이브러리만: 포인트 클라우드와 TF 를 받아 토픽을 냅니다 — 그리는 것은 없습니다.' },
+        en: '3D reconstruction from point clouds, in the spirit of nvblox: a TSDF map built from the camera\'s point cloud on the GPU through OpenCL (cuda → gpu → mps, else the cpu), the objects on the floor published as 3D markers, and the robot\'s own body (arm and gripper included) filtered out with its URDF. SLAM does not need it: srf-cartographer takes the camera cloud directly and builds the 3D map itself. Add this when you want the objects and a surface mesh. A library only: point cloud and TF in, topics out — it draws nothing.',
+        ko: '포인트 클라우드로 하는 3D 재구성, nvblox 처럼: 카메라 포인트 클라우드로 TSDF 지도를 OpenCL 로 GPU 에서 만들고(cuda → gpu → mps, 안 되면 cpu), 바닥 위 물체를 3D 마커로 내며, 로봇 자기 몸(팔·집게까지)은 URDF 로 걸러 냅니다. SLAM 에는 필요 없습니다: srf-cartographer 가 카메라 구름을 바로 받아 3D 지도까지 만듭니다. 물체 마커와 표면이 필요할 때 붙입니다. 라이브러리만: 포인트 클라우드와 TF 를 받아 토픽을 냅니다 — 그리는 것은 없습니다.' },
     ],
   },
   {
