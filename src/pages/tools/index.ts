@@ -23,8 +23,8 @@ const NAV3D: Shot[] = [
   { id: 'm3-plan', label: ['Drone: path around a house', '드론: 집을 돌아가는 경로'], img: '/assets/tools/nav3d-plan.jpg', alt: 'web viewer 2D tab: the drone\'s global costmap with inflation and the planned path around a house to the clicked goal' },
 ];
 const PCSLAM: Shot[] = [
-  { id: 'pc-cmp', label: ['scan vs point cloud', 'scan vs point cloud'], img: ['/assets/tools/slam-scan-vs-points-en.jpg', '/assets/tools/slam-scan-vs-points-ko.jpg'], alt: 'the same room mapped by SLAM from a 2D lidar scan and from a depth camera point cloud, each laid over the ground-truth map, with a table of goals reached and pose errors' },
-  { id: 'pc-nav', label: ['Point cloud only: driving', 'point cloud 만: 주행'], img: '/assets/tools/slam-points-nav.jpg', alt: 'web viewer 2D tab: the map built from the depth camera alone, the robot localized on it and its trail through four goals' },
+  { id: 'pc-room', label: ['Real room / 3D map', '실제 방 / 3D 지도'], img: '/assets/tools/slam-camera-room.jpg', alt: 'top: the simulator room with a striped mat, a target, a divider wall and a checkered floor; bottom: the colored 3D map of the same room that a TurtleBot without a lidar built from its depth camera alone' },
+  { id: 'pc-drive', label: ['Driving on it', '그 지도로 주행'], img: '/assets/tools/slam-camera-drive.jpg', alt: 'web viewer 2D tab: the 2D map built from the depth camera alone, with the planned path the robot follows to the goal' },
 ];
 const MAP3D: Shot[] = [
   { id: 'm3-tb', label: ['TurtleBot 3D', 'TurtleBot 3D'], img: '/assets/tools/map3d-turtlebot.jpg', alt: 'web viewer 3D tab: the colored 3D map (map_surface) a TurtleBot built from its lidar and depth camera, walls, a target mat and the robot' },
@@ -241,13 +241,13 @@ export default (w: Window) => {
 
             '<section id="pcslam"><div class="kicker">srf-cartographer · scan · points</div>' +
             '<h2>' + t('No lidar: one depth camera is enough.', '라이다 없이: 깊이 카메라 하나면 됩니다.') + '</h2>' +
-            '<p class="sub">' + t('SLAM matches a 2D lidar <code>scan</code>, a <code>point cloud</code> from a depth camera or a 3D lidar, or both. Here the recycling robot maps its room twice, once from each, then saves the map, reloads it and drives to four goals.', 'SLAM 은 2D 라이다의 <code>scan</code>, 깊이 카메라나 3D 라이다의 <code>point cloud</code>, 또는 둘 다에 맞춥니다. 여기서는 재활용 로봇이 같은 방을 각각 한 번씩 지도로 만들고, 저장했다 다시 불러와 목표 네 곳으로 갑니다.') + '</p>' +
+            '<p class="sub">' + t('SLAM matches a 2D lidar <code>scan</code>, a <code>point cloud</code> from a depth camera or a 3D lidar, or both. The pictures are a TurtleBot with its lidar taken off: one RealSense built the maps and drove.', 'SLAM 은 2D 라이다의 <code>scan</code>, 깊이 카메라나 3D 라이다의 <code>point cloud</code>, 또는 둘 다에 맞춥니다. 그림은 라이다를 뗀 TurtleBot 입니다: RealSense 하나로 지도를 만들고 그 위를 달립니다.') + '</p>' +
             '<div class="vgrid"><div class="frame">' + gallery('pcslam', PCSLAM) + '</div><div><ul>' +
-            li('<b>Same result.</b> Both reached 4 of 4 goals. The point cloud kept the pose within 4.2 cm on average and ended 1.3 cm off; the lidar 3.4 cm and 0.9 cm.', '<b>결과는 거의 같습니다.</b> 둘 다 목표 4/4 도착. point cloud 는 자세 오차 평균 4.2 cm · 끝 1.3 cm, 라이다는 3.4 cm · 0.9 cm.') +
+            li('<b>About the same as a lidar.</b> In a separate test the recycling robot mapped its room from each sensor, reloaded the map and reached 4 of 4 goals both ways. The point cloud kept the pose within 4.2 cm on average and ended 1.3 cm off; the lidar 3.4 cm and 0.9 cm.', '<b>라이다와 거의 같습니다.</b> 따로 한 시험에서 재활용 로봇이 센서마다 방을 지도로 만들고, 다시 불러와 둘 다 목표 4/4 도착. point cloud 는 자세 오차 평균 4.2 cm · 끝 1.3 cm, 라이다는 3.4 cm · 0.9 cm.') +
             li('<b>3D from the same sensor.</b> The point cloud that localizes the robot can also be stacked into the 3D map by srf-point-cloud-reconstruction. A 2D lidar sees one line at its own height.', '<b>3D 는 같은 센서로.</b> 위치를 잡는 그 point cloud 를 srf-point-cloud-reconstruction 이 3D 지도로도 쌓습니다. 2D 라이다는 자기 높이의 한 줄만 봅니다.') +
             li('<b>Where it is weaker.</b> A camera sees a narrow cone, so one pass maps less of the floor (82 % against 94 %) and fewer wall cells. A visual odometry step keeps the heading steady while turning.', '<b>약한 곳.</b> 카메라는 보는 폭이 좁아 한 번 돌아서는 바닥을 덜 채웁니다(82 % 대 94 %), 벽 칸도 덜 찍힙니다. 도는 동안에는 영상 주행거리계가 방향을 붙잡습니다.') +
             li('<b>Measured against the truth.</b> <code>slam_trial</code> drives the simulator, records the pose next to the true one and lays the map over the real room.', '<b>정답과 맞춰 잽니다.</b> <code>slam_trial</code> 이 시뮬레이터를 몰며 자세를 진실값 옆에 적고, 지도를 실제 방에 겹쳐 봅니다.') +
-            '</ul>' + cmd('cd srf-examples/recycling-ws\nSRF_RECYCLING_WS_SLAM_SENSORS=camera ./build/srf_recycling_ws_simulator --slam --headless --no-map\n./build/srf_recycling_ws_slam_trial --laps 2 --nav --save trial') +
+            '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh --robot turtlebot-camera') +
             '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>' +
 
             '<section id="nav3d"><div class="kicker">srf-nav · srf-localization</div>' +
