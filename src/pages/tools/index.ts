@@ -15,6 +15,14 @@ const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
 const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + esc(s) + '</code></pre>', 'terminal');
 
 type Shot = { id: string; label: [string, string]; img?: string; html?: string; alt: string };
+
+const MAP3D: Shot[] = [
+  { id: 'm3-tb', label: ['TurtleBot 3D', 'TurtleBot 3D'], img: '/assets/tools/map3d-turtlebot.jpg', alt: 'web viewer 3D tab: the colored 3D map (map_surface) a TurtleBot built from its lidar and depth camera, walls, a target mat and the robot' },
+  { id: 'm3-tb2', label: ['Same run, 2D', '같은 주행, 2D'], img: '/assets/tools/map3d-turtlebot-2d.jpg', alt: 'web viewer 2D tab: the 2D map from the same run' },
+  { id: 'm3-drone', label: ['Drone 3D', '드론 3D'], img: '/assets/tools/map3d-drone.jpg', alt: 'web viewer 3D tab: a house and the street built from a drone with a 3D lidar and a camera, flying at 2.4 m' },
+  { id: 'm3-simdrone', label: ['Drone in the simulator', '시뮬레이터의 드론'], img: '/assets/tools/sim-drone.jpg', alt: 'simulator truth view: the drone over a small town, its camera color and depth images and the drone teleop buttons' },
+  { id: 'm3-simarm', label: ['Arm robot', '팔 로봇'], img: '/assets/tools/sim-arm.jpg', alt: 'simulator truth view: the TurtleBot3 with an arm in a room, the gripper camera color and depth images and the joint sliders' },
+];
 const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; shots: Shot[]; points: Array<[string, string]>; run: string; repo: string }> = [
   {
     id: 'web', icon: 'fa-globe', name: ['Web', '웹'],
@@ -194,7 +202,7 @@ export default (w: Window) => {
         '<h1>' + t('Run it. Watch it. Record it.', '돌리고, 보고, 기록하고.') + '</h1>',
         '<p class="lead" lang="en">Everything around a running robot: a <b>simulator</b> that runs the same robot code, <b>viewers</b> for the browser, the desktop and the terminal, and the <b>srf command</b> to inspect, call and record a robot from outside. All of it attaches over the network — robot code does not change. Plus <b>data-studio</b> to build training datasets, and a <b>bridge</b> when you need ROS 2.</p>',
         '<p class="lead" lang="ko">돌고 있는 로봇 주변의 모든 것: 같은 로봇 코드를 그대로 돌리는 <b>시뮬레이터</b>, 브라우저·데스크톱·터미널용 <b>뷰어</b>, 밖에서 로봇을 들여다보고 부르고 기록하는 <b>srf 명령</b>. 모두 네트워크로 붙어서 로봇 코드는 바뀌지 않습니다. 학습 데이터셋을 만드는 <b>data-studio</b>, ROS 2 가 필요하면 <b>브리지</b>도.</p>',
-        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
+        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['maps3d', 'fa-cubes-stacked', '3D maps', '3D 지도'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
           .map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
 
         '<section id="sim"><div class="kicker">srf-simulator</div>',
@@ -202,10 +210,25 @@ export default (w: Window) => {
         '<div class="vgrid"><div class="frame"><img src="/assets/tools/sim.jpg" alt="recycling-ws simulator: arena, bins, cans and bottles, the TurtleBot3 with its arm, the simulated RealSense images and arm sliders" loading="lazy"></div><div><ul>',
         li('Runs <b>the same robot stack</b> as the real robot — only the drivers are swapped for simulated ones.', '실제 로봇과 <b>같은 로봇 스택</b>을 돌립니다 — 드라이버만 시뮬레이션용으로 바뀝니다.'),
         li('MuJoCo physics, a lidar, an IMU and a simulated RealSense with color and depth images, the arm and the gripper.', 'MuJoCo 물리, 라이다, IMU, 컬러·깊이 영상을 내는 RealSense, 팔과 집게.'),
+        li('Robots: the TurtleBot3, the TurtleBot3 with an arm and a gripper camera, and a drone with a camera or a 3D lidar.', '로봇: TurtleBot3, 팔과 그리퍼 카메라를 단 TurtleBot3, 카메라나 3D 라이다를 단 드론.'),
         li('Simulated time from 1× up to 100× — timers and actions follow the clock, so a long mission finishes in minutes. Same seed, same run.', '1× 에서 100× 까지 시뮬레이션 시간 — 타이머와 액션이 시계를 따라가서 긴 미션도 몇 분이면 끝납니다. 같은 시드면 같은 결과.'),
         li('The truth view shows what really happened; the viewers show what the robot believes. Put them side by side.', '진실 화면은 실제로 일어난 일을, 뷰어는 로봇이 믿는 것을 보여 줍니다. 나란히 놓고 비교합니다.'),
         '</ul>' + cmd('cd srf-examples/recycling-ws\n./run-simulator-vizweb.sh          # simulator + web viewer → http://localhost:8080/') +
         '<div class="links"><span data-path="/package/srf-simulator"><i class="fa-solid fa-book-open"></i>srf-simulator</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>',
+
+        (() => {
+          const chips = '<div class="chips">' + MAP3D.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-group="map3d" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>';
+          const shots = MAP3D.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-group="map3d" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('');
+          return '<section id="maps3d"><div class="kicker">srf-cartographer · srf-point-cloud-reconstruction</div>' +
+            '<h2>' + t('Maps in 3D, from a lidar, a camera or both.', '라이다로, 카메라로, 또는 둘로 만드는 3D 지도.') + '</h2>' +
+            '<div class="vgrid"><div class="frame">' + chips + shots + '</div><div><ul>' +
+            li('<b>SLAM takes what the robot has.</b> srf-cartographer matches the lidar scan, the depth camera\'s <code>points</code>, or both. A robot without a lidar maps with its camera alone.', '<b>SLAM 은 로봇에 있는 것으로.</b> srf-cartographer 가 라이다 스캔, 깊이 카메라의 <code>points</code>, 또는 둘 다를 지도에 맞춥니다. 라이다가 없는 로봇은 카메라만으로 지도를 만듭니다.') +
+            li('<b>The 3D map comes with the 2D one.</b> srf-point-cloud-reconstruction stacks the camera into <code>map_surface</code>, with the robot\'s own body removed. Saving a map writes <code>surface.ply</code> next to <code>map.yaml</code>; loading brings both back.', '<b>3D 지도는 2D 지도와 함께.</b> srf-point-cloud-reconstruction 이 카메라를 쌓아 <code>map_surface</code> 를 만듭니다. 로봇 자기 몸은 빼고요. 지도를 저장하면 <code>map.yaml</code> 옆에 <code>surface.ply</code> 가 생기고, 불러오면 둘 다 돌아옵니다.') +
+            li('<b>Ground robots and drones.</b> The EKF can estimate height, the navigator takes goals with a height, and the viewer has drone teleop and a 3D goal tool.', '<b>바닥 로봇도, 드론도.</b> EKF 가 높이까지 추정하고, 내비게이터는 높이 있는 목표를 받고, 뷰어에는 드론 teleop 과 3D 목표 도구가 있습니다.') +
+            li('<b>Checked against the truth.</b> <code>sim.sh</code> drives each robot, saves and reloads the map and navigates on it. In the TurtleBot run here the map said 0.314 m and 72.5°; the simulator said 0.323 m and 72.1°.', '<b>정답과 맞춰 봅니다.</b> <code>sim.sh</code> 가 로봇마다 몰고, 지도를 저장했다 다시 불러오고, 그 위에서 주행합니다. 여기 TurtleBot 주행에서 지도는 0.314 m · 72.5°, 시뮬레이터 정답은 0.323 m · 72.1° 였습니다.') +
+            '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh              # TurtleBot\n./run-simulator-vizweb.sh --robot drone-lidar\nSIM_ROBOT=drone ./sim.sh               # auto check') +
+            '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-point-cloud-reconstruction"><i class="fa-solid fa-book-open"></i>srf-point-cloud-reconstruction</span><span data-path="/package/srf-map"><i class="fa-solid fa-book-open"></i>srf-map</span></div></div></div></section>';
+        })(),
 
         '<section id="viewers"><div class="kicker">srf-viz</div>',
         '<h2>' + t('Three viewers, one robot.', '뷰어 셋, 로봇 하나.') + '</h2>',
