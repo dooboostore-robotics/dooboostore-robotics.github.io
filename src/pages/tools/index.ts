@@ -26,6 +26,10 @@ const PCSLAM: Shot[] = [
   { id: 'pc-room', label: ['Real room / 3D map', '실제 방 / 3D 지도'], img: '/assets/tools/slam-camera-room.jpg', alt: 'top: the simulator room with a striped mat, a target, a divider wall and a checkered floor; bottom: the colored 3D map of the same room that a TurtleBot without a lidar built from its depth camera alone' },
   { id: 'pc-drive', label: ['Driving on it', '그 지도로 주행'], img: '/assets/tools/slam-camera-drive.jpg', alt: 'web viewer 2D tab: the 2D map built from the depth camera alone, with the planned path the robot follows to the goal' },
 ];
+const MULTI: Shot[] = [
+  { id: 'mc-teleop', label: ['Pick robots, drive them', '로봇을 골라 조종'], img: '/assets/tools/multi-teleop.jpg', alt: 'the multi-robot web viewer Teleop tab: two connected robots, pa23 and pak, both ticked, with the drive pad and an all-stop button; diagnostics of both robots on the right' },
+  { id: 'mc-apps', label: ['Apps on the network', '네트워크의 앱'], img: '/assets/tools/multi-apps.jpg', alt: 'the Apps tab listing the viewer and the two real robots, each with its latency and traffic, diagnostics of both robots on the right' },
+];
 const MAP3D: Shot[] = [
   { id: 'm3-tb', label: ['TurtleBot 3D', 'TurtleBot 3D'], img: '/assets/tools/map3d-turtlebot.jpg', alt: 'web viewer 3D tab: the colored 3D map (map_surface) a TurtleBot built from its lidar and depth camera, walls, a target mat and the robot' },
   { id: 'm3-tb2', label: ['Same run, 2D', '같은 주행, 2D'], img: '/assets/tools/map3d-turtlebot-2d.jpg', alt: 'web viewer 2D tab: the 2D map from the same run' },
@@ -212,7 +216,7 @@ export default (w: Window) => {
         '<h1>' + t('Run it. Watch it. Record it.', '돌리고, 보고, 기록하고.') + '</h1>',
         '<p class="lead" lang="en">Everything around a running robot: a <b>simulator</b> that runs the same robot code, <b>viewers</b> for the browser, the desktop and the terminal, and the <b>srf command</b> to inspect, call and record a robot from outside. All of it attaches over the network — robot code does not change. Plus <b>data-studio</b> to build training datasets, and a <b>bridge</b> when you need ROS 2.</p>',
         '<p class="lead" lang="ko">돌고 있는 로봇 주변의 모든 것: 같은 로봇 코드를 그대로 돌리는 <b>시뮬레이터</b>, 브라우저·데스크톱·터미널용 <b>뷰어</b>, 밖에서 로봇을 들여다보고 부르고 기록하는 <b>srf 명령</b>. 모두 네트워크로 붙어서 로봇 코드는 바뀌지 않습니다. 학습 데이터셋을 만드는 <b>data-studio</b>, ROS 2 가 필요하면 <b>브리지</b>도.</p>',
-        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['maps3d', 'fa-cubes-stacked', '3D maps', '3D 지도'], ['pcslam', 'fa-camera', 'Camera SLAM', '카메라 SLAM'], ['nav3d', 'fa-helicopter', '3D navigation', '3D 내비게이션'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
+        '<div class="jump">' + [['sim', 'fa-cube', 'Simulator', '시뮬레이터'], ['viewers', 'fa-display', 'Viewers', '뷰어'], ['cli', 'fa-terminal', 'srf command', 'srf 명령'], ['bag', 'fa-record-vinyl', 'Recording', '녹화'], ['maps3d', 'fa-cubes-stacked', '3D maps', '3D 지도'], ['multi', 'fa-robot', 'Several robots', '여러 대 조종'], ['pcslam', 'fa-camera', 'Camera SLAM', '카메라 SLAM'], ['nav3d', 'fa-helicopter', '3D navigation', '3D 내비게이션'], ['data', 'fa-database', 'Datasets', '데이터셋'], ['bridge', 'fa-right-left', 'ROS 2 bridge', 'ROS 2 브리지']]
           .map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
 
         '<section id="sim"><div class="kicker">srf-simulator</div>',
@@ -266,6 +270,18 @@ export default (w: Window) => {
         '<h2>' + t('Three viewers, one robot.', '뷰어 셋, 로봇 하나.') + '</h2>',
         '<p class="sub">' + t('They attach to a robot or the simulator over the network and draw only what the robot publishes.', '네트워크로 로봇이나 시뮬레이터에 붙어서, 로봇이 발행하는 것만 그립니다.') + '</p>',
         '<div class="tabs">' + viewerTabs + '</div>' + viewerPanes + '</section>',
+
+        '<section id="multi"><div class="kicker">multi-control-ws · srf-engine · srf-viz</div>',
+        '<h2>' + t('One PC, several real robots.', 'PC 하나로, 실제 로봇 여러 대를.') + '</h2>',
+        '<p class="sub">' + t('Two real robots drive from one web viewer. Tick one or both and the command goes only to them; the other keeps standing. Shown here with two TurtleBots, pak and pa23, connected at the same time.', '실제 로봇 두 대를 웹 뷰어 하나로 조종합니다. 하나 또는 둘을 골라 누르면 명령은 그 로봇에게만 가고, 나머지는 서 있습니다. 여기서는 TurtleBot 두 대(pak, pa23)가 동시에 붙어 있습니다.') + '</p>',
+        '<div class="vgrid"><div class="frame"><div class="chips">' + MULTI.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-group="multi" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' + MULTI.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-group="multi" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('') + '</div><div><ul>',
+        li('<b>Robots wait, the viewer finds them.</b> Each robot listens on one port and announces itself over UDP; the viewer discovers it and connects, or the robot connects out to the PC (<code>SRF_VIZ_SERVER</code>) and reconnects every second after a reboot.', '<b>로봇은 기다리고, 뷰어가 찾아 붙습니다.</b> 로봇은 포트 하나를 열고 UDP 로 자기를 알립니다. 뷰어가 찾아 붙거나, 로봇이 PC 로 먼저 붙고(<code>SRF_VIZ_SERVER</code>) 껐다 켜도 1초마다 다시 붙습니다.'),
+        li('<b>The robot\'s name is its app name.</b> The hostname by default, so topics keep their plain names and the viewer tells robots apart by app. A <code>/cmd_vel</code> from the pad does not reach a robot you did not pick.', '<b>로봇 이름이 곧 앱 이름.</b> 기본은 호스트명이라 토픽 이름은 그대로고, 뷰어가 앱으로 로봇을 가립니다. 패드의 <code>/cmd_vel</code> 은 고르지 않은 로봇에게 가지 않습니다.'),
+        li('<b>A command to one app.</b> <code>publish(topic, value, qos, to)</code> delivers to the app picked by name or id. The frame carries the target id, the receiver drops it unless it is its own, and it is never relayed on.', '<b>앱 하나에게만 보내기.</b> <code>publish(topic, value, qos, to)</code> 는 이름이나 id 로 고른 앱에게만 전달합니다. 프레임에 받을 id 가 실려, 자기 것이 아니면 버리고 다시 넘기지도 않습니다.'),
+        li('<b>The hub does not relay.</b> With <code>relay = false</code> the viewer passes topics neither between robots nor their subscriptions, so one robot\'s command never feeds another.', '<b>허브는 중계하지 않습니다.</b> <code>relay = false</code> 면 뷰어가 로봇 사이로 토픽도 구독도 넘기지 않아서, 한 로봇의 명령이 다른 로봇으로 새지 않습니다.'),
+        li('<b>Same topic, two robots.</b> The gateway keys frames by app, so two robots\' <code>diagnostics</code> or <code>tf</code> never overwrite each other; Diagnostics groups them by robot, and one stop button halts every connected robot.', '<b>같은 토픽, 로봇 둘.</b> 게이트웨이가 프레임을 앱별로 구분해서 두 로봇의 <code>diagnostics</code> · <code>tf</code> 가 서로 덮어쓰지 않습니다. Diagnostics 는 로봇별로 묶이고, 정지 버튼 하나가 붙은 모든 로봇을 세웁니다.'),
+        '</ul>' + cmd('cd srf-examples/multi-control-ws\n./run-viz-web.sh            # real robots connect here\n./run-simulators.sh        # or two simulated ones') +
+        '<div class="links"><span data-path="/package/srf-engine"><i class="fa-solid fa-book-open"></i>srf-engine</span><span data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>',
 
         '<section id="cli"><div class="kicker">srf</div>',
         '<h2>' + t('The srf command.', 'srf 명령.') + '</h2>',
