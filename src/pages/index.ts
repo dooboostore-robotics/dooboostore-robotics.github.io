@@ -8,7 +8,7 @@ import ToolsPageFactory from './tools';
 import StartPageFactory from './start';
 import DemoPageFactory from './demo';
 import { GlobalStyle } from '@/styles/GlobalStyle';
-import { DEVELOP_SITE_URL } from '@/data/repos';
+import { DEVELOP_SITE_URL, ORG_URL } from '@/data/repos';
 
 export const rootRouterFactory = (w: Window) => {
   const tagName = 'showcase-root-router';
@@ -97,8 +97,10 @@ export const rootRouterFactory = (w: Window) => {
             display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
           .footer-text a { color: var(--accent-text); }
           .hits { display: inline-flex; opacity: 0.9; }
+          .gh { display: none; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text-strong); font-weight: 600; text-decoration: none; }
+          .gh i { font-size: 18px; font-style: normal; }
           .hits img { display: block; height: 20px; }
-          @media (max-width: 768px) { .footer-text { padding: 0 20px; } }
+          @media (max-width: 768px) { .footer-text { padding: 0 20px; } .gh { display: inline-flex; } }
         </style>
         <app-header on-emit-navigate="$host.onHeaderNavigate(event, $data)"></app-header>
         <main>
@@ -106,6 +108,7 @@ export const rootRouterFactory = (w: Window) => {
         </main>
         <footer>
           <div class="footer-text">
+            <a class="gh" href="${ORG_URL}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>GitHub</a>
             © ${new Date().getFullYear()} dooboostore.
             <span lang="en">Built and pre-rendered with <a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>.</span><span lang="ko"><a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>로 빌드·사전 렌더.</span>
             <!-- 페이지 조회 수 (hits.sh 배지: 이미지가 불릴 때마다 1 증가 — 새로고침·이동·CI 스모크도 셈). 키는 이 사이트 전용 -->

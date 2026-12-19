@@ -94,19 +94,30 @@ export default (w: Window) => {
                     app-header .links span { font-size: 0; }
                     app-header .links i { font-size: 22px; margin-right: 0; }
                 }
+                /* 좁은 화면: 한 줄. 로고(아이콘) · 메뉴(가로 스크롤) · GitHub · 언어 */
                 @media (max-width: 768px) {
-                    app-header .nav { padding: 0 16px; }
+                    app-header .nav { height: 64px; padding: 0 12px; gap: 6px; justify-content: flex-start; }
+                    app-header .logo-container { flex: none; }
+                    app-header .logo-img { height: 36px; }
                     app-header .logo-text { display: none; }
-                    app-header .links { gap: 18px; flex: 1; justify-content: space-evenly; }
+                    app-header .links { flex: 1 1 0; min-width: 0; gap: 2px; padding: 0 24px 0 6px; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+                        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%); }
+                    app-header .links::-webkit-scrollbar { display: none; }
+                    app-header .links span { flex: none; padding: 0 11px; font-size: 14px; white-space: nowrap; }
+                    app-header .links i { font-size: 15px; margin-right: 6px; }
+                    app-header .links span.active::after { left: 6px; right: 6px; }
+                    app-header .actions { flex: none; }
+                    app-header .dev { display: none; } /* GitHub 은 하단 저작권 줄에 있다 */
+                    app-header .cta, app-header .lang-current { width: 40px; min-width: 40px; height: 40px; }
                     app-header .lang { margin-right: 0; }
                 }
                 @media (max-width: 380px) {
-                    app-header .links { gap: 12px; }
-                    app-header .links i { font-size: 19px; }
-                    app-header .logo-img { height: 34px; }
-                    app-header .dev { margin-right: 8px; }
+                    app-header .nav { padding: 0 10px; gap: 4px; }
+                    app-header .logo-img { height: 32px; }
+                    app-header .links span { padding: 0 9px; font-size: 13px; }
+                    app-header .dev { margin-right: 6px; }
                     app-header .cta, app-header .lang-current { width: auto; min-width: 38px; height: 38px; }
-                    app-header .cta i { font-size: 20px; }
+                    app-header .cta i { font-size: 20px; margin-right: 0; }
                     app-header .lang-current { padding: 8px 9px; }
                 }
             </style>
@@ -151,8 +162,22 @@ export default (w: Window) => {
         @subscribeSwcAppRouteChange({ trigger: 'connectedDone' })
         @updateClass('.links span')
         highlightNav(route: RouterEventType) {
+            this.centerActiveNav();
             return { active: (el: HTMLElement) => !!el.dataset.path && (route.path === el.dataset.path || route.path.startsWith(el.dataset.path + '/')) };
         }
+
+        // 좁은 화면에서 메뉴가 가로 스크롤이면, 지금 메뉴가 보이게 가운데로 (스크롤 영역 안에서만 움직인다). 언어를 바꾸면 라벨 폭이 달라져 다시 맞춘다
+        centerActiveNav() {
+            const go = () => {
+                const links = this.querySelector('.links') as HTMLElement | null, on = this.querySelector('.links span.active') as HTMLElement | null;
+                if (links && on && links.scrollWidth > links.clientWidth) links.scrollTo({ left: links.scrollLeft + on.getBoundingClientRect().left - links.getBoundingClientRect().left - (links.clientWidth - on.offsetWidth) / 2 });
+            };
+            setTimeout(go, 80);
+            (document as any).fonts?.ready?.then(go); // 글꼴이 늦게 로드되면 글자 폭이 바뀐다
+        }
+
+        @subscribeSwcAppMessageBehaviorConnectedDone(LANG_CHANGED)
+        onLangNav() { this.centerActiveNav(); }
 
         // GitHub 펼침 — 열 때 언어 메뉴는 닫는다
         @eventClick('#github-btn')

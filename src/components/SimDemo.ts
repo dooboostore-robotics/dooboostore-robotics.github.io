@@ -221,7 +221,7 @@ export default (w: Window) => {
       const root = this.shadowRoot!;
       const disp = (k: string, sw: string, en: string, ko: string, on = true) => '<label><input type="checkbox" data-show="' + k + '"' + (on ? ' checked' : '') + '><i class="sw" style="background:' + sw + '"></i>' + tt(en, ko) + '</label>';
       const topic = (n: string, type: string, hz: string) => '<div class="tp"><b>' + n + '</b><span>' + type + '</span><em data-hz="' + n + '">' + hz + '</em></div>';
-      const pad = '<div class="pad">' + (flies ? '<button data-k="rise" class="alt">' + tt('▲ up', '▲ 상승') + '</button>' : '') + '<button data-k="up" aria-label="forward">↑</button>' + (flies ? '<button data-k="sink" class="alt">' + tt('▼ down', '▼ 하강') + '</button>' : '') + '<button data-k="left" aria-label="left">←</button><button data-k="stop" class="stop">STOP</button><button data-k="right" aria-label="right">→</button><button data-k="down" aria-label="back">↓</button></div>';
+      const pad = '<div class="padwrap"><div class="holdhint">' + tt('Hold to move', '누르는 동안 움직여요') + '</div><div class="pad">' + (flies ? '<button data-k="rise" class="alt">' + tt('▲ up', '▲ 상승') + '</button>' : '') + '<button data-k="up" aria-label="forward">↑</button>' + (flies ? '<button data-k="sink" class="alt">' + tt('▼ down', '▼ 하강') + '</button>' : '') + '<button data-k="left" aria-label="left">←</button><button data-k="stop" class="stop">STOP</button><button data-k="right" aria-label="right">→</button><button data-k="down" aria-label="back">↓</button></div></div>';
       const robotName = flies ? 'drone1' : 'tb1';
       root.innerHTML = '<style>' + GlobalStyle + STYLE + '</style>' +
         '<div class="scenes"><button data-scene="room"' + (flies ? '' : ' class="on"') + '><i class="fa-solid fa-robot"></i>' + (full ? tt('TurtleBot · room — lidar + depth camera', 'TurtleBot · 방 — 라이다 + 깊이 카메라') : tt('TurtleBot · room', 'TurtleBot · 방')) + '</button><button data-scene="town"' + (flies ? ' class="on"' : '') + '><i class="fa-solid fa-helicopter"></i>' + (full ? tt('Drone · town — depth camera only', '드론 · 마을 — 깊이 카메라만') : tt('Drone · town', '드론 · 마을')) + '</button></div>' +
@@ -253,6 +253,7 @@ export default (w: Window) => {
       const $ = <T extends Element>(q: string) => root.querySelector(q) as T;
       const $$ = <T extends Element>(q: string) => Array.from(root.querySelectorAll(q)) as T[];
       $$<HTMLElement>('[data-scene]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.scene !== this.getAttribute('scene')) { this.setAttribute('scene', b.dataset.scene!); this.start(); } }));
+      root.querySelectorAll('.truth, .vz').forEach((el) => el.addEventListener('contextmenu', (e) => { if ((e.target as HTMLElement).closest('.pad, .estop, canvas, .v3, .stage, .vbtn')) e.preventDefault(); }));
       const viz = $<HTMLCanvasElement>('canvas.viz');
       const vc = viz.getContext && viz.getContext('2d');
       if (!vc || typeof w.requestAnimationFrame !== 'function') return; // pre-render: markup only
@@ -465,8 +466,10 @@ export default (w: Window) => {
       box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget as Node)) keys.clear(); });
       $$<HTMLButtonElement>('[data-k]').forEach((b) => {
         const k = b.dataset.k!;
-        b.addEventListener('pointerdown', (e) => { e.preventDefault(); box.focus(); if (drive(k)) manual(); if (k !== 'stop') keys.add(k); else { keys.clear(); altGoal = robot.z; } });
-        const up = () => keys.delete(k);
+        let downAt = 0;
+        b.addEventListener('pointerdown', (e) => { e.preventDefault(); box.focus(); downAt = performance.now(); if (drive(k)) manual(); if (k !== 'stop') keys.add(k); else { keys.clear(); altGoal = robot.z; } });
+        b.addEventListener('contextmenu', (e) => e.preventDefault()); // a long press must not open the phone's copy / select menu
+        const up = () => { const rest = 350 - (performance.now() - downAt); if (rest > 0 && k !== 'stop') w.setTimeout(() => keys.delete(k), rest); else keys.delete(k); }; // a quick tap still moves a little
         b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
       });
       const sendGoal = (x: number, y: number) => { box.focus(); if (x > 0 && y > 0 && x < wd.W && y < wd.H) { auto = false; syncAuto(); keys.clear(); tried.length = 0; setGoal([x, y], true); } };
@@ -747,6 +750,9 @@ const STYLE = [
   '.sl { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 6px; font-size: 11.5px; color: #8b949e; }',
   '.sl input { width: 100%; accent-color: #3b82f6; }',
   '.sl em { font-style: normal; font-family: "JetBrains Mono", monospace; min-width: 62px; text-align: right; }',
+  '.truth, .vz { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }',
+  '.pad button, .estop, .vbtn, .vtabs span, .rtabs span, canvas, .v3, .stage, .holdhint { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }',
+  '.holdhint { font-size: 11.5px; color: #8b949e; text-align: center; margin-bottom: 4px; pointer-events: none; }',
   '.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }',
   '.pad button { font: inherit; font-size: 13px; height: 30px; border-radius: 6px; border: 1px solid #2a313b; background: #161b22; color: #c9d1d9; cursor: pointer; touch-action: none; transition: background-color .15s; }',
   '.pad button:active { background: #12352a; }',
@@ -758,7 +764,8 @@ const STYLE = [
   '.kv b { color: #c9d1d9; font-weight: 500; font-family: "JetBrains Mono", monospace; font-size: 11.5px; }',
   '.kv b.g { color: #3ecf8e; }',
   '.row { display: flex; flex-wrap: wrap; gap: 6px; }',
-  '.simple .vmap .pad { position: absolute; right: 10px; bottom: 10px; width: 132px; opacity: 0.92; z-index: 1; }',
+  '.simple .vmap .padwrap { position: absolute; right: 10px; bottom: 10px; width: 132px; z-index: 1; }',
+  '.simple .vmap .holdhint { background: rgba(13,16,21,0.7); border-radius: 4px; padding: 1px 4px; }',
   '.simple .vmap .auto { position: absolute; left: 10px; bottom: 10px; z-index: 1; }',
   '@media (max-width: 1100px) { .full .vbody { grid-template-columns: minmax(0, 1fr) 204px; } .vleft { display: none; } }',
   '@media (max-width: 860px) { .demo.full, .demo.simple { grid-template-columns: 1fr; height: auto; } .truth { height: 300px; } .vz { height: 460px; } .demo.full .vz { height: auto; } .full .vbody { grid-template-columns: 1fr; grid-template-rows: 380px auto; } .vright { border-left: 0; border-top: 1px solid #1d232c; } .tip, .vchk, .xy { display: none; } }',
