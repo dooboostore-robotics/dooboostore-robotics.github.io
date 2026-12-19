@@ -217,7 +217,7 @@ export default (w: Window) => {
       this.stop();
       const full = this.getAttribute('mode') === 'full';
       const wd = this.getAttribute('scene') === 'town' ? makeTown() : makeRoom();
-      const flies = wd.flies;
+      const flies = wd.flies, LWIN = flies ? 2.5 : 1.5;
       const root = this.shadowRoot!;
       const disp = (k: string, sw: string, en: string, ko: string, on = true) => '<label><input type="checkbox" data-show="' + k + '"' + (on ? ' checked' : '') + '><i class="sw" style="background:' + sw + '"></i>' + tt(en, ko) + '</label>';
       const topic = (n: string, type: string, hz: string) => '<div class="tp"><b>' + n + '</b><span>' + type + '</span><em data-hz="' + n + '">' + hz + '</em></div>';
@@ -232,9 +232,9 @@ export default (w: Window) => {
         '<span class="sp"></span><button class="vbtn" data-act="fit">Fit</button><label class="vchk"><input type="checkbox" data-act="follow">follow robot</label><span class="xy"></span></div>' +
         '<div class="vbody">' +
         (full ? '<div class="vleft"><div class="ph">DISPLAYS</div><div class="dl">' +
-          disp('grid', '#3a4250', 'Grid', 'Grid') + disp('map', '#a4acb6', 'Map', 'Map') + disp('surface', 'linear-gradient(90deg,#e9c58a,#5c96de,#d8473c)', 'Map surface (3D)', 'Map surface (3D 점 지도)') + (flies ? '' : disp('scan', '#ff4d4d', 'Laser scan', 'Laser scan')) + disp('trail', '#ffffff', 'Robot trail', 'Robot trail (지나온 길)') + disp('plan', '#ff5a4f', 'Plan', 'Plan') + disp('cost', '#a64fc8', 'Global costmap', 'Global costmap', false) + disp('robot', '#6fe3a1', 'Robot model', 'Robot model') +
+          disp('grid', '#3a4250', 'Grid', 'Grid') + disp('map', '#a4acb6', 'Map', 'Map') + disp('surface', 'linear-gradient(90deg,#e9c58a,#5c96de,#d8473c)', 'Map surface (3D)', 'Map surface (3D 점 지도)') + (flies ? '' : disp('scan', '#ff4d4d', 'Laser scan', 'Laser scan')) + disp('trail', '#ffffff', 'Robot trail', 'Robot trail (지나온 길)') + disp('plan', '#ff5a4f', 'Plan', 'Plan') + disp('cost', 'linear-gradient(90deg,#0000ff,#ff0000,#00ffff,#ff00ff)', 'Global costmap', 'Global costmap', false) + disp('lcost', 'linear-gradient(90deg,#0000ff,#ff0000,#00ffff,#ff00ff)', 'Local costmap', 'Local costmap', false) + disp('robot', '#6fe3a1', 'Robot model', 'Robot model') +
           '</div><div class="ph">TOPICS</div><div class="tl">' +
-          (flies ? '' : topic('scan', 'LaserScan', '10.0')) + topic('camera/depth/points', 'PointCloud2', '4.0') + topic('map', 'OccupancyGrid', '2.0') + topic('map_surface', 'PointCloud2', '1.0') + topic('odom', 'Odometry', '30.0') + topic('cmd_vel', 'Twist', '-') + topic('plan', 'Path', '-') +
+          (flies ? '' : topic('scan', 'LaserScan', '10.0')) + topic('camera/depth/points', 'PointCloud2', '4.0') + topic('map', 'OccupancyGrid', '2.0') + topic('map_surface', 'PointCloud2', '1.0') + topic('global_costmap/costmap', 'OccupancyGrid', '1.0') + topic('local_costmap/costmap', 'OccupancyGrid', '5.0') + topic('odom', 'Odometry', '30.0') + topic('cmd_vel', 'Twist', '-') + topic('plan', 'Path', '-') +
           '</div></div>' : '') +
         '<div class="vcenter"><div class="vtabs"><span data-view="2d">' + tt('2D map', '2D 맵') + '</span><span data-view="3d" class="on">' + tt('3D map', '3D 맵') + '</span></div><div class="vmap"><canvas class="viz"></canvas><div class="v3"></div>' + (full ? '' : pad) + '<div class="toast"></div></div><div class="vfoot"><span class="touch">' + tt('tap = goal · two fingers = camera · pad = drive', '탭 = 목표 · 두 손가락 = 카메라 · 패드 = 조종') + '</span><span class="mouse">' + (flies ? 'drag · wheel · click goal · WASD teleop · R/F up/down' : 'drag · wheel · click goal · WASD teleop') + '</span></div></div>' +
         (full ? '<div class="vright"><div class="rtabs"><span data-tab="teleop" class="on">' + (flies ? 'Teleop (drone)' : 'Teleop') + '</span><span data-tab="nav">Navigation</span><span data-tab="slam">SLAM / Map</span></div>' +
@@ -244,7 +244,7 @@ export default (w: Window) => {
           (flies ? '<div class="kv"><span>altitude</span><b data-v="alt">-</b></div>' : '') +
           '<button class="estop" data-k="stop">' + tt('Stop all (every robot)', '전체 정지 (붙은 모든 로봇)') + '</button></div>' +
           '<div class="pnl" data-pnl="nav" hidden><div class="ph">NAVIGATION</div><div class="kv"><span>goal</span><b data-v="goal">-</b><span>status</span><b data-v="nav">idle</b><span>plan</span><b data-v="plen">-</b></div>' +
-          '<div class="dim">' + tt('Click the map to send a goal' + (flies ? ' at the current altitude.' : '.'), '지도를 누르면 목표를 보낸다' + (flies ? ' (지금 고도로).' : '.')) + '</div><div class="row"><button class="vbtn" data-act="auto">' + tt('Explore by itself', '스스로 탐색') + '</button><button class="vbtn" data-act="cancel">' + tt('Cancel goal', '목표 취소') + '</button></div></div>' +
+          '<div class="dim">' + tt('Click the map to send a goal' + (flies ? ' at the current altitude.' : '.'), '지도를 누르면 목표를 보낸다' + (flies ? ' (지금 고도로).' : '.')) + '</div><div class="row"><button class="vbtn" data-act="auto">' + tt('Explore by itself', '스스로 탐색') + '</button><button class="vbtn" data-act="cancel">' + tt('Cancel goal', '목표 취소') + '</button><button class="vbtn" data-act="multi">' + tt('Multi-point', '여러 지점') + '</button></div></div>' +
           '<div class="pnl" data-pnl="slam" hidden><div class="ph">SLAM / MAP</div><div class="kv"><span>SLAM</span><b class="g">mapping</b><span>input</span><b>' + (flies ? 'points' : 'scan + points') + '</b><span>2D map</span><b data-v="known">-</b><span>3D points</span><b data-v="pts">-</b><span>voxel</span><b>' + wd.voxel * 100 + ' cm</b></div>' +
           '<div class="row"><button class="vbtn red" data-act="reset">' + tt('Clear the map', '지도 지우기') + '</button></div></div>' +
           '</div>' : '') +
@@ -259,7 +259,7 @@ export default (w: Window) => {
       if (!vc || typeof w.requestAnimationFrame !== 'function') return; // pre-render: markup only
 
       const GW = Math.round(wd.W / wd.res), GH = Math.round(wd.H / wd.res), R = wd.res;
-      const show: Record<string, boolean> = { grid: true, map: true, surface: true, scan: true, trail: true, plan: true, cost: false, robot: true };
+      const show: Record<string, boolean> = { grid: true, map: true, surface: true, scan: true, trail: true, plan: true, cost: false, lcost: false, robot: true };
       const robot = { x: wd.start[0], y: wd.start[1], z: wd.start[2], th: 0, v: 0, w: 0 };
       let altGoal = robot.z;
       const speed = { v: flies ? 0.7 : 0.36, w: 1.6 };
@@ -269,8 +269,25 @@ export default (w: Window) => {
       const pPos = new Float32Array(MAXP * 3), pCol = new Float32Array(MAXP * 3), vox = new Map<number, number>();
       let pCount = 0, pDirty = true;
       let scan: number[] = [], scanAt = { x: robot.x, y: robot.y, th: 0 }, trail: Array<[number, number, number]> = [], path: Array<[number, number]> | null = null, goal: [number, number] | null = null;
-      let auto = !full, follow = false, idle = 0, scanT = 0, camT = 0, planT = 0, stuckT = 0, lastD = 0, last = 0, backT = 0, navState = 'idle', view3 = true, visible = true, raf = 0;
+      let auto = !full, multi = false, queue: Array<[number, number]> = [], follow = false, idle = 0, scanT = 0, camT = 0, planT = 0, stuckT = 0, lastD = 0, last = 0, backT = 0, navState = 'idle', view3 = true, visible = true, raf = 0;
       const keys = new Set<string>(), tried: Array<[number, number]> = [];
+      // costmaps in RViz's "costmap" palette (as nav2 publishes them): free = clear, inflation decays blue -> red, inscribed = cyan, lethal = magenta.
+      // Global covers the whole map, local only a rolling window around the robot; both use the same costs, the window is outlined on the 2D map.
+      const cc = new Uint8Array(GW * GH), RGB: Array<[number, number, number]> = [];
+      for (let c = 0; c < 256; c++) { const v = Math.min(98, c * 100 / 254); RGB.push(c >= 254 ? [255, 0, 255] : c >= 253 ? [0, 255, 255] : [Math.round(255 * v / 100), 0, Math.round(255 * (100 - v) / 100)]); }
+      const fillCost = (d: Uint8ClampedArray, flip: boolean) => {
+        if (!show.cost && !show.lcost) return;
+        const I = wd.infl, hw = Math.round(LWIN / R), ci = Math.floor(robot.x / R), cj = Math.floor(robot.y / R);
+        const ia = show.cost ? 0 : Math.max(0, ci - hw), ib = show.cost ? GW - 1 : Math.min(GW - 1, ci + hw), ja = show.cost ? 0 : Math.max(0, cj - hw), jb = show.cost ? GH - 1 : Math.min(GH - 1, cj + hw);
+        cc.fill(0);
+        for (let j = ja; j <= jb; j++) for (let i = ia; i <= ib; i++) if (occ(j * GW + i))
+          for (let dj = -I; dj <= I; dj++) for (let di = -I; di <= I; di++) {
+            const a = i + di, b = j + dj, q = di * di + dj * dj; if (a < ia || b < ja || a > ib || b > jb || q > I * I) continue;
+            const dist = Math.sqrt(q) * R, c = q === 0 ? 254 : dist <= RAD ? 253 : Math.round(252 * Math.exp(-3 * (dist - RAD)));
+            if (c > cc[b * GW + a]) cc[b * GW + a] = c;
+          }
+        for (let j = ja; j <= jb; j++) for (let i = ia; i <= ib; i++) { const c = cc[j * GW + i]; if (!c) continue; const o = ((flip ? GH - 1 - j : j) * GW + i) * 4, k = RGB[c]; d[o] = k[0]; d[o + 1] = k[1]; d[o + 2] = k[2]; d[o + 3] = 170; }
+      };
       const mapImg = w.document.createElement('canvas'); mapImg.width = GW; mapImg.height = GH;
       const mc = mapImg.getContext('2d')!, img = mc.createImageData(GW, GH);
       const box = $<HTMLElement>('.demo');
@@ -283,8 +300,9 @@ export default (w: Window) => {
         navState = g ? 'active' : 'idle';
         if (g && !path) { tried.push(g); goal = null; navState = 'no path'; if (byUser) toast(tt('No path: that spot is blocked', '경로 없음: 막힌 곳입니다')); }
       };
+      const syncMulti = () => $$<HTMLElement>('[data-act="multi"]').forEach((b) => b.classList.toggle('on', multi));
       const syncAuto = () => $$<HTMLElement>('[data-act="auto"]').forEach((b) => b.classList.toggle('on', auto));
-      const manual = () => { auto = false; setGoal(null); idle = 0; syncAuto(); };
+      const manual = () => { auto = false; queue.length = 0; setGoal(null); idle = 0; syncAuto(); };
       const cellOf = (x: number, y: number) => { const i = Math.floor(x / R), j = Math.floor(y / R); return i >= 0 && j >= 0 && i < GW && j < GH ? j * GW + i : -1; };
 
       const addPoint = (x: number, y: number, z: number, c: RGB) => {
@@ -356,11 +374,11 @@ export default (w: Window) => {
           v = Math.abs(err) > 0.7 ? 0 : vmax * (1 - Math.abs(err) / 0.7 * 0.6);
           if (backT > 0) { backT -= dt; v = -0.15; wz = 0; } // bumped something: back off a little, then go on
           const d = Math.hypot(goal[0] - robot.x, goal[1] - robot.y);
-          if (d < (flies ? 0.25 : 0.15)) { setGoal(null); navState = 'reached'; }
+          if (d < (flies ? 0.25 : 0.15)) { const nx = queue.shift(); setGoal(nx ?? null); if (!nx) navState = 'reached'; }
           else {
             stuckT = d < lastD - 0.05 ? 0 : stuckT + dt;
             if (d < lastD - 0.05) lastD = d;
-            if (stuckT > 4) { tried.push(goal); setGoal(null); navState = 'aborted'; }
+            if (stuckT > 4) { tried.push(goal); const nx = queue.shift(); setGoal(nx ?? null); if (!nx) navState = 'aborted'; }
           }
         }
         robot.v += (v - robot.v) * Math.min(1, dt * (flies ? 3 : 8)); robot.w += (wz - robot.w) * Math.min(1, dt * 10);
@@ -408,26 +426,24 @@ export default (w: Window) => {
           for (let x = -10; x <= wd.W + 10; x++) { vc.beginPath(); vc.moveTo(X(x), 0); vc.lineTo(X(x), viz.height); vc.stroke(); }
           for (let y = -10; y <= wd.H + 10; y++) { vc.beginPath(); vc.moveTo(0, Y(y)); vc.lineTo(viz.width, Y(y)); vc.stroke(); }
         }
-        if (show.map || show.cost) {
-          const d = img.data, I = wd.infl;
+        if (show.map || show.cost || show.lcost) {
+          const d = img.data;
           for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
             const n = j * GW + i, v = lo[n], o = ((GH - 1 - j) * GW + i) * 4;
             if (show.map && v > 0.6) { if (occ(n) || !flies) { d[o] = 32; d[o + 1] = 35; d[o + 2] = 41; } else { d[o] = 110; d[o + 1] = 118; d[o + 2] = 128; } d[o + 3] = 255; }
             else if (show.map && v < -0.5) { d[o] = 164; d[o + 1] = 172; d[o + 2] = 182; d[o + 3] = 255; }
             else d[o + 3] = 0;
           }
-          if (show.cost) for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) if (occ(j * GW + i))
-            for (let dj = -I; dj <= I; dj++) for (let di = -I; di <= I; di++) {
-              const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= GW || b >= GH || di * di + dj * dj > I * I || occ(b * GW + a)) continue;
-              const o = ((GH - 1 - b) * GW + a) * 4; d[o] = 166; d[o + 1] = 79; d[o + 2] = 200; d[o + 3] = 190;
-            }
+          fillCost(d, true);
           mc.putImageData(img, 0, 0);
           vc.imageSmoothingEnabled = false; vc.drawImage(mapImg, X(0), Y(wd.H), wd.W * s, wd.H * s);
+          if (show.lcost) { const hw = LWIN; vc.strokeStyle = 'rgba(47,184,166,0.8)'; vc.lineWidth = 1; vc.setLineDash([5, 4]); vc.strokeRect(X(robot.x - hw), Y(robot.y + hw), 2 * hw * s, 2 * hw * s); vc.setLineDash([]); }
         }
         const line = (pts: Array<[number, number] | [number, number, number]>) => { vc.beginPath(); pts.forEach((p, k) => k ? vc.lineTo(X(p[0]), Y(p[1])) : vc.moveTo(X(p[0]), Y(p[1]))); vc.stroke(); };
         if (show.trail && trail.length > 1) { vc.strokeStyle = 'rgba(255,255,255,0.75)'; vc.lineWidth = Math.max(1, s * 0.015); line(trail); }
         if (show.plan && path && path.length > 1) { vc.strokeStyle = '#ff5a4f'; vc.lineWidth = Math.max(1.5, s * 0.025); line(path); }
         if (goal) { vc.strokeStyle = '#ff5a4f'; vc.lineWidth = 2; vc.beginPath(); vc.arc(X(goal[0]), Y(goal[1]), s * 0.1, 0, Math.PI * 2); vc.stroke(); }
+        if (goal && queue.length) { vc.strokeStyle = 'rgba(255,90,79,0.5)'; vc.lineWidth = 1.5; vc.setLineDash([6, 4]); line([goal, ...queue]); vc.setLineDash([]); vc.fillStyle = '#ff5a4f'; vc.font = '600 12px sans-serif'; vc.textAlign = 'center'; queue.forEach((q, k) => { vc.beginPath(); vc.arc(X(q[0]), Y(q[1]), s * 0.08, 0, Math.PI * 2); vc.stroke(); vc.fillText(String(k + 2), X(q[0]), Y(q[1]) - s * 0.12); }); }
         if (show.scan && !flies) { vc.fillStyle = '#ff4d4d'; const p = Math.max(2, s * 0.03); for (let k = 0; k < scan.length; k++) { if (scan[k] >= RANGE - 0.01) continue; const a = scanAt.th + (k / RAYS) * Math.PI * 2; vc.fillRect(X(scanAt.x + Math.cos(a) * scan[k]) - p / 2, Y(scanAt.y + Math.sin(a) * scan[k]) - p / 2, p, p); } }
         if (show.robot) robotShape(vc, X(robot.x), Y(robot.y), s);
       };
@@ -472,7 +488,7 @@ export default (w: Window) => {
         const up = () => { const rest = 350 - (performance.now() - downAt); if (rest > 0 && k !== 'stop') w.setTimeout(() => keys.delete(k), rest); else keys.delete(k); }; // a quick tap still moves a little
         b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
       });
-      const sendGoal = (x: number, y: number) => { box.focus(); if (x > 0 && y > 0 && x < wd.W && y < wd.H) { auto = false; syncAuto(); keys.clear(); tried.length = 0; setGoal([x, y], true); } };
+      const sendGoal = (x: number, y: number) => { box.focus(); if (x > 0 && y > 0 && x < wd.W && y < wd.H) { auto = false; syncAuto(); keys.clear(); tried.length = 0; if (multi && goal) { queue.push([x, y]); toast(tt('Waypoint ' + (queue.length + 1) + ' added', (queue.length + 1) + '번째 지점 추가')); } else { queue.length = 0; setGoal([x, y], true); } } };
       let drag: null | { x: number; y: number; cx: number; cy: number; moved: boolean } = null;
       viz.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy, moved: false }; viz.setPointerCapture(e.pointerId); });
       viz.addEventListener('pointermove', (e) => {
@@ -502,16 +518,25 @@ export default (w: Window) => {
       $('[data-act="fit"]').addEventListener('click', () => { follow = false; $<HTMLInputElement>('[data-act="follow"]').checked = false; fitView(); fit3?.(); });
       $<HTMLInputElement>('[data-act="follow"]').addEventListener('change', (e) => { follow = (e.target as HTMLInputElement).checked; });
       $$<HTMLInputElement>('[data-show]').forEach((c) => c.addEventListener('change', () => { show[c.dataset.show!] = c.checked; }));
-      const toggleAuto = () => { auto = !auto; tried.length = 0; if (!auto) setGoal(null); syncAuto(); };
+      const toggleAuto = () => { auto = !auto; tried.length = 0; if (auto) { multi = false; syncMulti(); } queue.length = 0; if (!auto) setGoal(null); syncAuto(); };
+      const cancelGoal = () => { auto = false; syncAuto(); queue.length = 0; setGoal(null); navState = 'canceled'; };
+      const toggleMulti = () => { multi = !multi; if (multi) { auto = false; syncAuto(); } syncMulti(); toast(multi ? tt('Click several spots, the robot visits them in order', '여러 지점을 차례로 찍으면 순서대로 갑니다') : tt('Single goal', '단일 목표')); };
       $$<HTMLElement>('[data-act="auto"]').forEach((b) => b.addEventListener('click', toggleAuto));
-      root.querySelector('[data-act="cancel"]')?.addEventListener('click', () => { auto = false; syncAuto(); setGoal(null); navState = 'canceled'; });
-      root.querySelector('[data-act="reset"]')?.addEventListener('click', () => { lo.fill(0); hmax.fill(0); vox.clear(); pCount = 0; pDirty = true; trail = []; tried.length = 0; setGoal(null); if (!flies) doScan(); });
+      $$<HTMLElement>('[data-act="cancel"]').forEach((b) => b.addEventListener('click', cancelGoal));
+      $$<HTMLElement>('[data-act="multi"]').forEach((b) => b.addEventListener('click', toggleMulti));
+      root.querySelector('[data-act="reset"]')?.addEventListener('click', () => { lo.fill(0); hmax.fill(0); vox.clear(); pCount = 0; pDirty = true; trail = []; tried.length = 0; queue.length = 0; setGoal(null); if (!flies) doScan(); });
       $$<HTMLInputElement>('[data-sp]').forEach((r) => r.addEventListener('input', () => { const k = r.dataset.sp as 'v' | 'w'; speed[k] = +r.value; $<HTMLElement>('[data-spv="' + k + '"]').textContent = (+r.value).toFixed(2) + (k === 'v' ? ' m/s' : ' rad/s'); }));
       $$<HTMLElement>('[data-tab]').forEach((t) => t.addEventListener('click', () => {
         $$<HTMLElement>('[data-tab]').forEach((o) => o.classList.toggle('on', o === t));
         $$<HTMLElement>('[data-pnl]').forEach((p) => { p.hidden = p.dataset.pnl !== t.dataset.tab; });
       }));
-      if (!full) { const b = w.document.createElement('button'); b.className = 'vbtn auto'; b.dataset.act = 'auto'; b.innerHTML = '<i class="fa-solid fa-compass"></i>' + tt('Explore by itself', '스스로 탐색'); $('.vmap').appendChild(b); b.addEventListener('click', toggleAuto); syncAuto(); }
+      if (!full) {
+        const acts = w.document.createElement('div'); acts.className = 'acts';
+        const mk = (act: string, icon: string, en: string, ko: string, fn: () => void) => { const b = w.document.createElement('button'); b.className = 'vbtn'; b.dataset.act = act; b.innerHTML = '<i class="fa-solid ' + icon + '"></i>' + tt(en, ko); b.addEventListener('click', fn); acts.appendChild(b); };
+        mk('auto', 'fa-compass', 'Explore by itself', '스스로 탐색', toggleAuto); mk('multi', 'fa-route', 'Multi-point', '여러 지점', toggleMulti); mk('cancel', 'fa-ban', 'Cancel goal', '목표 취소', cancelGoal);
+        $('.vmap').appendChild(acts); syncAuto();
+        const h = w.document.createElement('div'); h.className = 'goalhint'; h.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i>' + tt('Click the map to send a goal', '지도를 눌러 목표를 찍어보세요'); $('.vmap').appendChild(h);
+      }
 
       // ── three.js: the truth world (textured) and the viz 3D map, loaded on first view
       let fit3: null | (() => void) = null;
@@ -628,6 +653,10 @@ export default (w: Window) => {
           const scanG = new T.BufferGeometry(), scanP = new Float32Array(RAYS * 3); scanG.setAttribute('position', new T.BufferAttribute(scanP, 3));
           const scanPts = new T.Points(scanG, new T.PointsMaterial({ color: '#ff4d4d', size: 0.05 })); scanPts.frustumCulled = false; vs.add(scanPts);
           const goalM = new T.Mesh(new T.TorusGeometry(0.12, 0.015, 8, 32), new T.MeshBasicMaterial({ color: '#ff5a4f' })); goalM.rotation.x = Math.PI / 2; vs.add(goalM);
+          const wpM: any[] = [];
+          const cbuf = new Uint8ClampedArray(GW * GH * 4), ctex = new T.DataTexture(cbuf, GW, GH, T.RGBAFormat); ctex.magFilter = ctex.minFilter = T.NearestFilter;
+          const costM = new T.Mesh(new T.PlaneGeometry(wd.W, wd.H), new T.MeshBasicMaterial({ map: ctex, transparent: true, depthWrite: false })); costM.rotation.x = -Math.PI / 2; vs.add(costM);
+          let costT = 0;
           v3.appendChild(rv.domElement);
           const ray = new T.Raycaster();
           goal3 = (cx, cy) => { const r = rv.domElement.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), vcam); const hit = new T.Vector3(); if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), flies ? -robot.z : 0), hit)) return null; return [hit.x + wd.W / 2, -hit.z + wd.H / 2]; };
@@ -663,7 +692,11 @@ export default (w: Window) => {
             if (follow) { const d = p.clone().sub(voc.target); vcam.position.add(d); voc.target.copy(p); }
             trailL.visible = show.trail; if (show.trail) setLine(trailL, trail, (q) => q[2] + 0.02);
             planL.visible = show.plan && !!path; if (path && show.plan) setLine(planL, path, () => robot.z + 0.03);
+            costM.visible = show.cost || show.lcost;
+            if (costM.visible) { costM.position.y = flies ? robot.z - 0.05 : 0.03; const now = performance.now(); if (now - costT > 250) { costT = now; cbuf.fill(0); fillCost(cbuf, false); ctex.needsUpdate = true; } } else costT = 0;
             goalM.visible = !!goal; if (goal) goalM.position.copy(P(goal[0], goal[1], flies ? altGoal : 0.02));
+            while (wpM.length < queue.length) { const m = goalM.clone(); m.material = goalM.material.clone(); m.material.transparent = true; m.material.opacity = 0.55; vs.add(m); wpM.push(m); }
+            wpM.forEach((m, k) => { m.visible = k < queue.length; if (m.visible) m.position.copy(P(queue[k][0], queue[k][1], flies ? altGoal : 0.02)); });
             scanPts.visible = show.scan && !flies;
             if (scanPts.visible) { for (let k = 0; k < RAYS; k++) { const d = scan[k] ?? RANGE, a = scanAt.th + (k / RAYS) * Math.PI * 2, e = d >= RANGE - 0.01 ? P(-100, -100, -100) : P(scanAt.x + Math.cos(a) * d, scanAt.y + Math.sin(a) * d, 0.19); scanP.set([e.x, e.y, e.z], k * 3); } scanG.attributes.position.needsUpdate = true; }
             voc.update(); rv.render(vs, vcam);
@@ -766,7 +799,8 @@ const STYLE = [
   '.row { display: flex; flex-wrap: wrap; gap: 6px; }',
   '.simple .vmap .padwrap { position: absolute; right: 10px; bottom: 10px; width: 132px; z-index: 1; }',
   '.simple .vmap .holdhint { background: rgba(13,16,21,0.7); border-radius: 4px; padding: 1px 4px; }',
-  '.simple .vmap .auto { position: absolute; left: 10px; bottom: 10px; z-index: 1; }',
+  '.simple .vmap .goalhint { position: absolute; left: 10px; top: 10px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; background: rgba(13,16,21,0.7); color: #c9d1d9; font-size: 11.5px; pointer-events: none; }',
+  '.simple .vmap .acts { position: absolute; left: 10px; bottom: 10px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 156px); }',
   '@media (max-width: 1100px) { .full .vbody { grid-template-columns: minmax(0, 1fr) 204px; } .vleft { display: none; } }',
   '@media (max-width: 860px) { .demo.full, .demo.simple { grid-template-columns: 1fr; height: auto; } .truth { height: 300px; } .vz { height: 460px; } .demo.full .vz { height: auto; } .full .vbody { grid-template-columns: 1fr; grid-template-rows: 380px auto; } .vright { border-left: 0; border-top: 1px solid #1d232c; } .tip, .vchk, .xy { display: none; } }',
 ].join('\n');
