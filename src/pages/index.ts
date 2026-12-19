@@ -6,6 +6,7 @@ import PackageDetailPageFactory from './package';
 import EnginePageFactory from './engine';
 import ToolsPageFactory from './tools';
 import StartPageFactory from './start';
+import DemoPageFactory from './demo';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { DEVELOP_SITE_URL } from '@/data/repos';
 
@@ -44,6 +45,12 @@ export const rootRouterFactory = (w: Window) => {
     @innerHtmlLight
     toolsPage() {
       return `<app-tools-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/demo'])
+    @innerHtmlLight
+    demoPage() {
+      return `<app-demo-page/>`;
     }
 
     @subscribeSwcAppRouteChange(['/ecosystem'])
@@ -112,4 +119,4 @@ export const rootRouterFactory = (w: Window) => {
   return tagName;
 };
 
-export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory];
+export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory, DemoPageFactory];

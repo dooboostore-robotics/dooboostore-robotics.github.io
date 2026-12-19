@@ -121,6 +121,7 @@ export default (w: Window) => {
                     <span data-path="/start"><i class="fa-solid fa-rocket"></i><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></span>
                     <span data-path="/srf-engine"><i class="fa-solid fa-gears"></i><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></span>
                     <span data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></span>
+                    <span data-path="/demo"><i class="fa-solid fa-gamepad"></i><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></span>
                     <span data-path="/ecosystem"><i class="fa-solid fa-layer-group"></i>Ecosystem</span>
                 </div>
                 <div class="actions">

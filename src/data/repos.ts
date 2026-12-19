@@ -152,6 +152,12 @@ export const TOOLS_META: PageMeta = {
   description: 'Run, watch and record srf robots: a simulator that runs the same robot code, web / Qt / terminal viewers, and the srf command for topics, services, discovery and MCAP recording (srf::bag).',
 };
 
+export const DEMO_META: PageMeta = {
+  path: '/demo',
+  title: 'Demo — drive a robot in your browser',
+  description: 'Drive a simulated robot in the browser: the simulator on the left, what the robot knows on the right. Watch the lidar build the map, send goals, let it explore by itself.',
+};
+
 export const ECOSYSTEM_META: PageMeta = {
   path: '/ecosystem',
   title: 'Ecosystem — dooboostore-robotics',
@@ -168,4 +174,4 @@ export const repoMeta = (id: string): PageMeta => {
   };
 };
 
-export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];
+export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];

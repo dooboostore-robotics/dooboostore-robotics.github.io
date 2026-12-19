@@ -162,6 +162,15 @@ export default (w: Window) => {
         '<img class="mascot" src="/assets/mascot.svg" alt="">',
         '</div></div></header>',
 
+        // ── 2b. live demo (components/SimDemo.ts)
+        '<section><div class="in">',
+        '<div class="kicker">' + t('Try it here', '여기서 바로') + '</div>',
+        '<h2>' + t('Fly it yourself. The map fills in as it goes.', '직접 날려 보세요. 가는 곳마다 지도가 채워집니다.') + '</h2>',
+        '<p class="sub">' + t('Left is a town as it really is, right is the 3D map the drone builds from its depth camera alone. It explores by itself until you take over: W/A/S/D, the pad, or click the map for a goal. Switch to the TurtleBot in a room if you like.', '왼쪽은 마을의 진짜 모습, 오른쪽은 드론이 깊이 카메라 하나로 만드는 3D 지도입니다. 손대기 전까지는 스스로 탐색합니다. W/A/S/D, 패드, 또는 지도를 눌러 목표를 주세요. 방 안의 TurtleBot 으로 바꿔 볼 수도 있습니다.') + '</p>',
+        '<srf-sim-demo mode="simple" scene="town"></srf-sim-demo>',
+        '<div class="cta-row center"><span class="btn" data-path="/demo"><i class="fa-solid fa-gamepad"></i>' + t('Full demo', '자세한 데모') + '</span></div>',
+        '</div></section>',
+
         // ── 2. numbers
         '<section class="dark"><div class="in">',
         '<div class="kicker">' + t('Measured, not claimed', '주장 말고 측정') + '</div>',
@@ -171,7 +180,7 @@ export default (w: Window) => {
         '</div></section>',
 
         // ── 3. demo
-        '<section><div class="in">',
+        '<section class="tint"><div class="in">',
         '<div class="kicker">' + t('A real robot, today', '오늘 돌아가는 진짜 로봇') + '</div>',
         '<h2>' + t('Say "sort the recycling". It does.', '"분리수거해" 한마디면 움직입니다.') + '</h2>',
         '<p class="sub">' + t('srf-examples ships a complete robot: it maps the room, finds cans and bottles with a camera, picks them up with its arm and drops each in the right bin. Run all of it in the simulator — these are its screens.', 'srf-examples 에는 완성된 로봇이 들어 있습니다: 방 지도를 만들고, 카메라로 캔과 병을 찾고, 팔로 집어 맞는 수거함에 넣습니다. 전부 시뮬레이터에서 돌아갑니다 — 아래가 그 화면입니다.') + '</p>',
