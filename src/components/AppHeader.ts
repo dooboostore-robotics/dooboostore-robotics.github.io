@@ -130,9 +130,12 @@ export default (w: Window) => {
                 </div>
                 <div class="links">
                     <span data-path="/start"><i class="fa-solid fa-rocket"></i><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></span>
+                    <span data-path="/demo"><i class="fa-solid fa-gamepad"></i><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></span>
+                    <span data-path="/simulator"><i class="fa-solid fa-cube"></i><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></span>
+                    <span data-path="/viz"><i class="fa-solid fa-display"></i><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></span>
+                    <span data-path="/data-studio"><i class="fa-solid fa-database"></i><b lang="en" class="lbl">Data</b><b lang="ko" class="lbl">데이터</b></span>
                     <span data-path="/srf-engine"><i class="fa-solid fa-gears"></i><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></span>
                     <span data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></span>
-                    <span data-path="/demo"><i class="fa-solid fa-gamepad"></i><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></span>
                     <span data-path="/ecosystem"><i class="fa-solid fa-layer-group"></i>Ecosystem</span>
                 </div>
                 <div class="actions">

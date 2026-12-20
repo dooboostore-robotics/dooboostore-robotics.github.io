@@ -16,7 +16,7 @@ hljs.registerLanguage('bash', bash);
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const CLONE = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/recycling-ws && ./build.sh\n./run-simulator-vizweb.sh        # → http://localhost:8080/';
+const CLONE = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/examples/recycling-ws && ./build.sh\n./run-simulator-vizweb.sh        # → http://localhost:8080/';
 
 // 숫자는 srf-engine docs/benchmarks.md (SRF vs ROS 2 Lyrical, 같은 머신·같은 컨테이너) — 표가 바뀌면 같이 고칠 것
 const BENCH: Array<{ name: [string, string]; srf: string; ros: string; x: string; ratio: number }> = [
@@ -43,10 +43,10 @@ const CAPS: Array<{ icon: string; name: [string, string]; text: [string, string]
   { icon: 'fa-map', name: ['SLAM & maps', 'SLAM · 지도'], text: ['Map in 2D and 3D from a lidar, a depth camera or both, localize in it, mark zones and named spots.', '라이다·깊이 카메라·둘 다로 2D 와 3D 지도를 만들고, 그 안에서 위치를 잡고, 구역·이름 붙은 지점을 표시.'], path: '/package/srf-cartographer' },
   { icon: 'fa-hand-back-fist', name: ['Arm', '팔'], text: ['MoveIt-style move_group, kinematics, trajectories, servo.', 'MoveIt 식 move_group, 기구학, 궤적, 서보.'], path: '/package/srf-manipulation' },
   { icon: 'fa-microchip', name: ['Hardware', '하드웨어'], text: ['ros2_control-style controllers; drivers for OpenCR, LDS-03, RealSense.', 'ros2_control 식 컨트롤러; OpenCR·LDS-03·RealSense 드라이버.'], path: '/srf-engine' },
-  { icon: 'fa-cube', name: ['Simulator', '시뮬레이터'], text: ['MuJoCo worlds, a TurtleBot with an arm, a drone and a simulated RealSense — up to 100× real time.', 'MuJoCo 월드, 팔 달린 TurtleBot, 드론, 시뮬레이션 RealSense — 실시간의 100 배까지.'], path: '/package/srf-simulator' },
-  { icon: 'fa-display', name: ['Viewers', '뷰어'], text: ['Web, Qt and terminal — panels come from the libraries that own the data.', '웹·Qt·터미널 — 패널은 데이터를 가진 라이브러리가 붙입니다.'], path: '/tools' },
+  { icon: 'fa-cube', name: ['Simulator', '시뮬레이터'], text: ['MuJoCo worlds with several robots at once — TurtleBots, arms, drones, a simulated RealSense — up to 100× real time.', 'MuJoCo 월드에 로봇 여러 대를 한꺼번에 — TurtleBot, 팔, 드론, 시뮬레이션 RealSense — 실시간의 100 배까지.'], path: '/simulator' },
+  { icon: 'fa-display', name: ['Viewers', '뷰어'], text: ['Web, Qt and terminal — panels come from the libraries that own the data.', '웹·Qt·터미널 — 패널은 데이터를 가진 라이브러리가 붙입니다.'], path: '/viz' },
   { icon: 'fa-record-vinyl', name: ['srf command & bag', 'srf 명령 · bag'], text: ['topic list / hz / echo, service call, MCAP record and replay.', 'topic list / hz / echo, service call, MCAP 녹화와 재생.'], path: '/tools' },
-  { icon: 'fa-database', name: ['Datasets', '데이터셋'], text: ['data-studio: model-drafted boxes, reviewed by a person, exported for training.', 'data-studio: 모델이 그린 상자를 사람이 검토해 학습용으로 내보냅니다.'], path: '/tools' },
+  { icon: 'fa-database', name: ['Datasets', '데이터셋'], text: ['data-studio: model-drafted boxes, reviewed by a person, exported for training.', 'data-studio: 모델이 그린 상자를 사람이 검토해 학습용으로 내보냅니다.'], path: '/data-studio' },
   { icon: 'fa-server', name: ['System agent', '시스템 에이전트'], text: ['CPU, memory, GPU and temperatures of the robot\'s computer; shell and a web terminal.', '로봇 컴퓨터의 CPU·메모리·GPU·온도, 셸과 웹 터미널.'], path: '/package/srf-system-agent' },
   { icon: 'fa-right-left', name: ['ROS 2 bridge', 'ROS 2 브리지'], text: ['rviz2, nav2 and the ros2 CLI when you want them. Never required.', '원하면 rviz2·nav2·ros2 CLI 와. 필수는 아닙니다.'], path: '/tools' },
 ];
@@ -186,7 +186,7 @@ export default (w: Window) => {
         '<p class="sub">' + t('srf-examples ships a complete robot: it maps the room, finds cans and bottles with a camera, picks them up with its arm and drops each in the right bin. Run all of it in the simulator — these are its screens.', 'srf-examples 에는 완성된 로봇이 들어 있습니다: 방 지도를 만들고, 카메라로 캔과 병을 찾고, 팔로 집어 맞는 수거함에 넣습니다. 전부 시뮬레이터에서 돌아갑니다 — 아래가 그 화면입니다.') + '</p>',
         '<div class="steps">' + [['fa-comment', 'You say it', '말하면'], ['fa-map-location-dot', 'It plans the route', '길을 계획하고'], ['fa-eye', 'It finds the object', '물건을 찾고'], ['fa-hand-back-fist', 'It picks it up', '집어서'], ['fa-recycle', 'Into the right bin', '맞는 통에']].map(([ic, en, ko], i) => (i ? '<i class="fa-solid fa-chevron-right sep"></i>' : '') + '<span class="step"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</span>').join('') + '</div>',
         '<div class="gallery"><div class="tabs">' + tabs + '</div><div class="frame">' + panes + '</div></div>',
-        '<div class="cta-row center"><span class="btn primary" data-path="/start"><i class="fa-solid fa-play"></i>' + t('Run this yourself', '직접 돌려 보기') + '</span><span class="btn" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('Viewers & tools', '뷰어와 도구') + '</span></div>',
+        '<div class="cta-row center"><span class="btn primary" data-path="/start"><i class="fa-solid fa-play"></i>' + t('Run this yourself', '직접 돌려 보기') + '</span><span class="btn" data-path="/viz"><i class="fa-solid fa-display"></i>' + t('Viewers', '뷰어') + '</span></div>',
         '</div></section>',
 
         // ── 3b. 3D navigation
@@ -196,7 +196,7 @@ export default (w: Window) => {
         '<p class="sub">' + t('The navigation stack that drives the TurtleBot also flies a drone. SLAM builds a 3D map, the costmap gets height layers, and the planner holds altitude or climbs to a goal with a height. Left is the simulator, right is what the robot knows. No lidar needed: with one depth camera\'s point cloud the robot reached the same goals about as precisely as with a lidar.', 'TurtleBot 을 모는 내비게이션 스택이 드론도 날립니다. SLAM 이 3D 지도를 만들고, costmap 에 높이 층이 생기고, 플래너는 고도를 지키거나 높이 있는 목표로 올라갑니다. 왼쪽은 시뮬레이터, 오른쪽은 로봇이 아는 세상입니다. 라이다도 꼭 필요하지 않습니다: 깊이 카메라 하나의 point cloud 로 라이다와 거의 같은 정확도로 같은 목표에 갔습니다.') + '</p>',
         '<div class="gallery"><div class="frame"><figure class="pane on"><img src="/assets/tools/nav3d-fly-roof.jpg" alt="' + esc(t('A drone flying over a house roof: the simulator on the left, the web viewer 3D map and path on the right', '집 지붕 위를 나는 드론: 왼쪽 시뮬레이터, 오른쪽 웹 뷰어의 3D 지도와 경로')) + '" loading="lazy">',
         '<figcaption>' + t('Flying over a house roof at 2.1 m. Right: the map the drone built with its lidar and camera, and its path (red).', '고도 2.1 m 로 집 지붕 위를 지나는 중. 오른쪽: 드론이 라이다와 카메라로 만든 지도와 경로(빨강).') + '</figcaption></figure></div></div>',
-        '<div class="cta-row center"><span class="btn" data-path="/tools"><i class="fa-solid fa-cubes-stacked"></i>' + t('3D maps and navigation', '3D 지도와 내비게이션') + '</span></div>',
+        '<div class="cta-row center"><span class="btn" data-path="/demo"><i class="fa-solid fa-cubes-stacked"></i>' + t('3D maps and navigation', '3D 지도와 내비게이션') + '</span></div>',
         '</div></section>',
 
         // ── 4. capabilities

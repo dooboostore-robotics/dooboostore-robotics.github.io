@@ -27,7 +27,7 @@ const STEPS: Step[] = [
   {
     title: ['Build', '빌드'],
     note: ['Builds the robot engine, the <code>srf</code> command, the simulator and the web viewer. The first build also compiles MuJoCo and takes several minutes.', '로봇 엔진, <code>srf</code> 명령, 시뮬레이터, 웹 뷰어를 빌드합니다. 첫 빌드는 MuJoCo 까지 컴파일해서 몇 분 걸립니다.'],
-    head: 'terminal', code: 'cd recycling-ws\n./build.sh\n./run-tests.sh      # each suite prints: all tests passed (N ran)',
+    head: 'terminal', code: 'cd examples/recycling-ws\n./build.sh\n./run-tests.sh      # each suite prints: all tests passed (N ran)',
   },
   {
     title: ['Run it in the simulator', '시뮬레이터에서 돌리기'],
@@ -37,7 +37,7 @@ const STEPS: Step[] = [
   {
     title: ['Give it a job', '일 시키기'],
     note: ['Open <code>http://localhost:8080/</code>. In the <b>분리수거</b> (Recycling) panel send <code>분리수거해</code> ("sort the recycling") and watch the mission: it searches the arena, picks up cans and bottles and drops them in the right bin. Drive it yourself with W/A/S/D, or click the map to send a goal.', '<code>http://localhost:8080/</code> 을 엽니다. <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내면 미션이 시작됩니다: 경기장을 찾아다니며 캔과 병을 집어 맞는 수거함에 넣습니다. W/A/S/D 로 직접 몰거나 지도를 눌러 목표를 보낼 수도 있습니다.'],
-    head: 'second terminal', code: 'cd srf-examples/recycling-ws\n../libs/srf/build/srf topic list --robot 127.0.0.1:9000     # every topic the robot has\n../libs/srf/build/srf topic hz scan --robot 127.0.0.1:9000  # scan: 10.00 Hz …',
+    head: 'second terminal', code: 'cd srf-examples/examples/recycling-ws\n../../libs/srf/build/srf topic list --robot 127.0.0.1:9000     # every topic the robot has\n../../libs/srf/build/srf topic hz scan --robot 127.0.0.1:9000  # scan: 10.00 Hz …',
     see: ['The binary path is Linux; on macOS the build folder is <code>build-mac</code>.', '경로는 Linux 기준입니다. macOS 는 빌드 폴더가 <code>build-mac</code> 입니다.'],
   },
 ];
@@ -111,7 +111,8 @@ export default (w: Window) => {
 
         '<div class="done"><h3>' + t('It runs. Now look inside.', '돌아갑니다. 이제 안을 들여다볼 차례.') + '</h3><div class="next">',
         '<span class="btn primary" data-path="/srf-engine"><i class="fa-solid fa-gears"></i>' + t('How the engine works', '엔진이 도는 방식') + '</span>',
-        '<span class="btn" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('Viewers, srf command, recording', '뷰어 · srf 명령 · 녹화') + '</span>',
+        '<span class="btn" data-path="/viz"><i class="fa-solid fa-display"></i>' + t('Viewers', '뷰어') + '</span>',
+        '<span class="btn" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('srf command, recording', 'srf 명령 · 녹화') + '</span>',
         '<span class="btn" data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>' + t('srf-examples README', 'srf-examples README') + '</span>',
         '</div></div>',
 

@@ -7,6 +7,9 @@ import EnginePageFactory from './engine';
 import ToolsPageFactory from './tools';
 import StartPageFactory from './start';
 import DemoPageFactory from './demo';
+import SimulatorPageFactory from './simulator';
+import DataStudioPageFactory from './data-studio';
+import VizPageFactory from './viz';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { DEVELOP_SITE_URL, ORG_URL } from '@/data/repos';
 
@@ -45,6 +48,24 @@ export const rootRouterFactory = (w: Window) => {
     @innerHtmlLight
     toolsPage() {
       return `<app-tools-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/viz'])
+    @innerHtmlLight
+    vizPage() {
+      return `<app-viz-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/data-studio'])
+    @innerHtmlLight
+    dataStudioPage() {
+      return `<app-data-studio-page/>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/simulator'])
+    @innerHtmlLight
+    simulatorPage() {
+      return `<app-simulator-page/>`;
     }
 
     @subscribeSwcAppRouteChange(['/demo'])
@@ -122,4 +143,4 @@ export const rootRouterFactory = (w: Window) => {
   return tagName;
 };
 
-export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory, DemoPageFactory];
+export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory, DemoPageFactory, SimulatorPageFactory, DataStudioPageFactory, VizPageFactory];

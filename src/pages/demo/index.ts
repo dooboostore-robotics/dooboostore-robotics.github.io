@@ -3,6 +3,8 @@ import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { DEMO_META, SITE_URL } from '@/data/repos';
 import { t } from '@/utils/lang';
+import { copyFrom } from '@/utils/copy';
+import { SHOWCASE_STYLE, showcaseHtml } from './showcase';
 
 // 데모: srf-sim-demo (components/SimDemo.ts) 의 자세한 판. 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 const li = (en: string, ko: string) => '<li><i class="fa-solid fa-check"></i>' + t(en, ko) + '</li>';
@@ -38,10 +40,26 @@ export default (w: Window) => {
       if (el.dataset.path) this.router?.go(el.dataset.path);
     }
 
+    private all(sel: string) { return Array.from(this.shadowRoot?.querySelectorAll<HTMLElement>(sel) ?? []); }
+
+    // 같은 그룹(data-group) 안에서 하나만 켜기: 버튼 data-pick → 대상 data-show
+    @eventClickDelegate('[data-pick]')
+    onPick(@matchedElement el: HTMLElement) {
+      const group = el.dataset.group ?? '';
+      const id = el.dataset.pick ?? '';
+      this.all('[data-group="' + group + '"][data-pick]').forEach(b => b.classList.toggle('on', b === el));
+      this.all('[data-group="' + group + '"][data-show]').forEach(x => x.classList.toggle('on', x.dataset.show === id));
+    }
+
+    @eventClickDelegate('[data-cp]')
+    onCopyCode(@matchedElement el: HTMLElement) {
+      copyFrom(w, el);
+    }
+
     @onConnectedBodyShadow
     render() {
       return [
-        '<style>', GlobalStyle, STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, SHOWCASE_STYLE, '</style>',
         '<div class="wrap">',
         '<div class="kicker">' + t('Demo', '데모') + '</div>',
         '<h1>' + t('Drive a robot in your browser. Or fly a drone.', '브라우저에서 로봇을 몰아 보세요. 드론도 날려 보세요.') + '</h1>',
@@ -57,8 +75,9 @@ export default (w: Window) => {
         '</ul></div>',
         '<div><h2 class="st">' + t('Not the real thing', '진짜는 아닙니다') + '</h2>',
         '<p class="note">' + t('This page imitates srf in a few hundred lines of JavaScript, so it runs without installing anything. The real robot does the same with srf-cartographer, srf-nav and the web viewer, against the MuJoCo simulator or a TurtleBot3.', '이 페이지는 몇백 줄의 JavaScript 로 srf 를 흉내 내서, 아무것도 설치하지 않고 돌아갑니다. 진짜 로봇은 같은 일을 srf-cartographer, srf-nav, 웹 뷰어로 하고, MuJoCo 시뮬레이터나 TurtleBot3 위에서 돕니다.') + '</p>',
-        '<div class="next"><span class="btn primary" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run the real one', '진짜로 돌려 보기') + '</span><span class="btn" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('Viewers & tools', '뷰어와 도구') + '</span></div>',
+        '<div class="next"><span class="btn primary" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run the real one', '진짜로 돌려 보기') + '</span><span class="btn" data-path="/viz"><i class="fa-solid fa-display"></i>' + t('Viewers', '뷰어') + '</span></div>',
         '</div></div>',
+        '<div class="sc">' + showcaseHtml() + '</div>',
         '</div>',
       ].join('');
     }

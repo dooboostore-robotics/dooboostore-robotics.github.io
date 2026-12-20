@@ -27,8 +27,8 @@ export const REPO_GROUPS: RepoGroup[] = [
         en: 'The <code>srf</code> command and the docs — the place to start.',
         ko: '<code>srf</code> 명령과 문서 — 여기서 시작합니다.' },
       { id: 'srf-engine', icon: 'fa-gears', public: true,
-        en: 'The core library: nodes, topics, timers, services, actions, parameters, diagnostics (every node reports its own status; an aggregator groups them), the peer network and hardware control, and the shared point cloud names (`points`, `map_surface`) with PointCloud2 read/write. C++20, standard library only.',
-        ko: '핵심 라이브러리: 노드·토픽·타이머·서비스·액션·파라미터·진단(노드마다 자기 상태를 내고 aggregator 가 묶음)·피어 네트워크·하드웨어 제어, 그리고 함께 쓰는 포인트 클라우드 이름(`points`, `map_surface`)과 PointCloud2 읽기·쓰기. C++20, 표준 라이브러리만.' },
+        en: 'The core library: nodes, topics, timers, services, actions, parameters, diagnostics (every node reports its own status; an aggregator groups them), the peer network and hardware control, link compression for peer topics (lossless zlib, so a point cloud no longer swamps the network and never blocks other publishers), a folder per App for its files, seeded random numbers (same seed, same sequence), and the shared point cloud names (`points`, `map_surface`) with PointCloud2 read/write. C++20, standard library only.',
+        ko: '핵심 라이브러리: 노드·토픽·타이머·서비스·액션·파라미터·진단(노드마다 자기 상태를 내고 aggregator 가 묶음)·피어 네트워크·하드웨어 제어, 피어 토픽의 링크 압축(무손실 zlib — 포인트 클라우드가 네트워크를 메우지 않고, 다른 발행자를 막지도 않습니다), App 마다 파일 폴더 하나, 시드 난수(같은 시드면 같은 수열), 그리고 함께 쓰는 포인트 클라우드 이름(`points`, `map_surface`)과 PointCloud2 읽기·쓰기. C++20, 표준 라이브러리만.' },
       { id: 'srf-tf', icon: 'fa-diagram-project', public: true,
         en: 'Coordinate transforms (TF): the frame tree buffer, listener and broadcasters, robot_state_publisher (URDF → TF), tf_echo, and the TF axes / robot model display for the web viewer (frames at their real height in 3D).',
         ko: '좌표 변환(TF): 프레임 트리 버퍼·리스너·브로드캐스터, robot_state_publisher(URDF → TF), tf_echo, 웹 뷰어의 TF 축 · 로봇 모델 표시(3D 에서는 프레임을 실제 높이에).' },
@@ -44,11 +44,11 @@ export const REPO_GROUPS: RepoGroup[] = [
     en: 'See & simulate', ko: '보기 · 시뮬레이션',
     repos: [
       { id: 'srf-viz', icon: 'fa-display', public: true,
-        en: 'Viewers for srf robots — Qt (3D/2D), terminal (works over SSH) and web, with a diagnostics panel. The core draws the scene; each library brings its own panels and map layers as plugins (map, navigation, TF, odometry, laser scan …). Drone teleop and the robot\'s x y z readout too.',
-        ko: 'srf 로봇 뷰어 — Qt(3D/2D), 터미널(SSH 로도), 웹, 진단 패널. 코어는 장면만 그리고, 라이브러리마다 자기 패널과 지도 레이어를 플러그인으로 붙입니다(지도·주행·TF·오도메트리·레이저 스캔 …). 드론 teleop 과 로봇 x y z 표시도.' },
+        en: 'Viewers for srf robots — Qt (3D/2D), terminal (works over SSH) and web, with a diagnostics panel. The core draws the scene; each library brings its own panels and map layers as plugins (map, navigation, TF, odometry, laser scan …). Several robots in one viewer — a robot table, one floor map, an Apps panel with each App\'s topics and per-App display toggles. Drone teleop and the robot\'s x y z readout too.',
+        ko: 'srf 로봇 뷰어 — Qt(3D/2D), 터미널(SSH 로도), 웹, 진단 패널. 코어는 장면만 그리고, 라이브러리마다 자기 패널과 지도 레이어를 플러그인으로 붙입니다(지도·주행·TF·오도메트리·레이저 스캔 …). 로봇 여러 대를 한 뷰어에 — 로봇 표, 바닥 지도 하나, App 마다 토픽과 표시 켜고 끄기가 있는 Apps 패널. 드론 teleop 과 로봇 x y z 표시도.' },
       { id: 'srf-simulator', icon: 'fa-cube', public: true,
-        en: 'A lightweight simulator (MuJoCo physics) that runs the same robot stack as the real robot. Robots: TurtleBot3, TurtleBot3 with an arm and a gripper camera, and a drone (camera, or 3D lidar + camera). Same seed, same run.',
-        ko: '실제 로봇과 같은 로봇 스택을 그대로 돌리는 가벼운 시뮬레이터(MuJoCo 물리). 로봇: TurtleBot3, 팔과 그리퍼 카메라를 단 TurtleBot3, 드론(카메라, 또는 3D 라이다 + 카메라). 같은 시드면 같은 결과.' },
+        en: 'A lightweight simulator (MuJoCo physics) that runs the same robot stack as the real robot. Several robots in one world, each its own App. Robots come with it, by maker (<code>robotis::TurtleBot3WafflePi</code>, <code>OpenManipulatorX</code>, <code>TurtleBot3Manipulation</code>, <code>universal_robots</code> UR arms, a drone with a camera or a 3D lidar). Driver repos plug in their own simulated twins. Objects for an office and for recycling — desks, chairs, cans, bottles, cartons, bins, acrylic maze panels — each taking a seed, so none is alike. Same seed, same run.',
+        ko: '실제 로봇과 같은 로봇 스택을 그대로 돌리는 가벼운 시뮬레이터(MuJoCo 물리). 월드 하나에 로봇 여러 대, 로봇마다 App 하나. 로봇은 시뮬레이터가 회사별로 들고 있습니다(<code>robotis::TurtleBot3WafflePi</code> · <code>OpenManipulatorX</code> · <code>TurtleBot3Manipulation</code>, <code>universal_robots</code> UR 팔, 카메라나 3D 라이다를 단 드론). 드라이버 저장소는 자기 시뮬레이션 짝을 꽂습니다. 사무실과 재활용용 물건 — 책상 · 의자 · 캔 · 페트병 · 우유갑 · 수거함 · 아크릴 미로 판 — 은 시드를 받아 같은 것이 없습니다. 같은 시드면 같은 결과.' },
     ],
   },
   {
@@ -92,14 +92,14 @@ export const REPO_GROUPS: RepoGroup[] = [
     en: 'Hardware drivers — one node each: it registers its sensors and controls, reports diagnostics and brings its viewer panels', ko: '하드웨어 드라이버 — 장치마다 노드 하나: 센서·제어를 스스로 등록하고, 진단을 내고, 뷰어 패널을 함께 줍니다',
     repos: [
       { id: 'opencr-srf', icon: 'fa-microchip', public: true,
-        en: 'Driver for the ROBOTIS OpenCR 1.0 board, with its firmware — DYNAMIXEL wheels, a 4-joint arm with gripper, IMU and buzzer.',
-        ko: 'ROBOTIS OpenCR 1.0 보드 드라이버와 펌웨어 — DYNAMIXEL 바퀴, 집게 달린 4관절 팔, IMU, 부저.' },
+        en: 'Driver for the ROBOTIS OpenCR 1.0 board, with its firmware — DYNAMIXEL wheels, a 4-joint arm with gripper, IMU and buzzer; a simulated twin for the simulator.',
+        ko: 'ROBOTIS OpenCR 1.0 보드 드라이버와 펌웨어 — DYNAMIXEL 바퀴, 집게 달린 4관절 팔, IMU, 부저, 시뮬레이터용 짝도 함께.' },
       { id: 'lds03-srf', icon: 'fa-satellite-dish', public: true,
-        en: 'Driver for the ROBOTIS LDS-03 2D lidar — 360 beams at 10 Hz, reconnects on unplug.',
-        ko: 'ROBOTIS LDS-03 2D 라이다 드라이버 — 10 Hz 로 360 빔, 뽑았다 꽂아도 다시 연결.' },
+        en: 'Driver for the ROBOTIS LDS-03 2D lidar — 360 beams at 10 Hz, reconnects on unplug; a simulated twin for the simulator.',
+        ko: 'ROBOTIS LDS-03 2D 라이다 드라이버 — 10 Hz 로 360 빔, 뽑았다 꽂아도 다시 연결, 시뮬레이터용 짝도 함께.' },
       { id: 'realsense-srf', icon: 'fa-camera', public: true,
-        en: 'Driver for Intel RealSense D400 depth cameras — color and depth image topics, optional depth processing (own body, floor fit, gaps), and a Camera tab in the web viewer with color, depth and point cloud views. Tested on the D435.',
-        ko: 'Intel RealSense D400 깊이 카메라 드라이버 — 컬러·깊이 이미지 토픽, 선택 깊이 처리(자기 몸·바닥 맞추기·빈 곳 메우기), 웹 뷰어의 Camera 탭(컬러·깊이·포인트 클라우드). D435 에서 시험.' },
+        en: 'Driver for Intel RealSense D400 depth cameras — color and depth image topics, optional depth processing (own body, floor fit, gaps), and a Camera tab in the web viewer with color, depth and point cloud views. Per-App camera sets in the viewer, and a simulated twin for the simulator. Tested on the D435.',
+        ko: 'Intel RealSense D400 깊이 카메라 드라이버 — 컬러·깊이 이미지 토픽, 선택 깊이 처리(자기 몸·바닥 맞추기·빈 곳 메우기), 웹 뷰어의 Camera 탭(컬러·깊이·포인트 클라우드). 뷰어에서 App 마다 카메라 한 벌, 시뮬레이터용 짝도 함께. D435 에서 시험.' },
     ],
   },
   {
@@ -114,8 +114,8 @@ export const REPO_GROUPS: RepoGroup[] = [
     en: 'Examples', ko: '예제',
     repos: [
       { id: 'srf-examples', icon: 'fa-robot', public: true,
-        en: 'Example robot apps: a TurtleBot3 + OpenMANIPULATOR-X recycling-sorting robot, a base TurtleBot3 workspace, and points-map-surface, a test workspace that builds 2D + 3D maps with a TurtleBot, a camera-only TurtleBot, an arm robot and a drone.',
-        ko: '예제 로봇 앱: TurtleBot3 + OpenMANIPULATOR-X 재활용 분류 로봇, 기본 TurtleBot3 워크스페이스, 그리고 TurtleBot·카메라만 단 TurtleBot·팔 로봇·드론으로 2D + 3D 지도를 만드는 시험 워크스페이스 points-map-surface.' },
+        en: 'Example robot apps: a TurtleBot3 + OpenMANIPULATOR-X recycling-sorting robot, a base TurtleBot3 workspace, multi-control-ws — several robots (two real TurtleBots, or four simulated ones running a fleet mission in an arena) from one web viewer — and test workspaces: points-map-surface builds 2D + 3D maps with a TurtleBot, a camera-only TurtleBot, an arm robot and a drone; rgbd-slam walks a hand-held RealSense through a large office; simulator holds a coworking-office world and a mobile manipulator.',
+        ko: '예제 로봇 앱: TurtleBot3 + OpenMANIPULATOR-X 재활용 분류 로봇, 기본 TurtleBot3 워크스페이스, 로봇 여러 대(실제 TurtleBot 두 대, 또는 경기장에서 관제 미션을 도는 시뮬레이션 네 대)를 웹 뷰어 하나로 다루는 multi-control-ws, 그리고 시험 워크스페이스 — TurtleBot·카메라만 단 TurtleBot·팔 로봇·드론으로 2D + 3D 지도를 만드는 points-map-surface, 손에 든 RealSense 로 큰 사무실을 걷는 rgbd-slam, 코워킹 사무실 월드와 모바일 매니퓰레이터가 있는 simulator.' },
     ],
   },
 ];
@@ -148,8 +148,26 @@ export const START_META: PageMeta = {
 
 export const TOOLS_META: PageMeta = {
   path: '/tools',
-  title: 'Tools — simulator, viewers (web · Qt · terminal) and the srf command',
-  description: 'Run, watch and record srf robots: a simulator that runs the same robot code, web / Qt / terminal viewers, and the srf command for topics, services, discovery and MCAP recording (srf::bag).',
+  title: 'Tools — the srf command and the ROS 2 bridge',
+  description: 'Reach into srf robots from outside: the srf command for topics, services, discovery and MCAP recording (srf::bag), and ros2-bridge-srf to run srf next to ROS 2.',
+};
+
+export const SIMULATOR_META: PageMeta = {
+  path: '/simulator',
+  title: 'srf-simulator — a MuJoCo world for the real robot stack: several robots, plugins, 70 kinds of objects',
+  description: 'srf-simulator runs the same robot stack as the real robot in a MuJoCo world: several robots at once (one App each), hardware as plugins, robots by maker, and 70 kinds of seeded, worn-looking objects — furniture, cans, cartons, bins, acrylic walls.',
+};
+
+export const VIZ_META: PageMeta = {
+  path: '/viz',
+  title: 'srf-viz — three viewers for one robot: browser, desktop and terminal',
+  description: 'srf-viz attaches to a robot or the simulator over the network and draws only what the robot publishes: a web viewer with 2D and 3D maps, costmaps, goals and diagnostics, a Qt desktop viewer, and a terminal viewer. Every panel is a plugin of the library that owns the data.',
+};
+
+export const DATA_STUDIO_META: PageMeta = {
+  path: '/data-studio',
+  title: 'data-studio — a model drafts the boxes, you review them, the robot learns from them',
+  description: 'data-studio is a local web labeler for robot learning data: Grounding DINO, YOLO, an HTTP detector or SAM2 draft the boxes, a person corrects them, and reviewed images are exported as a train / val / test dataset split by step. Any robot, any camera.',
 };
 
 export const DEMO_META: PageMeta = {
@@ -174,4 +192,4 @@ export const repoMeta = (id: string): PageMeta => {
   };
 };
 
-export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];
+export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, SIMULATOR_META.path, VIZ_META.path, DATA_STUDIO_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];
