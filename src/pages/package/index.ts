@@ -112,8 +112,9 @@ export default (w: Window) => {
         .back-btn { display: inline-flex; align-items: center; color: var(--muted); font-weight: 700; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; gap: 8px; }
         .back-btn:hover { color: var(--accent-text); transform: translateX(-6px); }
         .summary { margin-bottom: 28px; }
-        .pkg-name { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 12px; font-family: 'JetBrains Mono', monospace; }
-        .pkg-tagline { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); line-height: 1.3; }
+        .pkg-name { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin-bottom: 14px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+        .pkg-name i { color: var(--accent-text); font-size: 0.8em; }
+        .pkg-tagline { font-size: 17px; font-weight: 400; color: var(--text); line-height: 1.7; max-width: 80ch; }
         .pkg-tagline code { background: var(--accent-soft); color: var(--accent-text); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
         .external-links { display: flex; gap: 12px; align-items: center; margin-bottom: 40px; padding: 20px; background: var(--surface); border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); flex-wrap: wrap; }
         .link-btn { padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; border: 1px solid var(--line); font-size: 13px; display: flex; align-items: center; gap: 8px; transition: color .15s, border-color .15s, background-color .15s; text-decoration: none; color: var(--text); background: var(--surface); }
@@ -122,7 +123,7 @@ export default (w: Window) => {
         .soon { color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
         @media (max-width: 768px) {
           .container { padding: 40px 20px 60px; }
-          .pkg-tagline { font-size: 24px; }
+          .pkg-name { font-size: 24px; } .pkg-tagline { font-size: 16px; }
           .external-links { flex-direction: column; align-items: stretch; }
           .link-btn { justify-content: center; }
         }
