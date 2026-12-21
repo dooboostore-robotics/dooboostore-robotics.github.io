@@ -6,8 +6,10 @@ import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
+import yaml from 'highlight.js/lib/languages/yaml';
 
 hljs.registerLanguage('cpp', cpp);
+hljs.registerLanguage('yaml', yaml);
 
 // srf-engine 소개: 큰 그림(누르면 아래 놀이터의 그 개념으로) + 개념별로 직접 눌러 보는 놀이터 + 실행 모델 · 여러 프로세스 · ROS 2 대응.
 // 내용은 srf-engine docs/README.md (Engine Guide) 기준 — 문서가 바뀌면 같이 고칠 것.
@@ -335,6 +337,45 @@ const MSG_CODE = code([
   '    [](srf_engine::net::RpcWriter& w, const BatteryState& m) { w.f64(m.voltage); w.f64(m.percent); },',
   '    [](srf_engine::net::RpcReader& r, BatteryState& m) { m.voltage = r.f64(); m.percent = r.f64(); return true; });',
 ]);
+
+// ── 참조: App 설정 파일 (srf-engine include/srf_engine/app_config.hpp · docs/README.md "App settings")
+const CFG_YAML = hljs.highlight([
+  '# artifacts/pak/configs/app.yaml — a list of settings files',
+  'configs:',
+  '  realsense: realsense.yaml          # name → file, relative to app.yaml',
+  '',
+  '# artifacts/pak/configs/realsense.yaml — only what differs on this robot',
+  'extends: ../../../configs/realsense.yaml',
+  'serial: "0123456789"                # this robot\'s camera',
+  '',
+  '# configs/realsense.yaml — shared by every robot',
+  'width: 424',
+  'height: 240',
+  'fps: 30',
+  'rate: 10',
+].join('\n'), { language: 'yaml' }).value;
+const CFG_CODE = code([
+  '#include "srf_engine/app_config.hpp"',
+  '',
+  '// <artifacts>/<app name>/configs/app.yaml — your App loads it; the engine never does',
+  'const auto path = std::filesystem::path(context.artifacts_directory()) / "configs" / "app.yaml";',
+  'const auto app = std::filesystem::exists(path) ? srf_engine::AppConfig::load(path.string())',
+  '                                               : srf_engine::AppConfig{};   // empty: defaults',
+  '',
+  'std::string serial;                   // default in code',
+  'int width = 640;',
+  'if (const auto realsense = app.config("realsense")) {   // std::optional<Json>',
+  '  if (realsense->contains("serial")) serial = (*realsense)["serial"].as_string();',
+  '  if (realsense->contains("width")) width = static_cast<int>((*realsense)["width"].as_int(width));',
+  '}',
+  '// hand serial and width to the node you create',
+]);
+const CFG_FACTS: Array<[string, string]> = [
+  ['Settings are not parameters and nothing is injected into nodes: your App takes the values out and passes them on. A good order: command line and environment, then the file, then the default in code.', '설정은 파라미터가 아니고 노드에 자동으로 들어가지 않습니다. App 이 값을 꺼내 넘깁니다. 권하는 우선순위: 명령줄·환경 변수 → 파일 → 코드 기본값.'],
+  ['<code>config(name)</code> is <code>std::nullopt</code> when the name is not listed, and throws when the file is listed but cannot be read. It re-reads the file on every call.', '<code>config(name)</code> 은 목록에 없으면 <code>std::nullopt</code>, 목록에 있는데 파일을 못 읽으면 예외입니다. 부를 때마다 파일을 다시 읽습니다.'],
+  ['<code>extends</code> works in every file read by <code>srf_engine::yaml::load</code> (an srf extension, not standard YAML): one path or a list, applied in order. Maps merge key by key; values and lists are replaced; a cycle is an error.', '<code>extends</code> 는 <code>srf_engine::yaml::load</code> 로 읽는 모든 파일에서 됩니다 (표준 YAML 이 아닌 srf 확장). 경로 하나 또는 목록 (차례로 적용). 맵은 키마다 합치고, 값·목록은 바꾸고, 돌고 돌면 오류입니다.'],
+  ['URDF meshes given as <code>package://</code>: add <code>packages: {name: path}</code> to app.yaml and set <code>options.packages = AppConfig::load(path).packages()</code> before creating the Context (there is no Context yet, so build <code>path</code> from <code>options.artifacts_directory</code> / <code>options.name</code>).', 'URDF 메시가 <code>package://</code> 라면 app.yaml 에 <code>packages: {이름: 경로}</code> 를 적고, Context 를 만들기 전에 <code>options.packages = AppConfig::load(path).packages()</code> 로 넣습니다 (아직 Context 가 없으니 <code>path</code> 는 <code>options.artifacts_directory</code> / <code>options.name</code> 으로 만듭니다).'],
+];
 
 const card = (title: [string, string], body: [string, string]) => '<li><b class="ct">' + t(title[0], title[1]) + '</b>' + t(body[0], body[1]) + '</li>';
 type Card = { title: [string, string]; body: [string, string] };
@@ -1240,7 +1281,7 @@ export default (w: Window) => {
           more: ['docs/nodes/diagnostic_aggregator.md', repoUrl('srf-engine') + '/blob/main/docs/nodes/diagnostic_aggregator.md'] }),
 
         '<section id="reference"><div class="kicker">' + t('Reference', '참조') + '</div>',
-        '<h2>' + t('QoS, parameters and message types, in full.', 'QoS, 파라미터, 메시지 타입 — 전부.') + '</h2>',
+        '<h2>' + t('QoS, parameters, app settings and message types.', 'QoS, 파라미터, App 설정, 메시지 타입.') + '</h2>',
         
         '<h3>QoS</h3>',
         '<p class="sub">' + t('A QoS is two fields: <code>depth</code> and <code>durability</code>. For a subscriber, depth is its queue: when full, the oldest message is dropped (KEEP_LAST). For a TransientLocal publisher, it is how many recent messages are kept for late subscribers. There is no reliability setting: inside a process delivery is a queue, across processes it is TCP, so nothing is lost on the way. The profiles keep the ROS 2 depths:', 'QoS 는 두 값입니다: <code>depth</code> 와 <code>durability</code>. 구독 쪽 depth 는 큐 크기라서, 차면 가장 오래된 메시지를 버립니다(KEEP_LAST). TransientLocal 발행 쪽 depth 는 늦게 온 구독자를 위해 기억할 최근 메시지 수입니다. reliability 설정은 없습니다: 프로세스 안은 큐, 프로세스 사이는 TCP 라 가는 길에 잃지 않습니다. 프로필은 ROS 2 의 depth 를 그대로 씁니다:') + '</p>',
@@ -1263,6 +1304,12 @@ export default (w: Window) => {
         RO_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join(''),
         '</tbody></table></div>',
         
+        '<h3 id="app-config">' + t('App settings files', 'App 설정 파일') + '</h3>',
+        '<p class="sub">' + t('What differs from robot to robot, such as a camera serial or a resolution, goes in YAML files next to the App instead of the source: <code>srf_engine::AppConfig</code> reads <code>configs/app.yaml</code>.', '카메라 시리얼·해상도처럼 로봇마다 다른 값은 소스가 아니라 App 옆의 YAML 파일에 둡니다. <code>srf_engine::AppConfig</code> 가 <code>configs/app.yaml</code> 을 읽습니다.') + '</p>',
+        withCopy('<pre><code class="hljs language-yaml">' + CFG_YAML + '</code></pre>', 'YAML'),
+        '<div style="margin-top:12px">' + withCopy('<pre><code class="hljs language-cpp">' + CFG_CODE + '</code></pre>', 'C++') + '</div>',
+        '<ul class="facts">' + CFG_FACTS.map(f => '<li>' + t(f[0], f[1]) + '</li>').join('') + '</ul>',
+
         '<h3>' + t('Message types', '메시지 타입') + '</h3>',
         '<p class="sub">' + t('Messages are plain C++ structs in <code>srf_engine::msgs</code> with the ROS 2 field names, so code ports field for field. Each has a type name like <code>sensor_msgs/LaserScan</code>, used by the network, bags, the viewer and <code>srf topic</code>. A topic keeps the type it was first used with.', '메시지는 <code>srf_engine::msgs</code> 의 평범한 C++ 구조체이고 필드 이름이 ROS 2 와 같아서, 코드를 필드 그대로 옮깁니다. 타입마다 <code>sensor_msgs/LaserScan</code> 같은 이름이 있어서 네트워크·bag·뷰어·<code>srf topic</code> 이 그 이름으로 구분합니다. 토픽은 처음 쓴 타입을 계속 씁니다.') + '</p>',
         '<div class="card table"><table><tbody>',
