@@ -70,7 +70,7 @@ export default (w: Window) => {
                 app-header .dev-opt small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
                 app-header .lang { position: relative; }
                 app-header .lang-current {
-                    display: flex; align-items: center; gap: 6px; height: 44px;
+                    display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px;
                     font-size: 13px; font-weight: 700; color: var(--text);
                     padding: 10px 12px; border-radius: 12px; cursor: pointer;
                     background: var(--surface); border: 1px solid var(--line);
@@ -100,16 +100,18 @@ export default (w: Window) => {
                     app-header .logo-container { flex: none; }
                     app-header .logo-img { height: 36px; }
                     app-header .logo-text { display: none; }
-                    app-header .links { flex: 1 1 0; min-width: 0; gap: 2px; padding: 0 24px 0 6px; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
-                        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%); }
+                    app-header .links { flex: 1 1 0; min-width: 0; gap: 2px; padding: 0 0 0 6px; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+                        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 6px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 6px), transparent 100%); }
                     app-header .links::-webkit-scrollbar { display: none; }
                     app-header .links span { flex: none; padding: 0 11px; font-size: 14px; white-space: nowrap; }
                     app-header .links i { font-size: 15px; margin-right: 6px; }
                     app-header .links span.active::after { left: 6px; right: 6px; }
+                    app-header .links span:last-child { padding-right: 6px; } /* + .nav gap 6px = 버튼 오른쪽 여백 12px */
                     app-header .actions { flex: none; }
                     app-header .dev { display: none; } /* GitHub 은 하단 저작권 줄에 있다 */
                     app-header .cta, app-header .lang-current { width: 40px; min-width: 40px; height: 40px; }
                     app-header .lang { margin-right: 0; }
+                    app-header .lang-current { padding: 0; } /* 40px 칸에 좌우 padding 이 있으면 글자가 오른쪽으로 밀린다 */
                 }
                 @media (max-width: 380px) {
                     app-header .nav { padding: 0 10px; gap: 4px; }

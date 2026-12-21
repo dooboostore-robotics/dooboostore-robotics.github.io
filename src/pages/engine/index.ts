@@ -1357,7 +1357,7 @@ export default (w: Window) => {
 const STYLE = [
   ':host { display: block; background: var(--bg); color: var(--text); font-family: "Pretendard", sans-serif; word-break: keep-all; }',
   'b { color: var(--text-strong); }',
-  'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
+  'code { overflow-wrap: anywhere; background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
   '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
   'h1 { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',

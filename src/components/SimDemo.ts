@@ -769,7 +769,7 @@ const STYLE = [
   '.vmap { position: relative; flex: 1; min-height: 0; }',
   '.vmap canvas.viz, .v3 { position: absolute; inset: 0; width: 100%; height: 100%; }',
   '.vmap canvas.viz { display: block; cursor: crosshair; touch-action: none; }',
-  '@media (pointer: coarse) { .vmap canvas.viz { touch-action: pan-y; } .pad button { height: 40px; } .vfoot .mouse { display: none; } } @media (pointer: fine) { .vfoot .touch { display: none; } }',
+  '@media (pointer: coarse) { .vmap canvas.viz { touch-action: pan-y pinch-zoom; } .pad button { height: 40px; } .vfoot .mouse { display: none; } } @media (pointer: fine) { .vfoot .touch { display: none; } }',
   '.v3 canvas { display: block; width: 100%; height: 100%; touch-action: none; }',
   '.vfoot { padding: 6px 10px; font-size: 11.5px; color: #6e7781; border-top: 1px solid #1d232c; white-space: nowrap; overflow: hidden; }',
   '.toast { position: absolute; left: 50%; top: 12px; transform: translate(-50%, -4px); opacity: 0; padding: 6px 12px; border-radius: 8px; background: #3a1717; border: 1px solid #7a2c2c; color: #ffc9c9; font-size: 12.5px; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 2; }',
