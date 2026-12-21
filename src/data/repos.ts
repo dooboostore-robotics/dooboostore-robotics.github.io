@@ -160,7 +160,7 @@ export const SIMULATOR_META: PageMeta = {
 
 export const VIZ_META: PageMeta = {
   path: '/viz',
-  title: 'srf-viz — three viewers for one robot: browser, desktop and terminal',
+  title: 'srf-viz — three viewers for one robot or many: browser, desktop and terminal',
   description: 'srf-viz attaches to a robot or the simulator over the network and draws only what the robot publishes: a web viewer with 2D and 3D maps, costmaps, goals and diagnostics, a Qt desktop viewer, and a terminal viewer. Every panel is a plugin of the library that owns the data.',
 };
 

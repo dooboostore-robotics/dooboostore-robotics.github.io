@@ -4,7 +4,7 @@ import { GlobalStyle } from '@/styles/GlobalStyle';
 import { VIZ_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
-import { TUI_DIAG, TUI_TOPICS } from '../tools/captures';
+import { TUI_APPS, TUI_DIAG, TUI_MAIN } from '../tools/captures';
 
 // srf-viz 소개 페이지: 웹 · Qt · 터미널 뷰어. 그림과 터미널 출력은 simulator 에 붙어서 실제로 받은 것 (assets/tools/, ../tools/captures.ts).
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
@@ -19,26 +19,32 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; shots: 
   {
     id: 'web', icon: 'fa-globe', name: ['Web', '웹'],
     shots: [
-      { id: 'web-2d', label: ['2D map', '2D 지도'], img: '/assets/tools/web-2d.jpg', alt: 'web viewer, 2D map with markers, zones and the robot' },
-      { id: 'web-3d', label: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', alt: 'web viewer, 3D view with map points and the robot mesh' },
-      { id: 'web-diag', label: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', alt: 'web viewer, diagnostics panel listing every node' },
-      { id: 'web-apps', label: ['Apps', '앱'], img: '/assets/tools/web-apps.jpg', alt: 'web viewer, Apps tab with a card per app, per-link round-trip time and rates, and the selected app\'s topics' },
+      { id: 'web-2d', label: ['2D map', '2D 지도'], img: '/assets/tools/web-2d.jpg', alt: 'web viewer, 2D map: four simulated TurtleBots with their planned paths in an arena, goals G1 to G4 and the Fleet panel' },
+      { id: 'web-3d', label: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', alt: 'web viewer, 3D view: the arena as a colored point cloud with the robots and their names' },
+      { id: 'web-targets', label: ['Targets', '대상 선택'], img: '/assets/tools/web-targets.jpg', alt: 'web viewer, the header target picker: tick the robots that receive commands and star the reference one' },
+      { id: 'web-diag', label: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', alt: 'web viewer, diagnostics panel listing every node of the reference robot as OK' },
+      { id: 'web-apps', label: ['Apps', '앱'], img: '/assets/tools/web-apps.jpg', alt: 'web viewer, Apps tab with a card per app, per-link round-trip time, rates, queue and drops, and target and reference buttons' },
     ],
     points: [
       ['Any browser, nothing to install — a small C++ gateway serves the page on <code>:8080</code> and relays topics, commands and RPCs over WebSocket.', '브라우저만 있으면 됩니다 — 작은 C++ 게이트웨이가 <code>:8080</code> 에서 페이지를 내주고 토픽·명령·RPC 를 WebSocket 으로 중계합니다.'],
       ['Every panel and every map layer is a plugin of the library that owns the data: map from srf-map, costmaps and goals from srf-nav, the robot model from srf-tf, the scan from the lidar driver.', '패널과 지도 레이어는 모두 그 데이터를 가진 라이브러리의 플러그인입니다: 지도는 srf-map, costmap·목표는 srf-nav, 로봇 모델은 srf-tf, 스캔은 라이다 드라이버.'],
       ['Click the map to send a goal or set the 2D pose; drive with W/A/S/D. The diagnostics panel shows every node with what it publishes, subscribes and serves.', '지도를 눌러 목표를 보내거나 2D Pose 를 잡고, W/A/S/D 로 몹니다. 진단 패널은 노드마다 무엇을 발행·구독·제공하는지 보여 줍니다.'],
-      ['The Apps tab shows a card per connected app: when it was last heard, and round-trip time, rates, queue and drops per link with a one-minute trend. Click a card for its topics and services. With <code>--peer-port 9100</code> other apps can reach the robot through the gateway.', 'Apps 탭은 붙은 앱마다 카드 하나: 마지막으로 들린 때, 연결마다 왕복 지연·속도·큐·버림과 1 분 추이. 카드를 누르면 그 앱의 토픽·서비스가 나옵니다. <code>--peer-port 9100</code> 을 주면 다른 앱이 게이트웨이를 거쳐 로봇에 닿습니다.'],
+      ['Several robots at once: the header picker chooses the targets and one ★ reference. Teleop, stop, SLAM and map load go to every target; goals and the initial pose go to the reference. Tabs can be closed and reopened from +.', '로봇 여러 대를 한꺼번에: 헤더의 선택기에서 대상과 ★ 기준 한 대를 고릅니다. 주행·정지·SLAM·지도 불러오기는 모든 대상에게, 목표와 2D Pose 는 기준 로봇에게 갑니다. 탭은 닫았다가 + 에서 다시 엽니다.'],
+      ['The Apps tab shows a card per app, robots and viewers alike: when it was last heard, and round-trip time, rates, queue and drops per link with a one-minute trend. With <code>--peer-port 9100</code> other apps can reach the robot through the gateway.', 'Apps 탭은 로봇이든 뷰어든 앱마다 카드 하나: 마지막으로 들린 때, 연결마다 왕복 지연·속도·큐·버림과 1 분 추이. <code>--peer-port 9100</code> 을 주면 다른 앱이 게이트웨이를 거쳐 로봇에 닿습니다.'],
     ],
     run: './build/web/srf_viz_web --robot 127.0.0.1:9000 --port 8080   # → http://localhost:8080/',
     repo: 'srf-viz',
   },
   {
     id: 'qt', icon: 'fa-desktop', name: ['Qt desktop', 'Qt 데스크톱'],
-    shots: [{ id: 'qt', label: ['3D', '3D'], img: '/assets/tools/qt.jpg', alt: 'Qt viewer, 3D scene with the map, costmaps and the robot' }],
+    shots: [
+      { id: 'qt', label: ['3D', '3D'], img: '/assets/tools/qt.jpg', alt: 'Qt viewer, 3D tab: the arena map with costmaps, the point cloud and the reference robot, SLAM / Map panel on the right' },
+      { id: 'qt-map', label: ['Map', '지도'], img: '/assets/tools/qt-map.jpg', alt: 'Qt viewer, Map tab: the arena from above with its costmap, goal markers and the robot' },
+    ],
     points: [
       ['A desktop viewer (Qt 6): TF, URDF meshes, maps and costmaps, scans, paths and logs in 3D or on the map.', '데스크톱 뷰어(Qt 6): TF, URDF 메시, 지도와 costmap, 스캔, 경로, 로그를 3D 나 지도 위에.'],
       ['Panels are plugins too — teleop and diagnostics here; slam, navigation and manipulator come from their libraries.', '패널도 플러그인 — teleop·진단은 여기, slam·navigation·manipulator 는 각 라이브러리에서 옵니다.'],
+      ['The same target picker as the web viewer, and tabs you can close and reopen.', '웹 뷰어와 같은 대상 선택기, 닫았다 다시 여는 탭.'],
       ['W/A/S/D drives, F follows the robot, drag rotates, the wheel zooms.', 'W/A/S/D 로 몰고, F 로 로봇을 따라가고, 끌면 회전, 휠로 확대.'],
     ],
     run: './build/qt/srf_viz_app --server 127.0.0.1:9000',
@@ -47,13 +53,15 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; shots: 
   {
     id: 'tui', icon: 'fa-terminal', name: ['Terminal', '터미널'],
     shots: [
-      { id: 'tui-topics', label: ['Topics', '토픽'], html: TUI_TOPICS, alt: 'terminal viewer, topics tab' },
-      { id: 'tui-diag', label: ['Diagnostics', '진단'], html: TUI_DIAG, alt: 'terminal viewer, diagnostics tab' },
+      { id: 'tui-main', label: ['Main', '메인'], html: TUI_MAIN, alt: 'terminal viewer, main screen: app and topic list, a 2D map drawn in braille characters, and the menu' },
+      { id: 'tui-diag', label: ['Diagnostics', '진단'], html: TUI_DIAG, alt: 'terminal viewer, diagnostics screen with the status of every node' },
+      { id: 'tui-apps', label: ['Apps', '앱'], html: TUI_APPS, alt: 'terminal viewer, Apps screen with each app\'s links and traffic' },
     ],
     points: [
       ['Works over SSH on the robot itself — no display, no browser.', '로봇에 SSH 로 들어가서도 됩니다 — 화면도 브라우저도 없이.'],
-      ['Tabs are plugins: topics (rate, size, content), teleop, log (rosout, filter by level) and diagnostics.', '탭은 플러그인: 토픽(빈도·크기·내용), 주행, 로그(rosout, 수준별 거르기), 진단.'],
-      ['Built with FTXUI; keys 1–9 switch tabs, q quits.', 'FTXUI 로 그립니다. 1–9 로 탭 전환, q 로 종료.'],
+      ['One screen: apps and topics on the left, the 2D map drawn in the terminal in the middle, the menu and the target list on the right.', '한 화면에: 왼쪽에 앱과 토픽, 가운데에 터미널로 그린 2D 지도, 오른쪽에 메뉴와 대상 목록.'],
+      ['Every feature is a plugin: map, teleop, topics, log, diagnostics and Apps; libraries add navigation, SLAM, TF, markers and devices.', '기능은 모두 플러그인: 지도, 주행, 토픽, 로그, 진단, Apps. 내비게이션·SLAM·TF·마커·장치 화면은 각 라이브러리가 더합니다.'],
+      ['Built with FTXUI; one letter opens a screen (g map, h diagnostics, a Apps), ? shows the keys, q quits.', 'FTXUI 로 그립니다. 글자 하나로 화면을 엽니다 (g 지도, h 진단, a Apps). ? 는 도움말, q 는 종료.'],
     ],
     run: './build/tui/srf_viz_tui --robot 127.0.0.1:9000',
     repo: 'srf-viz',
@@ -123,7 +131,7 @@ export default (w: Window) => {
         '<style>', GlobalStyle, STYLE, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-viz</div>',
-        '<h1>' + t('Three viewers, one robot.', '뷰어 셋, 로봇 하나.') + '</h1>',
+        '<h1>' + t('Three viewers, one robot or many.', '뷰어 셋, 로봇은 몇 대든.') + '</h1>',
         '<p class="lead">' + t('The viewers attach to a robot or the simulator over the network and draw only what the robot publishes — in a browser, in a desktop window, or in a terminal. Every panel and every map layer is a plugin of the library that owns the data.', '뷰어는 네트워크로 로봇이나 시뮬레이터에 붙어서 로봇이 발행하는 것만 그립니다 — 브라우저에서, 데스크톱 창에서, 터미널에서. 모든 패널과 지도 층은 그 데이터를 가진 라이브러리의 플러그인입니다.') + '</p>',
         '<section id="viewers"><div class="tabs">' + viewerTabs + '</div>' + viewerPanes + '</section>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-viz') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-viz</a>' +
@@ -208,6 +216,7 @@ const STYLE = [
   '.vpane, .shot { display: none; } .vpane.on, .shot.on { display: block; }',
   '.vgrid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; } .vgrid > * { min-width: 0; }',
   '.frame { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 12px; } .frame img { width: 100%; height: auto; display: block; border-radius: 12px; }',
-  '.tui { background: #0d1117; color: #c9d1d9; border-radius: 12px; padding: 12px; font-size: 10.5px; line-height: 1.3; }',
+  '.tui i { font-style: normal; display: inline-block; width: 1ch; overflow: hidden; vertical-align: top; } .tui i.w { width: 2ch; }',
+  '.tui { background: #0d1117; color: #c9d1d9; border-radius: 12px; padding: 12px; font-size: 9px; line-height: 1.3; overflow-x: auto; }',
   '@media (max-width: 1000px) { .vgrid { grid-template-columns: 1fr; } .tui { font-size: 7px; } }',
 ].join('\n');

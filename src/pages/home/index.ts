@@ -4,7 +4,7 @@ import { GlobalStyle } from '@/styles/GlobalStyle';
 import { ALL_REPOS, HOME_META, ORG_URL, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
-import { TUI_DIAG } from '@/pages/tools/captures';
+import { TUI_HOME } from '@/pages/tools/captures';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import bash from 'highlight.js/lib/languages/bash';
@@ -29,11 +29,11 @@ const BENCH: Array<{ name: [string, string]; srf: string; ros: string; x: string
 type Shot = { id: string; icon: string; name: [string, string]; cap: [string, string]; img?: string; html?: string };
 const SHOTS: Shot[] = [
   { id: 'sim', icon: 'fa-cube', name: ['Simulator', '시뮬레이터'], img: '/assets/tools/sim.jpg', cap: ['MuJoCo physics, the TurtleBot3 with its arm, a simulated RealSense — the real robot stack runs against it.', 'MuJoCo 물리, 팔 달린 TurtleBot3, 시뮬레이션 RealSense — 실제 로봇 스택이 그대로 붙어 돕니다.'] },
-  { id: 'web', icon: 'fa-globe', name: ['Web viewer', '웹 뷰어'], img: '/assets/tools/web-2d.jpg', cap: ['What the robot believes: its map, zones and markers, lidar, plan. Click to send a goal, W/A/S/D to drive.', '로봇이 믿는 세상: 지도, 구역·마커, 라이다, 경로. 눌러서 목표를 보내고 W/A/S/D 로 몹니다.'] },
-  { id: '3d', icon: 'fa-cubes', name: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', cap: ['The same robot in 3D with its URDF mesh and TF — in any browser, nothing to install.', '같은 로봇을 URDF 메시·TF 와 함께 3D 로 — 브라우저만 있으면 됩니다.'] },
-  { id: 'diag', icon: 'fa-heart-pulse', name: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', cap: ['Every node, what it publishes, subscribes and serves, and whether it is healthy.', '노드마다 무엇을 발행·구독·제공하는지, 건강한지.'] },
+  { id: 'web', icon: 'fa-globe', name: ['Web viewer', '웹 뷰어'], img: '/assets/tools/start-web.jpg', cap: ['What the robot believes: its map, zones and markers, lidar, plan. Click to send a goal, W/A/S/D to drive.', '로봇이 믿는 세상: 지도, 구역·마커, 라이다, 경로. 눌러서 목표를 보내고 W/A/S/D 로 몹니다.'] },
+  { id: '3d', icon: 'fa-cubes', name: ['3D', '3D'], img: '/assets/tools/home-3d.jpg', cap: ['The robots in 3D over the map they see, with URDF meshes and TF — in any browser, nothing to install.', '로봇이 보는 지도 위에 URDF 메시·TF 와 함께 3D 로 — 브라우저만 있으면 됩니다.'] },
+  { id: 'diag', icon: 'fa-heart-pulse', name: ['Diagnostics', '진단'], img: '/assets/tools/home-diag.jpg', cap: ['Every node, what it publishes, subscribes and serves, and whether it is healthy.', '노드마다 무엇을 발행·구독·제공하는지, 건강한지.'] },
   { id: 'data', icon: 'fa-database', name: ['Datasets', '데이터셋'], img: '/assets/tools/data-studio.jpg', cap: ['data-studio: a model drafts the boxes, a person reviews them, and the robot\'s detector trains on the result — 4,561 simulator images here.', 'data-studio: 모델이 상자를 그리고, 사람이 검토하고, 그 결과로 로봇의 검출기를 학습합니다 — 시뮬레이터 이미지 4,561 장.'] },
-  { id: 'tui', icon: 'fa-terminal', name: ['TUI', 'TUI'], html: TUI_DIAG, cap: ['No screen on the robot? The terminal viewer shows the same, over SSH.', '로봇에 화면이 없어도 터미널 뷰어가 SSH 로 같은 것을 보여 줍니다.'] },
+  { id: 'tui', icon: 'fa-terminal', name: ['TUI', 'TUI'], html: TUI_HOME, cap: ['No screen on the robot? The terminal viewer shows the same, over SSH.', '로봇에 화면이 없어도 터미널 뷰어가 SSH 로 같은 것을 보여 줍니다.'] },
 ];
 
 const CAPS: Array<{ icon: string; name: [string, string]; text: [string, string]; path: string }> = [
@@ -155,7 +155,7 @@ export default (w: Window) => {
         '</div>',
         '<div class="visual" aria-hidden="true">',
         '<div class="win back"><div class="bar3"><span></span><span></span><span></span><b>srf recycling sim (truth)</b></div><img src="/assets/tools/sim.jpg" alt=""></div>',
-        '<div class="win front"><div class="bar3"><span></span><span></span><span></span><b>localhost:8080</b></div><img src="/assets/tools/web-2d.jpg" alt=""></div>',
+        '<div class="win front"><div class="bar3"><span></span><span></span><span></span><b>localhost:8080</b></div><img src="/assets/tools/start-web.jpg" alt=""></div>',
         '<div class="chip c1"><i class="fa-solid fa-circle"></i>robot connected</div>',
         '<div class="chip c2"><i class="fa-solid fa-wave-square"></i>scan 10.00 Hz</div>',
         '<div class="chip c3"><i class="fa-solid fa-bolt"></i>55 µs ' + t('round trip', '왕복') + '</div>',
@@ -323,6 +323,7 @@ const STYLE = [
   '@keyframes fade { from { opacity: 0; transform: translateY(6px); } }',
   '.pane img { width: 100%; height: auto; display: block; border-radius: 8px; }',
   '.pane figcaption { margin-top: 12px; font-size: 14px; color: var(--muted); padding: 0 4px; }',
+  '.tui i { font-style: normal; display: inline-block; width: 1ch; overflow: hidden; vertical-align: top; } .tui i.w { width: 2ch; }',
   '.tui { margin: 0; background: #0d1117; color: #c9d1d9; border-radius: 8px; padding: 14px; font-family: "JetBrains Mono", monospace; font-size: 11px; line-height: 1.3; overflow-x: auto; }',
 
   // caps

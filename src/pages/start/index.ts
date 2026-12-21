@@ -99,7 +99,7 @@ export default (w: Window) => {
         '<h1>' + t('A robot moving on your screen, in four steps.', '화면 속 로봇이 움직이기까지, 네 단계.') + '</h1>',
         '<p class="lead">' + t('No robot needed. Build the recycling robot from srf-examples and run it in the simulator — the same code that runs on the real TurtleBot3. Then make a robot of your own.', '로봇이 없어도 됩니다. srf-examples 의 재활용 로봇을 빌드해서 시뮬레이터에서 돌려 보세요 — 실제 TurtleBot3 에서 도는 것과 같은 코드입니다. 그다음 내 로봇을 만듭니다.') + '</p>',
 
-        '<div class="hero-shots"><img src="/assets/tools/sim.jpg" alt="the recycling-ws simulator" loading="lazy"><img src="/assets/tools/web-2d.jpg" alt="the web viewer attached to the simulator" loading="lazy"></div>',
+        '<div class="hero-shots"><img src="/assets/tools/sim.jpg" alt="the recycling-ws simulator" loading="lazy"><img src="/assets/tools/start-web.jpg" alt="the web viewer attached to the simulator" loading="lazy"></div>',
         '<p class="cap">' + t('What you will see: the simulator (left) and the web viewer (right).', '보게 될 화면: 시뮬레이터(왼쪽)와 웹 뷰어(오른쪽).') + '</p>',
 
         '<section><h2 class="st">' + t('0. Before you start', '0. 시작 전에') + '</h2>',

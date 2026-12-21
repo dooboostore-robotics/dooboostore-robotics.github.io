@@ -4,7 +4,7 @@ import { GlobalStyle } from '@/styles/GlobalStyle';
 import { TOOLS_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
-import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_GRAPH, OUT_HZ, OUT_LIST, TUI_DIAG, TUI_TOPICS } from './captures';
+import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_GRAPH, OUT_HZ, OUT_LIST } from './captures';
 
 // 도구 소개: 시뮬레이터 · 뷰어(web/Qt/터미널) · srf 명령 · 녹화(srf::bag).
 // 그림과 터미널 출력은 recycling-ws 시뮬레이터에 붙어서 실제로 받은 것 (assets/tools/, ./captures.ts).

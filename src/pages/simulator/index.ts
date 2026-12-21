@@ -22,7 +22,7 @@ type Shot = { id: string; label: [string, string]; img: string; alt: string };
 const SHOTS: Shot[] = [
   { id: 'office', label: ['Coworking office', '코워킹 사무실'], img: '/assets/simulator/hero-coworking.jpg', alt: 'the 22 by 14 metre coworking office world seen from above: curved desk, columns, plants, steps, glass wall, with three TurtleBot3 on the floor' },
   { id: 'town', label: ['Town', '마을'], img: '/assets/simulator/hero-town.jpg', alt: 'the town world: a crossroads, houses, tower blocks, a hot-air balloon and a hedge fence' },
-  { id: 'recycle', label: ['Recycling arena (viewer)', '재활용 경기장 (뷰어 화면)'], img: '/assets/tools/sim.jpg', alt: 'recycling-ws simulator: an acrylic maze arena, recycling bins, a can and a bottle, the TurtleBot3 with its arm, the simulated RealSense color and depth images and the arm sliders' },
+  { id: 'recycle', label: ['Recycling arena (viewer)', '재활용 경기장 (뷰어 화면)'], img: '/assets/tools/sim.jpg', alt: 'recycling-ws simulator: an acrylic arena, recycling bins, a can and a bottle, the TurtleBot3 with its arm, the simulated RealSense color and depth images and the Manipulator tab' },
   { id: 'multi', label: ['Four robots, one world', '한 월드에 로봇 넷'], img: '/assets/tools/sim-multi.jpg', alt: 'four TurtleBot3 in one acrylic maze, each with its lidar rays, and the camera panel of the robot picked in the top bar' },
   { id: 'arm', label: ['Arm robot', '팔 로봇'], img: '/assets/tools/sim-arm.jpg', alt: 'the TurtleBot3 with an arm in a room, the gripper camera color and depth images and the joint sliders' },
   { id: 'drone', label: ['Drone', '드론'], img: '/assets/tools/sim-drone.jpg', alt: 'the drone over a small town, its camera color and depth images and the drone teleop buttons' },
