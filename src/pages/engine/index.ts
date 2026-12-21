@@ -339,30 +339,43 @@ const MSG_CODE = code([
 ]);
 
 // ── 참조: App 설정 파일 (srf-engine include/srf_engine/app_config.hpp · docs/README.md "App settings")
-const CFG_YAML = hljs.highlight([
-  '# artifacts/pak/configs/app.yaml — a list of settings files',
-  'configs:',
-  '  realsense: realsense.yaml          # name → file, relative to app.yaml',
-  '',
-  '# artifacts/pak/configs/realsense.yaml — only what differs on this robot',
-  'extends: ../../../configs/realsense.yaml',
-  'serial: "0123456789"                # this robot\'s camera',
-  '',
-  '# configs/realsense.yaml — shared by every robot',
-  'width: 424',
-  'height: 240',
-  'fps: 30',
-  'rate: 10',
-].join('\n'), { language: 'yaml' }).value;
+// 파일마다 상자 하나 — 상자 제목이 파일 경로
+const yml = (lines: string[]) => hljs.highlight(lines.join('\n'), { language: 'yaml' }).value;
+const CFG_FILES: Array<[string, string]> = [
+  ['artifacts/pak/configs/app.yaml', yml([
+    '# a list of settings files (relative paths start at this file)',
+    'configs:',
+    '  realsense: realsense.yaml',
+    '# where package://<name>/... in the URDF points',
+    'packages:',
+    '  srf_recycling_ws_description: ../../../engine/description/srf_recycling_ws_description',
+  ])],
+  ['artifacts/pak/configs/realsense.yaml', yml([
+    '# only what differs on this robot',
+    'extends: ../../../configs/realsense.yaml',
+    'serial: "0123456789"',
+  ])],
+  ['configs/realsense.yaml', yml([
+    '# shared by every robot',
+    'width: 424',
+    'height: 240',
+    'fps: 30',
+    'rate: 10',
+  ])],
+];
 const CFG_CODE = code([
   '#include "srf_engine/app_config.hpp"',
   '',
-  '// <artifacts>/<app name>/configs/app.yaml — your App loads it; the engine never does',
-  'const auto path = std::filesystem::path(context.artifacts_directory()) / "configs" / "app.yaml";',
-  'const auto app = std::filesystem::exists(path) ? srf_engine::AppConfig::load(path.string())',
-  '                                               : srf_engine::AppConfig{};   // empty: defaults',
+  '// config_path comes from your command line, e.g. --config artifacts/pak/configs/app.yaml',
+  'srf_engine::Context::Options options;',
+  'srf_engine::AppConfig app;                    // empty: no settings',
+  'if (!config_path.empty()) {',
+  '  app = srf_engine::AppConfig::load(config_path);',
+  '  options.packages = app.packages();          // before the Context: package:// meshes',
+  '}',
+  'srf_engine::Context context(options);',
   '',
-  'std::string serial;                   // default in code',
+  'std::string serial;                           // default in code',
   'int width = 640;',
   'if (const auto realsense = app.config("realsense")) {   // std::optional<Json>',
   '  if (realsense->contains("serial")) serial = (*realsense)["serial"].as_string();',
@@ -374,7 +387,7 @@ const CFG_FACTS: Array<[string, string]> = [
   ['Settings are not parameters and nothing is injected into nodes: your App takes the values out and passes them on. A good order: command line and environment, then the file, then the default in code.', '설정은 파라미터가 아니고 노드에 자동으로 들어가지 않습니다. App 이 값을 꺼내 넘깁니다. 권하는 우선순위: 명령줄·환경 변수 → 파일 → 코드 기본값.'],
   ['<code>config(name)</code> is <code>std::nullopt</code> when the name is not listed, and throws when the file is listed but cannot be read. It re-reads the file on every call.', '<code>config(name)</code> 은 목록에 없으면 <code>std::nullopt</code>, 목록에 있는데 파일을 못 읽으면 예외입니다. 부를 때마다 파일을 다시 읽습니다.'],
   ['<code>extends</code> works in every file read by <code>srf_engine::yaml::load</code> (an srf extension, not standard YAML): one path or a list, applied in order. Maps merge key by key; values and lists are replaced; a cycle is an error.', '<code>extends</code> 는 <code>srf_engine::yaml::load</code> 로 읽는 모든 파일에서 됩니다 (표준 YAML 이 아닌 srf 확장). 경로 하나 또는 목록 (차례로 적용). 맵은 키마다 합치고, 값·목록은 바꾸고, 돌고 돌면 오류입니다.'],
-  ['URDF meshes given as <code>package://</code>: add <code>packages: {name: path}</code> to app.yaml and set <code>options.packages = AppConfig::load(path).packages()</code> before creating the Context (there is no Context yet, so build <code>path</code> from <code>options.artifacts_directory</code> / <code>options.name</code>).', 'URDF 메시가 <code>package://</code> 라면 app.yaml 에 <code>packages: {이름: 경로}</code> 를 적고, Context 를 만들기 전에 <code>options.packages = AppConfig::load(path).packages()</code> 로 넣습니다 (아직 Context 가 없으니 <code>path</code> 는 <code>options.artifacts_directory</code> / <code>options.name</code> 으로 만듭니다).'],
+  ['The engine does not look for <code>app.yaml</code> by itself: your App is given the path and loads it. <code>packages()</code> goes into <code>Context::Options</code> before the Context is created, so URDF <code>package://</code> meshes can be found.', '엔진은 <code>app.yaml</code> 을 스스로 찾지 않습니다. App 이 경로를 받아 읽습니다. <code>packages()</code> 는 Context 를 만들기 전에 <code>Context::Options</code> 에 넣어야 URDF 의 <code>package://</code> 메시를 찾습니다.'],
 ];
 
 const card = (title: [string, string], body: [string, string]) => '<li><b class="ct">' + t(title[0], title[1]) + '</b>' + t(body[0], body[1]) + '</li>';
@@ -1306,7 +1319,7 @@ export default (w: Window) => {
         
         '<h3 id="app-config">' + t('App settings files', 'App 설정 파일') + '</h3>',
         '<p class="sub">' + t('What differs from robot to robot, such as a camera serial or a resolution, goes in YAML files next to the App instead of the source: <code>srf_engine::AppConfig</code> reads <code>configs/app.yaml</code>.', '카메라 시리얼·해상도처럼 로봇마다 다른 값은 소스가 아니라 App 옆의 YAML 파일에 둡니다. <code>srf_engine::AppConfig</code> 가 <code>configs/app.yaml</code> 을 읽습니다.') + '</p>',
-        withCopy('<pre><code class="hljs language-yaml">' + CFG_YAML + '</code></pre>', 'YAML'),
+        CFG_FILES.map(f => '<div style="margin-top:12px">' + withCopy('<pre><code class="hljs language-yaml">' + f[1] + '</code></pre>', f[0]) + '</div>').join(''),
         '<div style="margin-top:12px">' + withCopy('<pre><code class="hljs language-cpp">' + CFG_CODE + '</code></pre>', 'C++') + '</div>',
         '<ul class="facts">' + CFG_FACTS.map(f => '<li>' + t(f[0], f[1]) + '</li>').join('') + '</ul>',
 
