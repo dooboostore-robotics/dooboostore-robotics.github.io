@@ -295,7 +295,8 @@ const HW_CARDS: Card[] = [
 const QOS_ROWS: Array<[string, string, string, [string, string], string]> = [
   ['QOS_DEFAULT', '10', 'Volatile', ['Most topics', '대부분의 토픽'], 'rmw_qos_profile_default'],
   ['QOS_SENSOR_DATA', '5', 'Volatile', ['scan, images, point clouds: a slow reader skips to the newest', 'scan · 영상 · 점구름: 느린 쪽은 최신으로 건너뜀'], 'rmw_qos_profile_sensor_data'],
-  ['QOS_COMMAND', '1', 'Volatile', ['cmd_vel, arm commands: only the latest counts', 'cmd_vel · 팔 명령: 마지막 것만 의미 있음'], 'srf only'],
+  ['QOS_COMMAND', '1', 'Volatile', ['arm commands: only the latest counts', '팔 명령: 마지막 것만 의미 있음'], 'srf only'],
+  ['QOS_CMD_VEL', '1', 'Volatile', ['cmd_vel, cmd_vel_teleop: only the latest, and dropped once older than 0.3 s (lifespan)', 'cmd_vel · cmd_vel_teleop: 마지막 것만, 0.3 초 넘게 늦으면 버림 (lifespan)'], 'srf only'],
   ['QOS_LATCHED', '1', 'TransientLocal', ['map, robot_description: a late subscriber still gets the last one', 'map · robot_description: 늦게 온 구독자도 마지막 것을 받음'], 'KEEP_LAST 1 + TRANSIENT_LOCAL'],
   ['QOS_TF', '100', 'Volatile', ['tf', 'tf'], 'tf2_ros DynamicBroadcasterQoS'],
   ['QOS_TF_STATIC', '100', 'TransientLocal', ['tf_static: one record per topic shared by every static broadcaster', 'tf_static: 정적 발행자 여럿이 토픽 하나의 기록을 나눠 씀'], 'StaticListenerQoS'],
@@ -388,6 +389,50 @@ const CFG_FACTS: Array<[string, string]> = [
   ['<code>config(name)</code> is <code>std::nullopt</code> when the name is not listed, and throws when the file is listed but cannot be read. It re-reads the file on every call.', '<code>config(name)</code> 은 목록에 없으면 <code>std::nullopt</code>, 목록에 있는데 파일을 못 읽으면 예외입니다. 부를 때마다 파일을 다시 읽습니다.'],
   ['<code>extends</code> works in every file read by <code>srf_engine::yaml::load</code> (an srf extension, not standard YAML): one path or a list, applied in order. Maps merge key by key; values and lists are replaced; a cycle is an error.', '<code>extends</code> 는 <code>srf_engine::yaml::load</code> 로 읽는 모든 파일에서 됩니다 (표준 YAML 이 아닌 srf 확장). 경로 하나 또는 목록 (차례로 적용). 맵은 키마다 합치고, 값·목록은 바꾸고, 돌고 돌면 오류입니다.'],
   ['The engine does not look for <code>app.yaml</code> by itself: your App is given the path and loads it. <code>packages()</code> goes into <code>Context::Options</code> before the Context is created, so URDF <code>package://</code> meshes can be found.', '엔진은 <code>app.yaml</code> 을 스스로 찾지 않습니다. App 이 경로를 받아 읽습니다. <code>packages()</code> 는 Context 를 만들기 전에 <code>Context::Options</code> 에 넣어야 URDF 의 <code>package://</code> 메시를 찾습니다.'],
+];
+
+// ── 참조: QoS 시간 (lifespan · deadline) · 이름 바꾸기 (srf-engine qos.hpp · context.hpp · docs/README.md "Lifespan and deadline" · "Remapping names")
+const QT_CODE = code([
+  'srf_engine::QoS qos = srf_engine::QOS_COMMAND;',
+  'qos.lifespan = 0.3;   // publisher: a command older than 0.3 s is not worth executing',
+  'qos.deadline = 0.1;   // publisher: I publish at least every 0.1 s',
+  'auto pub = create_publisher<Twist>("cmd_vel", qos);',
+  'pub.on_deadline_missed([this](const srf_engine::DeadlineMissed& m) { logger().warn("late: %llu", (unsigned long long)m.total_count); });',
+  '',
+  'srf_engine::QoS wanted = srf_engine::QOS_COMMAND;',
+  'wanted.deadline = 0.2;   // subscriber: tell me when nothing comes for 0.2 s',
+  'auto sub = subscribe<Twist>("cmd_vel", on_cmd, wanted);',
+  'sub.on_deadline_missed([this](const srf_engine::DeadlineMissed&) { stop(); });   // runs on the node\'s queue',
+]);
+const QT_FACTS: Array<[string, string]> = [
+  ['<b>lifespan</b> (set by the publisher): a message older than this is dropped instead of being given to a callback. Waiting in the subscriber\'s queue counts, and so does the network. A latched value that is too old is not given to a late subscriber.', '<b>lifespan</b> (발행 쪽 값): 이보다 오래된 메시지는 콜백에 주지 않고 버립니다. 구독 큐에서 기다린 시간도, 네트워크에서 걸린 시간도 셉니다. 너무 오래된 latched 값은 늦게 온 구독자에게도 주지 않습니다.'],
+  ['<b>deadline</b>: nothing is dropped. A gap longer than this is counted and reported through <code>on_deadline_missed</code>, once per missed interval. Counting starts with the first message, so an App that is still starting raises nothing.', '<b>deadline</b>: 버리지 않습니다. 이 간격보다 길게 안 오면 세고, 어긴 간격마다 한 번씩 <code>on_deadline_missed</code> 로 알립니다. 첫 메시지부터 세기 때문에 아직 켜지는 중인 App 은 알리지 않습니다.'],
+  ['<b>Matching</b>, as in ROS 2: a subscription with a deadline only accepts a publisher that promises one at least as short. If only the subscriber sets a deadline, it receives nothing — the log says which publisher and what to change.', '<b>맞추기</b> (ROS 2 와 같음): deadline 을 건 구독은 그만큼 짧게 약속한 발행자의 것만 받습니다. 구독자만 deadline 을 걸면 아무것도 못 받습니다 — 어느 발행자를 어떻게 바꿀지 로그가 알려 줍니다.'],
+  ['<b>Across PCs</b>: each frame carries its publish time, and the receiver corrects it with the measured clock offset, so lifespan works even when two clocks are seconds apart. A message is dropped only when it is certainly too old. SRF measures the offsets (NTP\'s four times on every link, shown in every viewer) but never sets a clock — chrony does.', '<b>PC 사이</b>: 프레임마다 보낸 시각이 들어 있고, 받는 쪽이 측정한 시계 차이로 고칩니다. 그래서 두 PC 의 시계가 몇 초 어긋나도 lifespan 이 맞습니다. 확실히 늦은 것만 버립니다. 시계 차이는 SRF 가 재서 (링크마다 NTP 의 네 시각, 모든 뷰어에 표시) 알려 주기만 하고, 시계는 chrony 가 맞춥니다.'],
+  ['<b>QOS_CMD_VEL</b> is this for velocity commands: the latest only, lifespan 0.3 s, so a command held up by a blocked Wi-Fi is not executed when it recovers. A late stop is dropped too, so the receiver needs its own timeout (<code>timeout</code> of the twist_mux input, <code>command_timeout</code> of the diff_drive_controller).', '<b>QOS_CMD_VEL</b> 은 속도 명령용입니다: 최신 것만, lifespan 0.3 초. 막혔던 Wi-Fi 가 풀릴 때 옛 명령으로 움직이지 않습니다. 늦은 "멈춰" 도 버려지므로 받는 쪽에 자기 시간 제한이 필요합니다 (twist_mux 입력의 <code>timeout</code>, diff_drive_controller 의 <code>command_timeout</code>).'],
+  ['Look: <code>subscription.stats()</code> (received, dropped, expired, missed, age of the last message), <code>qos/&lt;topic&gt;</code> in the node\'s diagnostics, and the topic list of every viewer. Both limits are off by default, and the deadline follows the Context\'s clock, so a simulation at 0.1× speed raises no false alarm.', '볼 곳: <code>subscription.stats()</code> (받음 · 버림 · 늦음 · 어김 · 마지막 메시지의 나이), 노드 diagnostics 의 <code>qos/&lt;토픽&gt;</code>, 모든 뷰어의 토픽 목록. 둘 다 기본은 꺼져 있고, deadline 은 Context 의 시계를 따라서 0.1 배속 시뮬레이션에서도 헛경보가 없습니다.'],
+];
+const RM_CODE = code([
+  'srf_engine::Context::Options options;',
+  'options.remappings = {',
+  '    {"cmd_vel", "cmd_vel_nav", "controller_server"},   // only this node — written before the general rule',
+  '    {"cmd_vel", "cmd_vel_teleop"},                     // every other node',
+  '    {"scan", "scan_front"},',
+  '};',
+  'srf_engine::App app(create_nodes, options);',
+]);
+const RM_FACTS: Array<[string, string]> = [
+  ['The node keeps using its own names; the App passes the rules. It covers topics, services and actions made through the <code>Node</code>, including <code>tf</code>, <code>diagnostics</code>, <code>parameter_events</code> and <code>&lt;node&gt;/set_parameters</code>. Viewers, recordings and remote peers all see the new name, and no message is copied.', '노드는 자기 이름을 그대로 쓰고, 규칙은 App 이 넘깁니다. <code>Node</code> 로 만든 토픽·서비스·액션이 모두 해당합니다 (<code>tf</code>, <code>diagnostics</code>, <code>parameter_events</code>, <code>&lt;node&gt;/set_parameters</code> 포함). 뷰어·녹화·원격 피어는 바뀐 이름을 보고, 메시지는 복사하지 않습니다.'],
+  ['<b>First match, once.</b> Rules are read in the order written and the first match is used, as in rcl; the result is not remapped again, so <code>{a, b}, {b, a}</code> swaps two topics. Order decides, not specificity: write a node\'s rule before the general one.', '<b>처음 맞는 것 하나, 한 번만.</b> 적은 차례로 보아 처음 맞는 규칙을 쓰고 (rcl 과 같음) 바뀐 이름은 다시 바꾸지 않습니다. 그래서 <code>{a, b}, {b, a}</code> 는 두 토픽을 맞바꿉니다. 정하는 건 구체성이 아니라 순서입니다: 노드 규칙을 전체 규칙보다 앞에 적습니다.'],
+  ['Names are compared whole (no namespaces or wildcards). A rule no node used is logged as a warning, which catches typos; <code>context.unused_remappings()</code> lists them.', '이름은 통째로 비교합니다 (네임스페이스·와일드카드 없음). 어느 노드도 안 쓴 규칙은 경고로 남아서 오타를 잡아 줍니다. <code>context.unused_remappings()</code> 가 목록을 줍니다.'],
+  ['Not covered: code that goes around the node, such as <code>context.topics()</code> or a Sensor publishing through <code>context().topics()</code>. Pass <code>node.resolve_name(name)</code> there.', '해당하지 않는 것: 노드를 거치지 않는 코드 (<code>context.topics()</code>, Sensor 가 <code>context().topics()</code> 로 내는 토픽). 거기에는 <code>node.resolve_name(name)</code> 을 넘깁니다.'],
+];
+const RM_ROWS: Array<[string, [string, string]]> = [
+  ['*_topic parameter', ['One topic of one node, when the node offers it.', '노드가 제공하면, 그 노드의 토픽 하나.']],
+  ['Context::Options::remappings', ['Any name of any node in this App.', '이 App 안 모든 노드의 모든 이름.']],
+  ['network.receive_remap', ['Topics arriving from other processes, before nodes see them (works on the name on the wire).', '다른 프로세스에서 들어오는 토픽, 노드가 보기 전에 (전선 위의 이름 기준).']],
+  ['srf bag play --remap', ['Topics read from a recording, as they are published.', '녹화에서 읽어 발행하는 토픽.']],
+  ['srf topic relay', ['A running topic published a second time under another name; it costs a copy of the traffic.', '돌고 있는 토픽을 다른 이름으로 한 번 더 발행 — 트래픽 복사 비용이 듭니다.']],
 ];
 
 const card = (title: [string, string], body: [string, string]) => '<li><b class="ct">' + t(title[0], title[1]) + '</b>' + t(body[0], body[1]) + '</li>';
@@ -1294,7 +1339,7 @@ export default (w: Window) => {
           more: ['docs/nodes/diagnostic_aggregator.md', repoUrl('srf-engine') + '/blob/main/docs/nodes/diagnostic_aggregator.md'] }),
 
         '<section id="reference"><div class="kicker">' + t('Reference', '참조') + '</div>',
-        '<h2>' + t('QoS, parameters, app settings and message types.', 'QoS, 파라미터, App 설정, 메시지 타입.') + '</h2>',
+        '<h2>' + t('QoS, remapping, parameters, app settings and message types.', 'QoS, 이름 바꾸기, 파라미터, App 설정, 메시지 타입.') + '</h2>',
         
         '<h3>QoS</h3>',
         '<p class="sub">' + t('A QoS is two fields: <code>depth</code> and <code>durability</code>. For a subscriber, depth is its queue: when full, the oldest message is dropped (KEEP_LAST). For a TransientLocal publisher, it is how many recent messages are kept for late subscribers. There is no reliability setting: inside a process delivery is a queue, across processes it is TCP, so nothing is lost on the way. The profiles keep the ROS 2 depths:', 'QoS 는 두 값입니다: <code>depth</code> 와 <code>durability</code>. 구독 쪽 depth 는 큐 크기라서, 차면 가장 오래된 메시지를 버립니다(KEEP_LAST). TransientLocal 발행 쪽 depth 는 늦게 온 구독자를 위해 기억할 최근 메시지 수입니다. reliability 설정은 없습니다: 프로세스 안은 큐, 프로세스 사이는 TCP 라 가는 길에 잃지 않습니다. 프로필은 ROS 2 의 depth 를 그대로 씁니다:') + '</p>',
@@ -1307,6 +1352,18 @@ export default (w: Window) => {
         '<li>' + t('Each subscription counts what it dropped (<code>dropped()</code>), so a slow callback shows up as a number, not a mystery.', '구독마다 버린 수를 셉니다(<code>dropped()</code>). 느린 콜백이 수수께끼가 아니라 숫자로 보입니다.') + '</li>',
         '</ul>',
         
+        '<h3 id="qos-time">' + t('QoS time: lifespan and deadline', 'QoS 시간: lifespan 과 deadline') + '</h3>',
+        '<p class="sub">' + t('Two QoS fields in seconds, with the ROS 2 meaning: drop what is too old, and tell me when messages stop coming.', 'QoS 의 초 단위 값 둘 (뜻은 ROS 2 와 같음): 너무 늦은 것은 버리고, 메시지가 끊기면 알려 달라.') + '</p>',
+        withCopy('<pre><code class="hljs language-cpp">' + QT_CODE + '</code></pre>', 'C++'),
+        '<ul class="facts">' + QT_FACTS.map(f => '<li>' + t(f[0], f[1]) + '</li>').join('') + '</ul>',
+
+        '<h3 id="remapping">' + t('Remapping names', '이름 바꾸기 (remapping)') + '</h3>',
+        '<p class="sub">' + t('Rename the topics, services and actions of nodes without touching their code — ROS 2\'s <code>from:=to</code>.', '노드의 코드를 건드리지 않고 토픽·서비스·액션 이름을 바꿉니다 — ROS 2 의 <code>from:=to</code>.') + '</p>',
+        withCopy('<pre><code class="hljs language-cpp">' + RM_CODE + '</code></pre>', 'C++'),
+        '<ul class="facts">' + RM_FACTS.map(f => '<li>' + t(f[0], f[1]) + '</li>').join('') + '</ul>',
+        '<p class="sub">' + t('Which renaming to use:', '어느 이름 바꾸기를 쓸지:') + '</p>',
+        '<div class="card table"><table><tbody>' + RM_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + t(r[1][0], r[1][1]) + '</td></tr>').join('') + '</tbody></table></div>',
+
         '<h3>' + t('Parameters', '파라미터') + '</h3>',
         '<p class="sub">' + t('<code>declare_parameter&lt;T&gt;(name, default, [descriptor], validator, on_change)</code>. Every node answers <code>&lt;node&gt;/get_parameters</code>, <code>set_parameters</code>, <code>set_parameters_atomically</code>, <code>list_parameters</code> and <code>describe_parameters</code>, and each change goes out on <code>parameter_events</code>.', '<code>declare_parameter&lt;T&gt;(이름, 기본값, [설명자], 검사기, on_change)</code>. 모든 노드가 <code>&lt;node&gt;/get_parameters</code>, <code>set_parameters</code>, <code>set_parameters_atomically</code>, <code>list_parameters</code>, <code>describe_parameters</code> 에 답하고, 바뀔 때마다 <code>parameter_events</code> 로 알립니다.') + '</p>',
         '<div class="card table"><table><tbody>',
