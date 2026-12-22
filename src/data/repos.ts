@@ -149,7 +149,7 @@ export const START_META: PageMeta = {
 export const TOOLS_META: PageMeta = {
   path: '/tools',
   title: 'Tools — the srf command and the ROS 2 bridge',
-  description: 'Reach into srf robots from outside: the srf command for topics, services, discovery and MCAP recording (srf::bag), and ros2-bridge-srf to run srf next to ROS 2.',
+  description: 'Reach into srf robots from outside: the srf command for topics, services, the apps on the network and MCAP recording (srf::bag), and ros2-bridge-srf to run srf next to ROS 2.',
 };
 
 export const SIMULATOR_META: PageMeta = {

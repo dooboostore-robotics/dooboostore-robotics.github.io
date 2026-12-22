@@ -4,7 +4,7 @@ import { GlobalStyle } from '@/styles/GlobalStyle';
 import { TOOLS_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
-import { OUT_BAG_INFO, OUT_DISCOVER, OUT_ECHO, OUT_GRAPH, OUT_HZ, OUT_LIST } from './captures';
+import { OUT_AGRAPH, OUT_AINFO, OUT_ALIST, OUT_ARUN, OUT_BAG_INFO, OUT_ECHO, OUT_HZ, OUT_LIST, OUT_RELAY, OUT_TINFO } from './captures';
 
 // 도구 소개: 시뮬레이터 · 뷰어(web/Qt/터미널) · srf 명령 · 녹화(srf::bag).
 // 그림과 터미널 출력은 recycling-ws 시뮬레이터에 붙어서 실제로 받은 것 (assets/tools/, ./captures.ts).
@@ -20,15 +20,19 @@ const CLI: Array<{ id: string; label: string; cmd: string; out: string; note: [s
   { id: 'list', label: 'topic list', cmd: 'srf topic list --robot 127.0.0.1:9000', out: OUT_LIST, note: ['Every topic the robot has, with its ROS type name.', '로봇에 있는 모든 토픽과 ROS 타입 이름.'] },
   { id: 'hz', label: 'topic hz', cmd: 'srf topic hz scan --robot 127.0.0.1:9000', out: OUT_HZ, note: ['The receive rate, printed every second.', '받는 빈도를 1 초마다.'] },
   { id: 'echo', label: 'topic echo', cmd: 'srf topic echo odom --robot 127.0.0.1:9000', out: OUT_ECHO, note: ['Prints messages as they arrive. Echo rosout to watch the robot\'s log from a PC without SSH.', '오는 대로 출력합니다. rosout 을 echo 하면 SSH 없이 PC 에서 로봇 로그를 봅니다.'] },
-  { id: 'discover', label: 'discover', cmd: 'srf discover --seconds 3', out: OUT_DISCOVER, note: ['srf apps on the same network (UDP announce). --robot auto attaches to the only one found.', '같은 네트워크의 srf 앱(UDP 알림). 하나뿐이면 --robot auto 로 붙습니다.'] },
-  { id: 'graph', label: 'graph', cmd: 'srf graph --robot 127.0.0.1:9000', out: OUT_GRAPH, note: ['Every app reachable from one address: who connects to whom, round-trip time and rates per link, which app publishes each topic. Here the simulator and the web viewer watching it.', '주소 하나로 닿는 모든 앱: 누가 누구에 붙었는지, 연결마다 왕복 지연·속도, 토픽마다 내는 앱. 여기서는 시뮬레이터와 그것을 보는 웹 뷰어.'] },
+  { id: 'tinfo', label: 'topic info -v', cmd: 'srf topic info -v camera/depth/color/points --robot 127.0.0.1:9000', out: OUT_TINFO, note: ["Type, and every publisher and subscription over all linked apps, in the order of ros2 topic info -v: node, app, QoS (including lifespan and deadline). A subscription also shows what it received and dropped.", "타입, 이어진 모든 앱의 발행자·구독자를 ros2 topic info -v 순서로: 노드, 앱, QoS(lifespan·deadline 포함). 구독자는 받은 것과 버린 것도 보여 줍니다."] },
+  { id: 'relay', label: 'topic relay', cmd: 'srf topic relay camera/depth/color/points points_copy --robot 127.0.0.1:9000', out: OUT_RELAY, note: ["Publishes a running topic again under another name, with the same type and QoS (like topic_tools relay). Ctrl+C prints the count. For big topics, remap the name instead; it costs nothing.", "돌고 있는 토픽을 같은 타입·QoS 로 다른 이름에 다시 냅니다(topic_tools relay 처럼). Ctrl+C 로 끝내면 개수를 찍습니다. 큰 토픽은 이름 바꾸기(remapping)가 비용이 없습니다."] },
+  { id: 'alist', label: 'app list', cmd: 'srf app list --robot 127.0.0.1:9000', out: OUT_ALIST, note: ["The apps on the network and the ones behind them. Without --robot it listens for announcements and attaches to every app it finds. Pick one with name, name#id or '#id'.", "네트워크의 앱과 그 너머의 앱. --robot 이 없으면 알림을 듣고 찾은 앱 모두에 붙습니다. 앱은 이름, 이름#id, '#id' 로 고릅니다."] },
+  { id: 'ainfo', label: 'app info', cmd: 'srf app info router --robot 127.0.0.1:9000', out: OUT_AINFO, note: ["One app in the order of ros2 node info, with the QoS of each topic, then what srf adds: links with round trip and rates, clock offsets, relay.", "앱 하나를 ros2 node info 순서로, 토픽마다 QoS 와 함께. srf 가 더하는 것: 연결의 왕복 지연·속도, 시계 차이, relay."] },
+  { id: 'agraph', label: 'app graph', cmd: 'srf app graph --robot 127.0.0.1:9000', out: OUT_AGRAPH, note: ["Every app reachable from one address as a tree (server = parent), with round-trip time and rates per link, which app publishes each topic and who owns each service. Here a router and a recording played into it.", "주소 하나로 닿는 모든 앱을 트리(서버 = 부모)로: 연결마다 왕복 지연·속도, 토픽마다 내는 앱, 서비스마다 주인. 여기서는 라우터와 거기에 튼 녹화."] },
+  { id: 'arun', label: 'app run router', cmd: 'srf app run router --port 9000 --relay-filter viz', out: OUT_ARUN, note: ["An app with no nodes that only joins the apps connecting to it. Robots and viewers connect to it instead of to each other. Without --relay-filter everything passes, so one robot's cmd_vel can drive the others.", "노드 없이 붙은 앱들만 이어 주는 앱. 로봇과 뷰어가 서로 말고 이쪽에 붙습니다. --relay-filter 가 없으면 모두 통과해 한 로봇의 cmd_vel 이 다른 로봇을 몰 수 있습니다."] },
   { id: 'bag', label: 'bag record + info', cmd: 'srf bag record scan odom tf -o run1.mcap --robot 127.0.0.1:9000\nsrf bag info run1.mcap', out: OUT_BAG_INFO, note: ['Six seconds of driving, recorded and summarized: count, rate, size and gaps per topic.', '6 초 주행을 녹화하고 요약: 토픽마다 개수·빈도·크기·끊김.'] },
 ];
 
 const BAG: Array<{ id: string; icon: string; name: [string, string]; cmd: string; text: [string, string] }> = [
   { id: 'record', icon: 'fa-circle-dot', name: ['record', '녹화'], cmd: 'srf bag record -a -o run1.mcap --robot 192.168.0.10:9000', text: ['All topics (-a) or the ones you name, into a standard MCAP file.', '모든 토픽(-a) 또는 고른 토픽을 표준 MCAP 파일로.'] },
   { id: 'info', icon: 'fa-list', name: ['info', '요약'], cmd: 'srf bag info run1.mcap', text: ['Duration, message counts, rates, sizes and gaps per topic.', '길이, 토픽마다 메시지 수·빈도·크기·끊김.'] },
-  { id: 'play', icon: 'fa-play', name: ['play', '재생'], cmd: 'srf bag play run1.mcap --robot 127.0.0.1:9000', text: ['Publishes the recording back to a robot or the simulator — replay a run to debug a node.', '녹화를 로봇이나 시뮬레이터에 다시 발행합니다 — 한 번의 주행을 되풀이해 노드를 고칩니다.'] },
+  { id: 'play', icon: 'fa-play', name: ['play', '재생'], cmd: 'srf bag play run1.mcap --robot 127.0.0.1:9000', text: ['Publishes the recording back to a robot or the simulator — replay a run to debug a node. --remap old:=new publishes topics under other names; QoS lifespan and deadline are kept.', '녹화를 로봇이나 시뮬레이터에 다시 발행합니다 — 한 번의 주행을 되풀이해 노드를 고칩니다. --remap old:=new 는 토픽을 다른 이름으로 내고, QoS 의 lifespan·deadline 은 녹화에 남습니다.'] },
   { id: 'export', icon: 'fa-file-export', name: ['export', '내보내기'], cmd: 'srf bag export run1.mcap --format csv -o out/', text: ['To jsonl, csv or foxglove JSON — for notebooks and spreadsheets.', 'jsonl, csv, foxglove JSON 으로 — 노트북·스프레드시트용.'] },
   { id: 'report', icon: 'fa-chart-line', name: ['report', '리포트'], cmd: 'srf bag report run1.mcap -o report.html', text: ['One HTML summary of the run to share.', '공유할 HTML 요약 하나.'] },
 ];
@@ -143,7 +147,7 @@ export default (w: Window) => {
 
         '<section id="cli"><div class="kicker">srf</div>',
         '<h2>' + t('The srf command.', 'srf 명령.') + '</h2>',
-        '<p class="sub">' + t('One executable to watch, call and record a robot from outside — like <code>ros2 topic</code> and <code>ros2 bag</code>. Press a command; the output is what it printed against the recycling simulator.', '밖에서 로봇을 보고, 부르고, 기록하는 실행 파일 하나 — <code>ros2 topic</code>·<code>ros2 bag</code> 같은. 명령을 눌러 보세요. 출력은 재활용 시뮬레이터에 대고 실제로 찍힌 것입니다.') + '</p>',
+        '<p class="sub">' + t('One executable to watch, call and record a robot from outside — like <code>ros2 topic</code> and <code>ros2 bag</code>. Press a command; the output is what it printed, against the recycling simulator or, for the app commands, a router with a recording played into it.', '밖에서 로봇을 보고, 부르고, 기록하는 실행 파일 하나 — <code>ros2 topic</code>·<code>ros2 bag</code> 같은. 명령을 눌러 보세요. 출력은 재활용 시뮬레이터에 — app 명령은 녹화를 튼 라우터에 — 대고 실제로 찍힌 것입니다.') + '</p>',
         '<div class="chips">' + cliBtns + '</div>',
         '<div class="term-wrap cp-dark"><div class="term-bar"><b>srf</b>' + COPY_BTN.replace('data-cp', 'data-cp-term') + '</div><pre class="term" data-term><span class="pr">$ </span>' + esc(first.cmd) + '\n' + esc(first.out) + '\n<span class="pr">$ </span><span class="cur"></span></pre></div>',
         cliNotes,
