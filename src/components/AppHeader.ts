@@ -30,15 +30,15 @@ export default (w: Window) => {
                 app-header * {
                     box-sizing: border-box;
                 }
-                app-header .nav { max-width: 1200px; margin: 0 auto; height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; box-sizing: border-box; }
+                app-header .nav { max-width: 1360px; margin: 0 auto; height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 32px; box-sizing: border-box; }
                 app-header .actions { display: flex; align-items: center; }
-                app-header .logo-container { display: flex; align-items: center; gap: 12px; cursor: pointer; text-decoration: none; }
+                app-header .logo-container { flex: none; display: flex; align-items: center; gap: 12px; cursor: pointer; text-decoration: none; }
                 app-header .logo-img { height: 40px; width: auto;  }
                 app-header .logo-text { font-size: 20px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.02em; display: flex; align-items: center; }
                 app-header .brand-name { color: var(--text-strong); transition: 0.3s; }
                 app-header .brand-name .dim { color: var(--accent-text); font-weight: 700; }
 
-                app-header .links { display: flex; gap: 32px; font-weight: 600; color: var(--muted); align-self: stretch; }
+                app-header .links { display: flex; gap: 24px; font-weight: 600; color: var(--muted); align-self: stretch; }
                 app-header .links span { cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; position: relative; }
                 app-header .links span:hover { color: var(--text-strong); }
                 app-header .links span.active { color: var(--text-strong); }
@@ -89,7 +89,7 @@ export default (w: Window) => {
                 app-header .lang-opt:hover { color: var(--text-strong); background: var(--surface-2); }
                 app-header .lang-opt.active { color: var(--text-strong); }
 
-                @media (max-width: 1024px) {
+                @media (max-width: 1180px) {
                     app-header .links { gap: 28px; }
                     app-header .links span { font-size: 0; }
                     app-header .links i { font-size: 22px; margin-right: 0; }
