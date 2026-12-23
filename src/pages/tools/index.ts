@@ -151,7 +151,7 @@ export default (w: Window) => {
         '<div class="chips">' + cliBtns + '</div>',
         '<div class="term-wrap cp-dark"><div class="term-bar"><b>srf</b>' + COPY_BTN.replace('data-cp', 'data-cp-term') + '</div><pre class="term" data-term><span class="pr">$ </span>' + esc(first.cmd) + '\n' + esc(first.out) + '\n<span class="pr">$ </span><span class="cur"></span></pre></div>',
         cliNotes,
-        '<p class="small">' + t('<code>--robot</code> defaults to <code>$SRF_ROBOT</code>, else <code>127.0.0.1:9000</code>. <code>--token</code> for robots that require authentication.', '<code>--robot</code> 기본값은 <code>$SRF_ROBOT</code>, 없으면 <code>127.0.0.1:9000</code>. 인증이 필요한 로봇은 <code>--token</code>.') + '</p></section>',
+        '<p class="small">' + t('<code>--robot</code> defaults to <code>$SRF_ROBOT</code>, else <code>127.0.0.1:9000</code>. <code>--token-file FILE</code> for robots that require authentication (no <code>--token</code>, so no one else can read it).', '<code>--robot</code> 기본값은 <code>$SRF_ROBOT</code>, 없으면 <code>127.0.0.1:9000</code>. 인증이 필요한 로봇은 <code>--token-file FILE</code>(다른 사용자가 읽을 수 없도록 <code>--token</code> 은 없습니다).') + '</p></section>',
 
         '<section id="bag"><div class="kicker">srf::bag</div>',
         '<h2>' + t('Record a run, replay it later.', '주행을 기록하고, 나중에 다시.') + '</h2>',
