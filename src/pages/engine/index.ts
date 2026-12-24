@@ -1,6 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onDisconnected, onInitialize } from '@dooboostore/simple-web-component';
 import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { ENGINE_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
@@ -1291,12 +1292,11 @@ export default (w: Window) => {
         '</div>').join('');
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
-        '<style>', GlobalStyle, STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-engine</div>',
         '<h1>' + t('The core: nodes that talk.', '코어: 서로 말하는 노드들.') + '</h1>',
-        '<p class="lead" lang="en">srf-engine is the small C++20 library every srf robot is built on — standard library and pthread only. A robot is a set of <b>nodes</b>; they talk through <b>topics</b>, <b>services</b> and <b>actions</b>, are tuned with <b>parameters</b> and woken by <b>timers</b>. The same code runs in one process, across processes and machines, and in the simulator.</p>',
-        '<p class="lead" lang="ko">srf-engine 은 모든 srf 로봇의 바탕이 되는 작은 C++20 라이브러리입니다 — 표준 라이브러리와 pthread 만 씁니다. 로봇은 <b>노드</b>들의 모음이고, 노드는 <b>토픽</b>·<b>서비스</b>·<b>액션</b>으로 말하고, <b>파라미터</b>로 조정되고, <b>타이머</b>로 깨어납니다. 같은 코드가 한 프로세스에서도, 여러 프로세스·머신에 걸쳐서도, 시뮬레이터에서도 돕니다.</p>',
+        '<p class="lead">' + t('A small C++20 library under every srf robot. The same code runs in one process, across machines, or in the simulator.', '모든 srf 로봇의 바탕이 되는 작은 C++20 라이브러리. 같은 코드가 한 프로세스에서도, 여러 머신에서도, 시뮬레이터에서도 돕니다.') + '</p>',
         '<div class="cta-row"><div class="btn primary" data-path="/package/srf-engine"><i class="fa-solid fa-book-open"></i>' + t('Read the README', 'README 읽기') + '</div>',
         '<a class="btn" href="' + repoUrl('srf-engine') + '/blob/main/docs/README.md" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>' + t('Engine guide', '엔진 가이드') + '</a></div>',
 

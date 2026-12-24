@@ -1,6 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
 import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { VIZ_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
@@ -19,8 +20,8 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; shots: 
   {
     id: 'web', icon: 'fa-globe', name: ['Web', '웹'],
     shots: [
-      { id: 'web-2d', label: ['2D map', '2D 지도'], img: '/assets/tools/web-2d.jpg', alt: 'web viewer, 2D map: four simulated TurtleBots with their planned paths in an arena, goals G1 to G4 and the Fleet panel' },
       { id: 'web-3d', label: ['3D', '3D'], img: '/assets/tools/web-3d.jpg', alt: 'web viewer, 3D view: the arena as a colored point cloud with the robots and their names' },
+      { id: 'web-2d', label: ['2D map', '2D 지도'], img: '/assets/tools/web-2d.jpg', alt: 'web viewer, 2D map: four simulated TurtleBots with their planned paths in an arena, goals G1 to G4 and the Fleet panel' },
       { id: 'web-targets', label: ['Targets', '대상 선택'], img: '/assets/tools/web-targets.jpg', alt: 'web viewer, the header target picker: tick the robots that receive commands and star the reference one' },
       { id: 'web-diag', label: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', alt: 'web viewer, diagnostics panel listing every node of the reference robot as OK' },
       { id: 'web-apps', label: ['Apps', '앱'], img: '/assets/tools/web-apps.jpg', alt: 'web viewer, Apps tab with a card per app, per-link round-trip time, rates, queue and drops, and target and reference buttons' },
@@ -128,11 +129,11 @@ export default (w: Window) => {
           '<div><ul>' + v.points.map(([en, ko]) => li(en, ko)).join('') + '</ul>' + cmd(v.run) + '</div></div></div>';
       }).join('');
       return [
-        '<style>', GlobalStyle, STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-viz</div>',
         '<h1>' + t('Three viewers, one robot or many.', '뷰어 셋, 로봇은 몇 대든.') + '</h1>',
-        '<p class="lead">' + t('The viewers attach to a robot or the simulator over the network and draw only what the robot publishes — in a browser, in a desktop window, or in a terminal. Every panel and every map layer is a plugin of the library that owns the data.', '뷰어는 네트워크로 로봇이나 시뮬레이터에 붙어서 로봇이 발행하는 것만 그립니다 — 브라우저에서, 데스크톱 창에서, 터미널에서. 모든 패널과 지도 층은 그 데이터를 가진 라이브러리의 플러그인입니다.') + '</p>',
+        '<p class="lead">' + t('In a browser, a desktop window or a terminal. It draws exactly what the robot publishes.', '브라우저에서, 데스크톱 창에서, 터미널에서. 로봇이 내보내는 것을 그대로 그립니다.') + '</p>',
         '<section id="viewers"><div class="tabs">' + viewerTabs + '</div>' + viewerPanes + '</section>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-viz') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-viz</a>' +
         '<span class="btn" data-path="/package/srf-viz"><i class="fa-solid fa-book-open"></i>README</span>' +

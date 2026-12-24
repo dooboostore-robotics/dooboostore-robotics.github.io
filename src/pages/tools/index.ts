@@ -1,6 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
 import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { TOOLS_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
@@ -137,7 +138,7 @@ export default (w: Window) => {
       const bagPanes = BAG.map((b, i) => '<div class="bpane' + (i === 0 ? ' on' : '') + '" data-group="bag" data-show="' + b.id + '"><p>' + t(b.text[0], b.text[1]) + '</p>' + cmd(b.cmd) + '</div>').join('');
 
       return [
-        '<style>', GlobalStyle, STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">' + t('Tools', '도구') + '</div>',
         '<h1>' + t('Reach in from outside.', '바깥에서 들여다보기.') + '</h1>',

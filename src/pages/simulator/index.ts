@@ -1,6 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
 import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { SIMULATOR_META, SITE_URL, repoUrl } from '@/data/repos';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
@@ -185,20 +186,20 @@ export default (w: Window) => {
         ['robots', 'fa-gear', 'Robots', '로봇'], ['worlds', 'fa-earth-asia', 'Worlds', '월드'], ['objects', 'fa-couch', 'Objects', '물건'], ['textures', 'fa-swatchbook', 'Textures', '텍스처'], ['views', 'fa-eye', 'Truth view', '진실 화면'], ['yours', 'fa-code', 'Your own', '내 것'],
       ];
       const stats: Array<[string, string, string]> = [
-        ['70', 'kinds of objects', '가지 물건'], ['89', 'textures', '장의 텍스처'], ['MuJoCo 3.3', 'rigid-body physics', '강체 물리'], ['100 Hz', 'default step', '기본 계산 주기'], ['200×', 'fastest pace', '가장 빠른 속도'], ['1 : 1', 'robot to App', '로봇 : App'],
+        ['70', 'kinds of objects', '가지 물건'], ['89', 'textures', '장의 텍스처'], ['200×', 'fastest pace', '가장 빠른 속도'],
       ];
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
-        '<style>', GlobalStyle, STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-simulator</div>',
         '<h1>' + t('A world to run the real robot in.', '진짜 로봇 코드를 돌리는 작은 세상.') + '</h1>',
-        '<p class="lead">' + t('srf-simulator runs the same robot stack as the real robot — same topics, same nodes, same viewers — against a MuJoCo world. Several robots share one world and each is its own App. Hardware shows up as plugins. The world comes with furniture, cans, cartons, bins and acrylic walls that are made to look used.', 'srf-simulator 는 실제 로봇과 같은 로봇 스택 — 같은 토픽, 같은 노드, 같은 뷰어 — 을 MuJoCo 월드에 붙여 돌립니다. 로봇 여러 대가 한 월드를 나눠 쓰고, 로봇마다 App 이 하나입니다. 하드웨어는 플러그인으로 붙고, 월드에는 쓴 티가 나게 만든 가구 · 캔 · 우유갑 · 수거함 · 아크릴 벽이 들어 있습니다.') + '</p>',
-        '<div class="jump">' + jump.map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
+        '<p class="lead">' + t('The code you run here is the code the real robot runs. Same topics, same nodes, same viewers.', '여기서 돌린 코드가 그대로 실물에서 돕니다. 토픽도, 노드도, 뷰어도 같습니다.') + '</p>',
 
         '<div class="hero"><div class="chips">' + SHOTS.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' +
         SHOTS.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('') + '</div>',
         '<div class="stats">' + stats.map(([n, en, ko]) => '<div class="stat"><b>' + n + '</b><span>' + t(en, ko) + '</span></div>').join('') + '</div>',
+        '<div class="jump">' + jump.map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
 
         '<section id="physics"><div class="kicker">MuJoCo</div>',
         '<h2>' + t('Real contacts, not a drawing.', '그림이 아니라 진짜 접촉.') + '</h2>',

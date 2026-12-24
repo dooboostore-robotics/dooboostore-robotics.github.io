@@ -3,6 +3,7 @@ import { Router } from '@dooboostore/core-web';
 import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { START_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { ROAD, WORRIES_STYLE, worriesHtml } from '@/data/worries';
@@ -94,14 +95,13 @@ export default (w: Window) => {
     render() {
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
-        '<style>', GlobalStyle, STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">' + t('Quick start', '퀵 스타트') + '</div>',
         '<h1>' + t('A robot moving on your screen, in four steps.', '화면 속 로봇이 움직이기까지, 네 단계.') + '</h1>',
         '<p class="lead">' + t('No robot needed. Build the recycling robot from srf-examples and run it in the simulator — the same code that runs on the real TurtleBot3. Then make a robot of your own.', '로봇이 없어도 됩니다. srf-examples 의 재활용 로봇을 빌드해서 시뮬레이터에서 돌려 보세요 — 실제 TurtleBot3 에서 도는 것과 같은 코드입니다. 그다음 내 로봇을 만듭니다.') + '</p>',
 
-        '<div class="hero-shots"><img src="/assets/tools/sim.jpg" alt="the recycling-ws simulator" loading="lazy"><img src="/assets/tools/start-web.jpg" alt="the web viewer attached to the simulator" loading="lazy"></div>',
-        '<p class="cap">' + t('What you will see: the simulator (left) and the web viewer (right).', '보게 될 화면: 시뮬레이터(왼쪽)와 웹 뷰어(오른쪽).') + '</p>',
+        '<div class="hero"><img src="/assets/tools/sim.jpg" alt="the recycling-ws simulator"></div>',
 
         '<section><h2 class="st">' + t('0. Before you start', '0. 시작 전에') + '</h2>',
         '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on macOS (Apple Clang 21), Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15).', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. macOS(Apple Clang 21), Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다.') + '</p>',
@@ -146,8 +146,6 @@ const STYLE = [
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
   'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.08; }',
   '.lead { font-size: 18px; line-height: 1.7; max-width: 820px; margin: 0; }',
-  '.hero-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; }',
-  '.hero-shots img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); display: block; }',
   '.cap { font-size: 13px; color: var(--muted); margin: 10px 0 0; }',
   'section { padding-top: 56px; }',
   '.st { font-size: 22px; font-weight: 700; color: var(--text-strong); margin: 0 0 8px; }',
@@ -169,6 +167,7 @@ const STYLE = [
   '.next { display: flex; flex-wrap: wrap; gap: 10px; }',
   '.btn { padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: var(--shadow); }',
   '.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
+  '.hero img { display: block; width: 100%; }',
   WORRIES_STYLE,
   '.road { padding-top: 110px; } .road h2 { margin: 0 0 36px; color: var(--text-strong); font-size: clamp(30px, 4vw, 48px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }',
   '.starter { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: start; padding: 30px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }',
@@ -178,6 +177,6 @@ const STYLE = [
   '.starter ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }',
   '.starter li { display: flex; gap: 10px; align-items: baseline; font-size: 14.5px; line-height: 1.55; }',
   '.starter li i { color: var(--accent-text); }',
-  '@media (max-width: 860px) { .two, .starter, .hero-shots { grid-template-columns: 1fr; } }',
+  '@media (max-width: 860px) { .two, .starter { grid-template-columns: 1fr; } }',
   '@media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 34px; letter-spacing: -0.02em; } .step { grid-template-columns: 1fr; gap: 10px; } .starter { padding: 22px 18px; } }',
 ].join('\n');

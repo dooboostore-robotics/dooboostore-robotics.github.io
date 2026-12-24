@@ -4,6 +4,7 @@ import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
 import json from 'highlight.js/lib/languages/json';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { DATA_STUDIO_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
@@ -19,8 +20,8 @@ const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
 const code = (s: string, title: string, lang = 'bash') => withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hljs.highlight(s, { language: lang }).value + '</code></pre>', title);
 
 const SHOTS = [
-  { id: 'label', label: ['The labeler', '라벨러'], img: '/assets/tools/data-studio.jpg', alt: 'data-studio labeler on a simulator dataset: oriented boxes with front, back and top faces for a can, a crushed can and a cardboard box' },
   { id: 'boxes', label: ['Boxes on a photo', '사진 위의 상자'], img: '/assets/tools/data-studio-boxes.jpg', alt: 'oriented boxes drawn on a camera image' },
+  { id: 'label', label: ['The labeler', '라벨러'], img: '/assets/tools/data-studio.jpg', alt: 'data-studio labeler on a simulator dataset: oriented boxes with front, back and top faces for a can, a crushed can and a cardboard box' },
 ];
 
 const DRAFTERS: Array<[string, [string, string]]> = [
@@ -101,20 +102,20 @@ export default (w: Window) => {
         ['classes', 'fa-tags', 'Classes', '클래스'], ['export', 'fa-file-export', 'Export', '내보내기'], ['run', 'fa-terminal', 'Run it', '돌려 보기'], ['next', 'fa-road', 'Next', '앞으로'],
       ];
       const stats: Array<[string, string, string]> = [
-        ['4', 'drafters', '가지 초안 모델'], ['7860', 'local web app port', '로컬 웹앱 포트'], ['8 : 1 : 1', 'train : val : test, by step', '학습 : 검증 : 시험, 스텝 단위'], ['MIT', 'license', '라이선스'],
+        ['4', 'drafters', '가지 초안 모델'], ['8 : 1 : 1', 'train : val : test, by step', '학습 : 검증 : 시험, 스텝 단위'], ['MIT', 'license', '라이선스'],
       ];
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
-        '<style>', GlobalStyle, STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">data-studio</div>',
         '<h1>' + t('Make the data your robot learns from.', '로봇이 배울 데이터를 만드는 곳.') + '</h1>',
-        '<p class="lead">' + t('A model drafts the boxes, a person corrects them and marks the image reviewed, and the reviewed images are exported as a train / val / test dataset. It is a small local web app — a Python standard-library server and one HTML page — that works with any robot and any camera.', '모델이 상자를 초안으로 그리고, 사람이 고쳐서 검토 끝으로 표시하면, 검토한 이미지가 학습 · 검증 · 시험 데이터셋으로 나갑니다. 파이썬 표준 라이브러리 서버와 HTML 한 장으로 된 작은 로컬 웹앱이고, 어떤 로봇 · 어떤 카메라와도 씁니다.') + '</p>',
-        '<div class="jump">' + jump.map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
+        '<p class="lead">' + t('A model draws the boxes first. You only correct them, and a training set comes out.', '모델이 먼저 상자를 그립니다. 고쳐 주기만 하면 학습 데이터가 나옵니다.') + '</p>',
 
         '<div class="hero"><div class="chips">' + SHOTS.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' +
         SHOTS.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('') + '</div>',
         '<div class="stats">' + stats.map(([n, en, ko]) => '<div class="stat"><b>' + n + '</b><span>' + t(en, ko) + '</span></div>').join('') + '</div>',
+        '<div class="jump">' + jump.map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
 
         '<section id="flow"><div class="kicker">' + t('Workflow', '작업 순서') + '</div>',
         '<h2>' + t('Label once, copy forward, review fast.', '한 번 라벨링하고, 다음 장으로 복사하고, 빠르게 검토.') + '</h2>',

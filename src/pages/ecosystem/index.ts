@@ -1,6 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
 import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { ECOSYSTEM_META, REPO_GROUPS, SITE_URL, type Repo } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { LIBS, WORRIES_STYLE, worriesHtml } from '@/data/worries';
@@ -76,12 +77,13 @@ export default (w: Window) => {
         .repo code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
         .go { display: none; }
         @media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -0.02em; } .group { grid-template-columns: 1fr; gap: 12px; } h2 { padding: 0 0 8px; } .repo, .repo.wide .txt { grid-template-columns: 1fr; } }
+        ${PageStyle}
       </style>
       <div class="wrap">
         <div class="kicker">${t('Ecosystem', '생태계')}</div>
         <h1>${t('Everything around srf.', 'srf 를 둘러싼 모든 것.')}</h1>
-        <p class="lead" lang="en">A small core, and separate repositories for everything you attach to it — TF, localization and SLAM, maps, a scheduler, a system agent, viewers, the simulator, navigation and arm planning, 3D reconstruction from point clouds, the ROS 2 bridge, hardware drivers, a studio for robot learning data and example robots. Each driver is one node to create; swap it for a simulator stand-in and the rest of the robot doesn't change.</p>
-        <p class="lead" lang="ko">작은 코어, 그리고 거기에 붙이는 것마다 따로인 저장소 — TF·위치 추정·SLAM, 지도, 스케줄러, 시스템 에이전트, 뷰어, 시뮬레이터, 주행·팔, 포인트 클라우드 3D 재구성, ROS 2 브리지, 하드웨어 드라이버, 로봇 학습 데이터 스튜디오, 예제 로봇. 드라이버는 만들 노드 하나이고, 시뮬레이터 대역으로 바꿔 끼워도 로봇의 나머지는 그대로입니다.</p>
+        <p class="lead" lang="en">A small core, and a separate repository for everything you attach to it. Take only what you need.</p>
+        <p class="lead" lang="ko">작은 코어 하나, 그리고 붙이는 것마다 따로인 저장소. 필요한 것만 가져가세요.</p>
         ${worriesHtml(LIBS)}
         ${REPO_GROUPS.map(g => `<section class="group"><h2>${t(g.en, g.ko)}</h2><div>${g.repos.map(card).join('')}</div></section>`).join('')}
       </div>

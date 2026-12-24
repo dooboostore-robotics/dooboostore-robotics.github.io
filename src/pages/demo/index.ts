@@ -1,6 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
 import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { PageStyle } from '@/styles/PageStyle';
 import { DEMO_META, SITE_URL } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { copyFrom } from '@/utils/copy';
@@ -59,11 +60,11 @@ export default (w: Window) => {
     @onConnectedBodyShadow
     render() {
       return [
-        '<style>', GlobalStyle, STYLE, SHOWCASE_STYLE, '</style>',
+        '<style>', GlobalStyle, STYLE, SHOWCASE_STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">' + t('Demo', '데모') + '</div>',
         '<h1>' + t('Drive a robot in your browser. Or fly a drone.', '브라우저에서 로봇을 몰아 보세요. 드론도 날려 보세요.') + '</h1>',
-        '<p class="lead">' + t('Left is the simulator: the world as it really is, with textures. Right is the viewer: only what the robot has measured, with its lidar and a depth camera, as a 2D map and a coloured 3D point map. Drive into the dark and watch the map fill in, or click a spot and let it plan a path there. The drone has no lidar, only the camera: it builds both maps from depth points.', '왼쪽은 시뮬레이터, 텍스처가 입혀진 진짜 세상입니다. 오른쪽은 뷰어, 로봇이 라이다와 깊이 카메라로 잰 것만 2D 지도와 색 있는 3D 점 지도로 보입니다. 어두운 곳으로 몰면 지도가 채워지고, 지도를 누르면 경로를 짜서 그곳으로 갑니다. 드론은 라이다 없이 카메라만으로 두 지도를 만듭니다.') + '</p>',
+        '<p class="lead">' + t('Left is the real world, right is what the robot has seen. Drive into the dark and the map fills in.', '왼쪽은 진짜 세상, 오른쪽은 로봇이 본 세상. 어두운 곳으로 몰면 지도가 채워집니다.') + '</p>',
         '<srf-sim-demo mode="full" scene="room"></srf-sim-demo>',
         '<div class="two">',
         '<div><h2 class="st">' + t('What you are looking at', '보고 있는 것') + '</h2><ul>',
