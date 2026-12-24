@@ -1417,7 +1417,7 @@ const STYLE = [
   'code { overflow-wrap: anywhere; background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
   '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
-  'h1 { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
+  'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
   'h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
   '.lead { font-size: 18px; line-height: 1.7; max-width: 820px; margin: 0; }',
   '.sub { font-size: 16px; line-height: 1.7; max-width: 820px; margin: 0 0 20px; }',

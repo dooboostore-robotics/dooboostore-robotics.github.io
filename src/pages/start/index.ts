@@ -144,7 +144,7 @@ const STYLE = [
   'a { color: var(--accent-text); }',
   '.wrap { max-width: 1100px; margin: 0 auto; padding: 80px 40px 100px; }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
-  'h1 { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.08; }',
+  'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.08; }',
   '.lead { font-size: 18px; line-height: 1.7; max-width: 820px; margin: 0; }',
   '.hero-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 32px; }',
   '.hero-shots img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); display: block; }',

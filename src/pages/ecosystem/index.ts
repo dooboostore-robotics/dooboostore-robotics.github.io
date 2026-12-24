@@ -57,7 +57,7 @@ export default (w: Window) => {
         :host { display: block; background: var(--bg); color: var(--text); font-family: 'Pretendard', sans-serif; }
         .wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; word-break: keep-all; }
         .kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }
-        h1 { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }
+        h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }
         .lead { font-size: 18px; color: var(--text); line-height: 1.7; max-width: 760px; margin: 0 0 40px; }
         .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 40px; padding: 56px 0 0; }
         h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--text-strong); margin: 0; padding-top: 22px; }
