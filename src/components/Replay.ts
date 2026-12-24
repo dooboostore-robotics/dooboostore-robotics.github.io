@@ -2,6 +2,7 @@ import { GlobalStyle } from '@/styles/GlobalStyle';
 
 // 학습 · 트윈 페이지의 영상과, 영상 시각에 맞춰 바뀌는 숫자. 움직임은 srf-examples 에서 돌린 자취 그대로이고 (2026-12-24), 로봇은 그 로봇의 메시다.
 //   kind="rooms"  시험 방 500 개, 배우기 전 · 11 분 · 66 분      kind="one"  그 가운데 한 방 (150 번)을 세 정책으로      kind="twin"  로봇 8 대의 굽은 길 (가까이 보이는 것은 7 번째)
+//   kind="scan"  진짜 방을 카메라를 들고 걸은 기록 (뷰어 페이지, 2026-12-23): 0.4 초부터 9.4 초 동안 128.5 초를 보인다
 // 아래 두 배열은 영상과 한 벌이다: 0.1 초마다 도착한 로봇 수 · [짐작, 트윈] 이 어긋난 mm. 영상을 다시 만들면 같이 바꾼다.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 const ARRIVED = [0,0,0,0,0,0,0,1,1,2,2,2,2,2,2,2,3,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,2,0,0,0,1,4,7,17,29,49,84,111,158,186,208,241,276,296,309,323,334,352,364,377,388,390,394,399,405,407,413,416,418,418,421,421,423,424,424,425,425,425,424,391,82,0,0,0,4,17,50,114,195,272,342,390,429,454,467,471,476,479,481,481,481,481,482,482,482,482,483,483,483,483,483,483,483,483,484,484,484,484,484,484,484,484,484,484,484,484,484,484,484,484,484,484,484];
@@ -11,7 +12,7 @@ const STARTS = [0, 4.4, 8.8], DONE = [10, 10, 5.2]; // rooms: 단계가 시작�
 const tt = (en: string, ko: string) => '<span lang="en">' + en + '</span><span lang="ko">' + ko + '</span>';
 const STAGES = [tt('Before', '배우기 전'), tt('11 minutes', '11분'), tt('66 minutes', '66분')];
 const ENDS = [tt('ran out of time', '시간 초과'), tt('ran out of time', '시간 초과'), tt('arrived', '도착')];
-const LABEL: Record<string, string> = { rooms: '500 simulated robots, one per room. Rooms turn green when the robot arrives.', one: 'The same room driven by three stages of training', twin: 'A robot, the guessed simulator drifting away from it, and the calibrated twin staying on it' };
+const LABEL: Record<string, string> = { rooms: '500 simulated robots, one per room. Rooms turn green when the robot arrives.', one: 'The same room driven by three stages of training', scan: 'A real room appearing as a 3D map while a person walks through it with a camera', twin: 'A robot, the guessed simulator drifting away from it, and the calibrated twin staying on it' };
 
 export default (w: Window) => {
   const tagName = 'srf-replay';
@@ -21,18 +22,20 @@ export default (w: Window) => {
     private stop?: () => void;
 
     connectedCallback() {
-      const kind = this.getAttribute('kind') ?? 'rooms', root = this.shadowRoot ?? this.attachShadow({ mode: 'open' }), src = '/assets/learn/' + kind;
+      const kind = this.getAttribute('kind') ?? 'rooms', root = this.shadowRoot ?? this.attachShadow({ mode: 'open' }), src = (kind === 'scan' ? '/assets/viz/' : '/assets/learn/') + kind;
       const still = !!w.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       root.innerHTML = '<style>' + GlobalStyle + STYLE + '</style><div class="' + kind + '"><video muted loop playsinline preload="metadata" poster="' + src + (w.matchMedia?.('(max-width: 740px)').matches ? '-m' : '') + '.jpg"' + (still ? ' controls' : '') + ' aria-label="' + LABEL[kind] + '">' +
         '<source media="(max-width: 740px)" src="' + src + '-m.mp4" type="video/mp4"><source src="' + src + '.mp4" type="video/mp4"></video>' +
         (kind === 'one' ? '<div class="names">' + STAGES.map((s, i) => '<p>' + s + '<b class="' + (i === 2 ? 'a' : '') + '">' + ENDS[i] + '</b></p>').join('') + '</div>'
           : kind === 'twin' ? '<div class="now"><em><i></i>' + tt('Real', '진짜') + '</em><em class="b"><i></i>' + tt('Guessed', '짐작') + '<b></b></em><em class="a"><i></i>' + tt('Twin', '트윈') + '<b></b></em></div>'
+          : kind === 'scan' ? '<div class="now"><b></b><span>' + tt('seconds walked', '초 걸었습니다') + '</span></div>'
           : '<div class="now"><b></b><span>' + tt('of 500 arrived', '대 도착 · 500대 가운데') + '</span></div><div class="bar">' + STAGES.map(s => '<button>' + s + '</button>').join('') + '</div>') + '</div>';
       const video = root.querySelector('video') as HTMLVideoElement, bs = Array.from(root.querySelectorAll('b')) as HTMLElement[], buttons = Array.from(root.querySelectorAll('button')) as HTMLButtonElement[];
       const show = (t: number) => {
         const at = <T>(a: T[]) => a[Math.min(a.length - 1, Math.floor(t * 10))];
         if (kind === 'one') bs.forEach((b, i) => { b.style.opacity = t >= DONE[i] ? '1' : '0'; });
         else if (kind === 'twin') at(OFF).forEach((mm, i) => { bs[i].textContent = (i ? mm.toFixed(1) : mm) + ' mm'; });
+        else if (kind === 'scan') bs[0].textContent = String(Math.floor(128.5 * Math.min(1, Math.max(0, (t - 0.4) / 9.4))));
         else { bs[0].textContent = String(at(ARRIVED)); buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(t >= STARTS[i] && !(t >= STARTS[i + 1])))); }
       };
       show(99); // 영상이 돌기 전에는 포스터 (끝 장면) 의 숫자
@@ -58,10 +61,10 @@ export default (w: Window) => {
 
 const STYLE = [
   ':host { display: block; color: #f5f5f7; } div { position: relative; } video { display: block; width: 100%; object-fit: cover; }',
-  '.rooms video, .twin video { height: min(64vh, 50vw); -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }',
-  '.now { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: -84px; font-size: 19px; color: #d2d2d7; font-variant-numeric: tabular-nums; } .now b { font-weight: 600; } .rooms .now { align-items: baseline; } .rooms .now b { min-width: 3ch; text-align: right; font-size: 56px; line-height: 1; letter-spacing: -.02em; color: #fff; }',
+  '.rooms video, .twin video, .scan video { height: min(64vh, 50vw); -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }',
+  '.now { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: -84px; font-size: 19px; color: #d2d2d7; font-variant-numeric: tabular-nums; } .now b { font-weight: 600; } .rooms .now, .scan .now { align-items: baseline; } .rooms .now b, .scan .now b { min-width: 3ch; text-align: right; font-size: 56px; line-height: 1; letter-spacing: -.02em; color: #fff; }',
   '.twin .now { gap: 40px; } em { display: inline-flex; align-items: center; gap: 10px; font-style: normal; white-space: nowrap; } i { width: 18px; height: 5px; border-radius: 3px; background: #f5f5f7; } .twin b { min-width: 4.2ch; font-size: 40px; line-height: 1; letter-spacing: -.02em; } em.b b { color: #ff8f78; } em.b i { background: #ff8f78; } em.a b { color: #6fd6c2; } em.a i { background: #6fd6c2; }',
   '.bar { display: flex; justify-content: center; gap: 4px; width: fit-content; margin: 18px auto 0; padding: 4px; border-radius: 24px; background: #1d1d1f; } button { height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: none; color: #f5f5f7; font: 500 15px "Pretendard", sans-serif; cursor: pointer; white-space: nowrap; } button[aria-pressed="true"] { background: #6fd6c2; color: #04201b; } button:focus-visible { outline: 2px solid #6fd6c2; outline-offset: 2px; }',
   '.names { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 5.5%; text-align: center; } p { margin: 0; font-size: 21px; font-weight: 600; color: #f5f5f7; } p b { display: block; font-weight: 600; color: #a1a1a6; transition: opacity .3s; } p b.a { color: #6fd6c2; }',
-  '@media (max-width: 740px) { .rooms video, .twin video { height: min(56vh, 112vw); } .now { margin-top: -64px; font-size: 16px; } .rooms .now b { font-size: 44px; } .twin .now { gap: 14px; font-size: 14px; } em { gap: 5px; } i { width: 10px; } .twin b { font-size: 22px; } .names { position: absolute; inset: 0; display: block; padding: 0; } p { position: absolute; left: 0; right: 0; font-size: 17px; } p b { display: inline; margin-left: 10px; } p:nth-child(1) { bottom: 97.5%; } p:nth-child(2) { bottom: 65.2%; } p:nth-child(3) { bottom: 29.6%; } .one { max-width: 400px; margin: 0 auto; } }',
+  '@media (max-width: 740px) { .rooms video, .twin video, .scan video { height: min(56vh, 112vw); } .now { margin-top: -64px; font-size: 16px; } .rooms .now b, .scan .now b { font-size: 44px; } .twin .now { gap: 14px; font-size: 14px; } em { gap: 5px; } i { width: 10px; } .twin b { font-size: 22px; } .names { position: absolute; inset: 0; display: block; padding: 0; } p { position: absolute; left: 0; right: 0; font-size: 17px; } p b { display: inline; margin-left: 10px; } p:nth-child(1) { bottom: 97.5%; } p:nth-child(2) { bottom: 65.2%; } p:nth-child(3) { bottom: 29.6%; } .one { max-width: 400px; margin: 0 auto; } }',
 ].join('\n');

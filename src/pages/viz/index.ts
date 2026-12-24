@@ -130,11 +130,11 @@ export default (w: Window) => {
       }).join('');
       return [
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
-        '<div class="wrap">',
-        '<div class="kicker">srf-viz</div>',
-        '<h1>' + t('Three viewers, one robot or many.', '뷰어 셋, 로봇은 몇 대든.') + '</h1>',
-        '<p class="lead">' + t('In a browser, a desktop window or a terminal. It draws exactly what the robot publishes.', '브라우저에서, 데스크톱 창에서, 터미널에서. 로봇이 내보내는 것을 그대로 그립니다.') + '</p>',
-        '<section id="viewers"><div class="tabs">' + viewerTabs + '</div>' + viewerPanes + '</section>',
+        '<srf-replay kind="scan"></srf-replay><div class="wrap">',
+        '<h1>' + t('Walk for two minutes. See the whole room.', '2분 걸었더니, 방이 통째로.') + '</h1>',
+        '<p class="lead">' + t('Drawing floor plans by hand? Just carry a camera and walk. The 3D map fills in as you go.', '도면 그리느라 고생하셨죠. 카메라를 들고 걷기만 하세요. 3D 지도가 따라 채워집니다.') + '</p>',
+        '<p class="note">' + t('A real room, not a simulator: 128 s and 45 m on foot with a RealSense camera and a phone strapped to it, 23 December 2026. Played 14× faster. The surface was built from the recording afterwards, and gaps the camera missed (60% of the triangles) were filled from their surroundings.', '시뮬레이터가 아니라 진짜 방입니다. 휴대폰을 묶은 RealSense 카메라를 들고 128초 동안 45m를 걸었습니다(2026년 12월 23일). 14배속. 면은 녹화를 나중에 돌려 만들었고, 카메라가 못 본 틈(삼각형의 60%)은 주변을 보고 메웠습니다.') + '</p>',
+        '<section id="viewers"><h2>' + t('Three viewers, one robot or many.', '뷰어 셋, 로봇은 몇 대든.') + '</h2><div class="tabs">' + viewerTabs + '</div>' + viewerPanes + '</section>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-viz') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-viz</a>' +
         '<span class="btn" data-path="/package/srf-viz"><i class="fa-solid fa-book-open"></i>README</span>' +
         '<span class="btn" data-path="/demo"><i class="fa-solid fa-gamepad"></i>' + t('3D maps, SLAM and several robots', '3D 지도 · SLAM · 여러 대 조종') + '</span>' +
@@ -150,7 +150,7 @@ const STYLE = [
   ':host { display: block; background: var(--bg); color: var(--text); font-family: "Pretendard", sans-serif; word-break: keep-all; }',
   'b { color: var(--text-strong); }',
   'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; word-break: break-word; }',
-  '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
+  '.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 40px 100px; } .note { max-width: 760px; margin: -20px auto 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; text-wrap: balance; } #viewers h2 { text-align: center; }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
   'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
   'h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',

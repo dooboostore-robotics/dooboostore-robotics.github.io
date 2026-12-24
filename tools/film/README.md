@@ -1,6 +1,6 @@
-# 학습 · 트윈 영상 만들기
+# 학습 · 트윈 · 뷰어 영상 만들기
 
-`assets/learn/` 의 영상을 다시 뽑는 코드. 움직임은 실제로 돌린 기록이고 로봇은 URDF 의 모델이다.
+`assets/learn/` · `assets/viz/` 의 영상을 다시 뽑는 코드. 움직임은 실제로 돌린 기록이고 로봇은 URDF 의 모델이다.
 `srf-examples` 가 이 저장소 옆에 있어야 한다. 중간 파일은 `data/` 에 쌓이고 git 에는 안 올라간다.
 
 ```bash
@@ -30,6 +30,13 @@ python3 $R/data.py
 export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
 node $R/run.cjs twin 1920 1080 - 5.8            # 그 시각의 그림만
 node $R/run.cjs twin 1920 1080 /tmp/twin.mp4    # 영상 + 화면 숫자 (twin.cues.json, 초당 10개)
+```
+
+뷰어 영상 (진짜 방, `scan`): 저장한 지도 폴더 하나면 된다. 용량은 뽑은 뒤 `ffmpeg -crf 30` 으로 줄였다.
+
+```bash
+python3 $R/scan.py $X/tests/rgbd-slam/artifacts/maps/walk_1223_1402_v5   # → data/scan.*
+node $R/run.cjs scan 1920 960 /tmp/scan.mp4
 ```
 
 다시 뽑으면 `src/components/Replay.ts` 의 `ARRIVED` · `OFF` 를 새 cues 값으로, 페이지 각주의 숫자도 같이 바꾼다.

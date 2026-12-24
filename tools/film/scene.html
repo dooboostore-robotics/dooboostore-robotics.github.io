@@ -48,7 +48,7 @@ if(kind==='rooms'||kind==='one'){
   const tx=mix(hx-.12,0,Math.min(1,v*1.0)),ty=mix(hy+.05,tall?0:-.4,v),tz=mix(.13,0,v);
   cam.fov=mix(30,32,v);cam.position.set(tx+Math.cos(az)*Math.cos(el)*dist,ty+Math.sin(az)*Math.cos(el)*dist,tz+Math.sin(el)*dist);cam.lookAt(tx,ty,tz);light(tx,ty,Math.max(1.6,dist*.8));cam.near=dist*.02;cam.far=dist*6;
   S.fog.near=mix(3,far*1.02,v);S.fog.far=mix(9,far*1.75,v);return{n,stage:st}};window.END=only?11:END;
-}else{
+}else if(kind==='twin'){
  const d=await json('twin.json'),PICK=6,hi=await robot('hi'),lo=await robot('lo'),n=8;
  const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35});
  const ghost=(c,o,off,lo)=>{const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthFunc:T.EqualDepth,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:off,polygonOffsetUnits:off*4,uniforms:{c:{value:new T.Color(c)},o:{value:o}},vertexShader:'varying vec3 n,e;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float o;varying vec3 n,e;void main(){float f=1.-abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(c*('+lo+'+1.1*pow(f,1.7))*o,1.);\n#include <colorspace_fragment>\n}'});return m};
@@ -65,6 +65,22 @@ if(kind==='rooms'||kind==='one'){
   const mx=B.x+mix(r[0],e[0],.35),my=B.y+mix(r[1],e[1],.35),tx=mix(mx,cx,u),ty=mix(my,cy,u),tz=mix(.1,0,u);
   cam.fov=32;cam.position.set(tx+Math.cos(az)*Math.cos(el)*dist,ty+Math.sin(az)*Math.cos(el)*dist,tz+Math.sin(el)*dist);cam.lookAt(tx,ty,tz);light(tx,ty,Math.max(1.5,dist*.6));S.fog.near=dist*1.05;S.fog.far=dist*2.1;
   const D=p=>Math.round(1e4*Math.hypot(p[0]-r[0],p[1]-r[1]))/10;return{b:D(e),a:D(a)}};window.END=12;
+}else{
+ // 손에 든 카메라로 걸은 방: 면이 처음 본 차례로 나타난다. 바깥을 보는 면은 안 그려서 벽 너머가 보인다
+ const d=(await json('scan.json')).pose,SEC=d[d.length-1][0],GO=.4,WALK=9.4;window.END=14;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(await bin('scan.pos',Float32Array),3));g.setAttribute('col',new T.BufferAttribute(await bin('scan.col',Uint8Array),3,true));g.setAttribute('aT',new T.BufferAttribute(await bin('scan.t',Float32Array),1));g.setIndex(new T.BufferAttribute(await bin('scan.idx',Uint32Array),1));
+ const m=new T.ShaderMaterial({side:T.FrontSide,uniforms:{uT:{value:0}},vertexShader:'attribute vec3 col;attribute float aT;varying vec3 c,p;varying float v;void main(){c=col;v=aT;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uT;varying vec3 c,p;varying float v;void main(){float a=uT-v;if(a<0.)discard;vec3 k=pow(c,vec3(1.08))*1.22;float l=dot(k,vec3(.3,.6,.1));k=mix(vec3(l),k,1.45);gl_FragColor=vec4(mix(k,vec3(.44,.84,.76)*(.35+l),.85*exp(-a*.55)),1.);}'});
+ const M=new T.Mesh(g,m);M.frustumCulled=false;S.add(M);
+ const when=t=>{let i=0;while(i<d.length-2&&d[i+1][0]<t)i++;const a=d[i],b=d[i+1],u=Math.min(1,Math.max(0,(t-a[0])/(b[0]-a[0]||1)));return a.map((x,k)=>mix(x,b[k],u))};
+ const soft=(t,w)=>{const s=[0,0,0];for(let k=-6;k<=6;k++){const p=when(Math.min(SEC,Math.max(0,t+k*w/6)));for(let j=0;j<3;j++)s[j]+=p[j+1]/13}return s};
+ const path=[...Array(Math.round(SEC*5)+1)].map((_,k)=>soft(k/5,.8)),line=ribbon([{p:path,ox:0,oy:0,i:0,n:path.length}],.02,'#f5f5f7',.05,.95);line.material.depthTest=false;line.renderOrder=5;
+ const E=[[-.36,-.21,.5],[.36,-.21,.5],[.36,.21,.5],[-.36,.21,.5]].map(p=>new T.Vector3(...p)),eye=new T.Group();
+ const bar=(a,b)=>{const q=new T.Mesh(new T.CylinderGeometry(.009,.009,a.distanceTo(b),8),new T.MeshBasicMaterial({color:0xffffff,depthTest:false,transparent:true}));q.position.copy(a).add(b).multiplyScalar(.5);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());q.renderOrder=7;eye.add(q)},O0=new T.Vector3();
+ E.forEach((p,i)=>{bar(O0,p);bar(p,E[(i+1)%4])});const fan=new T.BufferGeometry();fan.setAttribute('position',new T.Float32BufferAttribute(E.flatMap((p,i)=>[0,0,0,...p.toArray(),...E[(i+1)%4].toArray()]),3));const ff=new T.Mesh(fan,new T.MeshBasicMaterial({color:mint,transparent:true,opacity:.28,side:T.DoubleSide,depthTest:false}));ff.renderOrder=6;eye.add(ff);S.add(eye);
+ draw=f=>{const t=SEC*Math.min(1,Math.max(0,(f-GO)/WALK)),p=when(t),s=soft(t,3),u=ss(4.6,11,f),v=ss(0,5,f);m.uniforms.uT.value=t>=SEC?1e4:t;line.material.uniforms.uT.value=t*5;
+  const X=new T.Vector3(p[4],p[5],p[6]).normalize(),Y=new T.Vector3(p[7],p[8],p[9]).normalize();eye.matrixAutoUpdate=false;eye.matrix.makeBasis(X,Y,new T.Vector3().crossVectors(X,Y)).setPosition(p[1],p[2],p[3]);eye.visible=f<GO+WALK+.25;
+  const cx=mix(s[0],-1.9,u),cy=mix(s[1],tall?-3.6:-3.75,u),cz=mix(.6,-.9,u),dist=Math.exp(mix(Math.log(mix(6.2,8.5,v)),Math.log(tall?28:22),u)),el=mix(.62,tall?.92:.72,u),az=2.75-.62*(f/14);
+  cam.fov=32;cam.near=dist*.05;cam.far=dist*5;cam.position.set(cx+Math.cos(az)*Math.cos(el)*dist,cy+Math.sin(az)*Math.cos(el)*dist,cz+Math.sin(el)*dist);cam.lookAt(cx,cy,cz);return{s:Math.round(t)}};
 }
 const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d');g2.imageSmoothingQuality='high';
 window.shot=(f,fade=true)=>{const i=draw(f);cam.updateProjectionMatrix();R.render(S,cam);g2.drawImage(R.domElement,0,0,W,H);const k=fade?Math.min(1,f/.35+.0,(window.END-f)/.45):1;if(k<1){g2.fillStyle='rgba(0,0,0,'+(1-Math.max(0,k))+')';g2.fillRect(0,0,W,H)}return[c2.toDataURL('image/jpeg',.96),i]};window.ready=true;

@@ -1,4 +1,4 @@
-// node tools/film/run.cjs rooms|one|twin W H out.mp4      영상
+// node tools/film/run.cjs rooms|one|twin|scan W H out.mp4      영상
 // node tools/film/run.cjs rooms|one|twin W H - 3,5.8      그 시각의 그림만 data/ 에
 const fs=require('fs'),http=require('http'),path=require('path'),cp=require('child_process'),ROOT=path.join(__dirname,'../..'),NM=path.join(ROOT,'node_modules/');
 const {chromium}=require(path.join(NM,'.pnpm',fs.readdirSync(NM+'.pnpm').find(d=>d.startsWith('playwright@')),'node_modules/playwright'));const [,,kind,w,h,out,ts]=process.argv,F=path.join(__dirname,'data/');
