@@ -726,7 +726,7 @@ const STYLE = [
   '.scenes button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }',
   '.demo { display: grid; gap: 12px; outline: none; }',
   '.demo.full { grid-template-columns: minmax(0, 2fr) minmax(0, 3.2fr); height: 660px; }',
-  '.demo.simple { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); height: 440px; }',
+  '.demo.simple { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); height: min(640px, 76vh); }',
   '.truth, .vz { min-width: 0; min-height: 0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }',
   '.truth { border: 1px solid var(--line); background: #dfe5ea; }',
   '.tbar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; font-size: 13px; font-weight: 600; color: #2b3138; background: #f4f6f8; border-bottom: 1px solid rgba(0,0,0,0.08); }',

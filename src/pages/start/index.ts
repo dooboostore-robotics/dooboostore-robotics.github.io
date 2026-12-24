@@ -5,6 +5,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { START_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
+import { ROAD, WORRIES_STYLE, worriesHtml } from '@/data/worries';
 import { copyFrom, withCopy } from '@/utils/copy';
 
 // 퀵스타트: 명령은 srf-examples README 의 Getting started / Start your own robot project 와 같게 둔다 — 그쪽이 바뀌면 같이.
@@ -127,6 +128,7 @@ export default (w: Window) => {
         '</ul>',
         '<a class="btn" href="' + repoUrl('srf-examples') + '/tree/main/templates/my-robot" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>templates/my-robot</a>',
         '</div><div>' + file('terminal', OWN) + file('second terminal', OWN_VIEW) + '</div></div></section>',
+        '<section class="road"><h2>' + t('From first run to a smarter robot.', '처음 켜는 날부터 똑똑해지는 날까지.') + '</h2>' + worriesHtml(ROAD) + '</section>',
         '</div>',
       ].join('');
     }
@@ -167,6 +169,8 @@ const STYLE = [
   '.next { display: flex; flex-wrap: wrap; gap: 10px; }',
   '.btn { padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; box-shadow: var(--shadow); }',
   '.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
+  WORRIES_STYLE,
+  '.road { padding-top: 110px; } .road h2 { margin: 0 0 36px; color: var(--text-strong); font-size: clamp(30px, 4vw, 48px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }',
   '.starter { display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: start; padding: 30px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }',
   '.badge { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 600; margin-bottom: 12px; }',
   '.starter h2 { margin: 0 0 10px; color: var(--text-strong); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }',

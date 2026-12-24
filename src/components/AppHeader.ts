@@ -30,30 +30,27 @@ export default (w: Window) => {
                 app-header * {
                     box-sizing: border-box;
                 }
-                app-header .nav { max-width: 1360px; margin: 0 auto; height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 32px; box-sizing: border-box; }
+                app-header .nav { max-width: 1264px; margin: 0 auto; height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 32px; box-sizing: border-box; }
                 app-header .actions { display: flex; align-items: center; }
                 app-header .logo-container { flex: none; display: flex; align-items: center; gap: 12px; cursor: pointer; text-decoration: none; }
-                app-header .logo-img { height: 40px; width: auto;  }
-                app-header .logo-text { font-size: 20px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.02em; display: flex; align-items: center; }
+                app-header .logo-img { height: 26px; width: auto; }
+                app-header .logo-text { font-size: 16px; font-weight: 600; color: var(--text-strong); letter-spacing: -0.02em; display: flex; align-items: center; }
                 app-header .brand-name { color: var(--text-strong); transition: 0.3s; }
                 app-header .brand-name .dim { color: var(--accent-text); font-weight: 700; }
 
-                app-header .links { display: flex; gap: 24px; font-weight: 600; color: var(--muted); align-self: stretch; }
+                app-header .links { display: flex; gap: 30px; font-size: 13px; font-weight: 400; color: var(--muted); align-self: stretch; }
                 app-header .links span { cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; position: relative; }
                 app-header .links span:hover { color: var(--text-strong); }
                 app-header .links span.active { color: var(--text-strong); }
                 app-header .links .lbl { font-weight: inherit; color: inherit; }
-                app-header .links span:hover i, app-header .links span.active i { color: var(--accent-text); opacity: 1; }
-                app-header .links span.active::after { content: ''; position: absolute; left: -6px; right: -6px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--accent-text); }
-                app-header .links i { font-size: 16px; color: var(--muted); opacity: 0.8; margin-right: 8px; font-style: normal; }
                 app-header .cta { 
-                    padding: 0; width: 44px; height: 44px; border-radius: 12px; 
-                    background: var(--surface); border: 1px solid var(--line);
+                    padding: 0; width: 34px; height: 34px; border-radius: 17px; 
+                    background: none; border: 0;
                     color: var(--text); cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; justify-content: center;
                 }
                 app-header .cta:hover { background: var(--accent-soft); color: var(--accent-text); }
                 app-header .cta span { display: none; }
-                app-header .cta i { margin-right: 0; font-size: 24px; font-style: normal; }
+                app-header .cta i { margin-right: 0; font-size: 18px; font-style: normal; }
                 app-header .dev { position: relative; margin-right: 12px; }
                 app-header .dev.open .cta { background: var(--accent-soft); color: var(--accent-text); }
                 app-header .dev-menu {
@@ -70,10 +67,10 @@ export default (w: Window) => {
                 app-header .dev-opt small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
                 app-header .lang { position: relative; }
                 app-header .lang-current {
-                    display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px;
-                    font-size: 13px; font-weight: 700; color: var(--text);
-                    padding: 10px 12px; border-radius: 12px; cursor: pointer;
-                    background: var(--surface); border: 1px solid var(--line);
+                    display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px;
+                    font-size: 12px; font-weight: 500; color: var(--text);
+                    padding: 0 10px; border-radius: 17px; cursor: pointer;
+                    background: none; border: 0;
                     transition: color .15s, border-color .15s, background-color .15s;
                 }
                 app-header .lang-current:hover { color: var(--text-strong); }
@@ -89,24 +86,18 @@ export default (w: Window) => {
                 app-header .lang-opt:hover { color: var(--text-strong); background: var(--surface-2); }
                 app-header .lang-opt.active { color: var(--text-strong); }
 
-                @media (max-width: 1180px) {
-                    app-header .links { gap: 28px; }
-                    app-header .links span { font-size: 0; }
-                    app-header .links i { font-size: 22px; margin-right: 0; }
-                }
+                @media (max-width: 1000px) { app-header .links { gap: 20px; } app-header .logo-text { display: none; } }
                 /* 좁은 화면: 한 줄. 로고(아이콘) · 메뉴(가로 스크롤) · GitHub · 언어 */
                 @media (max-width: 768px) {
-                    app-header .nav { height: 64px; padding: 0 12px; gap: 6px; justify-content: flex-start; }
+                    app-header .nav { height: 52px; padding: 0 12px; gap: 6px; justify-content: flex-start; }
                     app-header .logo-container { flex: none; }
-                    app-header .logo-img { height: 36px; }
+                    app-header .logo-img { height: 28px; }
                     app-header .logo-text { display: none; }
                     app-header .links { flex: 1 1 0; min-width: 0; gap: 2px; padding: 0 0 0 6px; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
                         -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 6px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 6px), transparent 100%); }
                     app-header .links::-webkit-scrollbar { display: none; }
                     app-header .links span { flex: none; padding: 0 11px; font-size: 14px; white-space: nowrap; }
-                    app-header .links i { font-size: 15px; margin-right: 6px; }
-                    app-header .links span.active::after { left: 6px; right: 6px; }
-                    app-header .links span:last-child { padding-right: 6px; } /* + .nav gap 6px = 버튼 오른쪽 여백 12px */
+                            app-header .links span:last-child { padding-right: 6px; } /* + .nav gap 6px = 버튼 오른쪽 여백 12px */
                     app-header .actions { flex: none; }
                     app-header .dev { display: none; } /* GitHub 은 하단 저작권 줄에 있다 */
                     app-header .cta, app-header .lang-current { width: 40px; min-width: 40px; height: 40px; }
@@ -131,14 +122,14 @@ export default (w: Window) => {
                     </div>
                 </div>
                 <div class="links">
-                    <span data-path="/start"><i class="fa-solid fa-rocket"></i><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></span>
-                    <span data-path="/demo"><i class="fa-solid fa-gamepad"></i><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></span>
-                    <span data-path="/simulator"><i class="fa-solid fa-cube"></i><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></span>
-                    <span data-path="/viz"><i class="fa-solid fa-display"></i><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></span>
-                    <span data-path="/data-studio"><i class="fa-solid fa-database"></i><b lang="en" class="lbl">Data</b><b lang="ko" class="lbl">데이터</b></span>
-                    <span data-path="/srf-engine"><i class="fa-solid fa-gears"></i><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></span>
-                    <span data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></span>
-                    <span data-path="/ecosystem"><i class="fa-solid fa-layer-group"></i>Ecosystem</span>
+                    <span data-path="/start"><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></span>
+                    <span data-path="/demo"><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></span>
+                    <span data-path="/simulator"><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></span>
+                    <span data-path="/viz"><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></span>
+                    <span data-path="/data-studio"><b lang="en" class="lbl">Data</b><b lang="ko" class="lbl">데이터</b></span>
+                    <span data-path="/srf-engine"><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></span>
+                    <span data-path="/tools"><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></span>
+                    <span data-path="/ecosystem">Ecosystem</span>
                 </div>
                 <div class="actions">
                     <div class="dev">

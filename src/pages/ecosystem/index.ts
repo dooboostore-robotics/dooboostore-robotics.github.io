@@ -3,6 +3,7 @@ import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { ECOSYSTEM_META, REPO_GROUPS, SITE_URL, type Repo } from '@/data/repos';
 import { t } from '@/utils/lang';
+import { LIBS, WORRIES_STYLE, worriesHtml } from '@/data/worries';
 
 // 카드마다 사이트 안 패키지 페이지(/package/<id>, README)로 간다. 공개 전 저장소는 "곧 공개"
 const card = (r: Repo) => `
@@ -52,6 +53,7 @@ export default (w: Window) => {
       return `
       <style>
         ${GlobalStyle}
+        ${WORRIES_STYLE}
         :host { display: block; background: var(--bg); color: var(--text); font-family: 'Pretendard', sans-serif; }
         .wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; word-break: keep-all; }
         .kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }
@@ -80,6 +82,7 @@ export default (w: Window) => {
         <h1>${t('Everything around srf.', 'srf 를 둘러싼 모든 것.')}</h1>
         <p class="lead" lang="en">A small core, and separate repositories for everything you attach to it — TF, localization and SLAM, maps, a scheduler, a system agent, viewers, the simulator, navigation and arm planning, 3D reconstruction from point clouds, the ROS 2 bridge, hardware drivers, a studio for robot learning data and example robots. Each driver is one node to create; swap it for a simulator stand-in and the rest of the robot doesn't change.</p>
         <p class="lead" lang="ko">작은 코어, 그리고 거기에 붙이는 것마다 따로인 저장소 — TF·위치 추정·SLAM, 지도, 스케줄러, 시스템 에이전트, 뷰어, 시뮬레이터, 주행·팔, 포인트 클라우드 3D 재구성, ROS 2 브리지, 하드웨어 드라이버, 로봇 학습 데이터 스튜디오, 예제 로봇. 드라이버는 만들 노드 하나이고, 시뮬레이터 대역으로 바꿔 끼워도 로봇의 나머지는 그대로입니다.</p>
+        ${worriesHtml(LIBS)}
         ${REPO_GROUPS.map(g => `<section class="group"><h2>${t(g.en, g.ko)}</h2><div>${g.repos.map(card).join('')}</div></section>`).join('')}
       </div>
       `;
