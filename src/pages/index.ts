@@ -37,61 +37,61 @@ export const rootRouterFactory = (w: Window) => {
     @subscribeSwcAppRouteChange(['/srf-engine'])
     @innerHtmlLight
     enginePage() {
-      return `<app-engine-page/>`;
+      return `<app-engine-page></app-engine-page><srf-next at="/srf-engine"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/start'])
     @innerHtmlLight
     startPage() {
-      return `<app-start-page/>`;
+      return `<app-start-page></app-start-page><srf-next at="/start"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/tools'])
     @innerHtmlLight
     toolsPage() {
-      return `<app-tools-page/>`;
+      return `<app-tools-page></app-tools-page><srf-next at="/tools"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/viz'])
     @innerHtmlLight
     vizPage() {
-      return `<app-viz-page/>`;
+      return `<app-viz-page></app-viz-page><srf-next at="/viz"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/data-studio'])
     @innerHtmlLight
     dataStudioPage() {
-      return `<app-data-studio-page/>`;
+      return `<app-data-studio-page></app-data-studio-page><srf-next at="/data-studio"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/simulator'])
     @innerHtmlLight
     simulatorPage() {
-      return `<app-simulator-page/>`;
+      return `<app-simulator-page></app-simulator-page><srf-next at="/simulator"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/learn'])
     @innerHtmlLight
     learnPage() {
-      return `<app-learn-page/>`;
+      return `<app-learn-page></app-learn-page><srf-next at="/learn"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/twin'])
     @innerHtmlLight
     twinPage() {
-      return `<app-twin-page/>`;
+      return `<app-twin-page></app-twin-page><srf-next at="/twin"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/demo'])
     @innerHtmlLight
     demoPage() {
-      return `<app-demo-page/>`;
+      return `<app-demo-page></app-demo-page><srf-next at="/demo"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/ecosystem'])
     @innerHtmlLight
     ecosystemPage() {
-      return `<app-ecosystem-page/>`;
+      return `<app-ecosystem-page></app-ecosystem-page><srf-next at="/ecosystem"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/package/{id}'])

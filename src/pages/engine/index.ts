@@ -248,7 +248,7 @@ const HWP: Record<string, P> = {
 };
 const HW_SVG =
   '<svg data-stage="hw" viewBox="0 0 760 380" role="img" aria-label="hardware, sensor and control layers">' +
-  '<rect class="ctx" x="210" y="14" width="190" height="160" rx="18"/>' + lbl(222, 34, 'context.sensors()', 'ctx-l') +
+  '<rect class="ctx" x="210" y="14" width="190" height="160" rx="18"/>' + lbl(222, 34, 'SensorManager', 'ctx-l') +
   '<rect class="ctx" x="210" y="190" width="190" height="180" rx="18"/>' + lbl(222, 210, 'ControlManager', 'ctx-l') +
   ln(HWP.lds, HWP.sensorIn) + ln(HWP.sensorOut, HWP.scanIn) + ln(HWP.scanOut, HWP.slam) + ln(HWP.board, HWP.ctlIn) + ln(HWP.board, HWP.imuIn) + ln(HWP.imuOut, HWP.imuT) +
   (['jsb', 'dd', 'jtc', 'fwd'] as const).map(k => ln(HWP.ctlOut, HWP[k]) + ln(HWP[k + 'Out'], [610, HWP[k][1]])).join('') +
@@ -259,7 +259,7 @@ const HW_SVG =
   box('hw-imu', 225, 110, 160, 50, 'OpenCrImu', 'Sensor · read()') +
   box('hw-imut', 450, 116, 110, 38, 'imu', 'topic', 'chan') +
   box('hw-board', 20, 250, 140, 50, 'OpenCR', 'Hardware') +
-  lbl(20, 322, 'one board, two roles') +
+  lbl(90, 322, 'one board, two roles') +
   box('hw-control', 225, 250, 160, 50, 'OpenCrControl', 'Control') +
   lbl(305, 328, 'state: wheel/position') + lbl(305, 346, 'command: wheel/velocity') +
   box('hw-jsb', 440, 200, 130, 34, 'JSB') + box('hw-dd', 440, 244, 130, 34, 'DiffDrive') +
@@ -285,11 +285,11 @@ const HW_CODE = code([
 ]);
 const HW_CARDS: Card[] = [
   { title: ['Hardware — the device link', 'Hardware — 장치와의 연결'], body: ['<code>start</code> · <code>stop</code> (its reader thread), <code>connect</code> · <code>disconnect</code>, <code>is_connected</code>. One per serial port, USB device or camera. Knows nothing about topics.', '<code>start</code> · <code>stop</code>(읽기 스레드), <code>connect</code> · <code>disconnect</code>, <code>is_connected</code>. 시리얼 포트·USB 장치·카메라마다 하나. 토픽은 모릅니다.'] },
-  { title: ['Sensor — read, then publish', 'Sensor — 읽고 발행'], body: ['<code>read(time, period)</code> pulls from a Hardware and publishes. <code>context.sensors()</code> runs each at its own period — on simulated time, at the same simulated instant at any speed.', '<code>read(time, period)</code> 가 Hardware 에서 꺼내 발행합니다. <code>context.sensors()</code> 가 센서마다 제 주기로 — 시뮬레이션 시간이면 배속과 상관없이 같은 시각에 — 돌립니다.'] },
-  { title: ['Control — named values', 'Control — 이름 붙은 값'], body: ['<b>State</b> (<code>joint/position</code>) and <b>command</b> (<code>joint/velocity</code>) interfaces. <code>read()</code> device → state, <code>write()</code> command → device, on the App\'s <code>ControlManager</code> thread.', '<b>state</b>(<code>joint/position</code>)와 <b>command</b>(<code>joint/velocity</code>) interface. <code>read()</code> 장치 → state, <code>write()</code> command → 장치. App 이 가진 <code>ControlManager</code> 의 스레드에서.'] },
+  { title: ['Sensor — read, then publish', 'Sensor — 읽고 발행'], body: ['<code>read(time, period)</code> pulls from a Hardware and publishes. The App\'s <code>SensorManager</code> (<code>context.sensors()</code>) runs each at its own period — on simulated time, at the same simulated instant at any speed.', '<code>read(time, period)</code> 가 Hardware 에서 꺼내 발행합니다. App 의 <code>SensorManager</code>(<code>context.sensors()</code>)가 센서마다 제 주기로 — 시뮬레이션 시간이면 배속과 상관없이 같은 시각에 — 돌립니다.'] },
+  { title: ['Control — named values', 'Control — 이름 붙은 값'], body: ['<b>State</b> (<code>joint/position</code>) and <b>command</b> (<code>joint/velocity</code>) interfaces. <code>read()</code> device → state, <code>write()</code> command → device, on the thread of the App\'s <code>ControlManager</code> (<code>context.controls()</code>).', '<b>state</b>(<code>joint/position</code>)와 <b>command</b>(<code>joint/velocity</code>) interface. <code>read()</code> 장치 → state, <code>write()</code> command → 장치. App 이 가진 <code>ControlManager</code> 의 스레드에서.'] },
   { title: ['Controllers — between read and write', '컨트롤러 — read 와 write 사이'], body: ['In <code>ControllerManagerNode</code> (the srf-control repo): JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → wheels + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control type names.', '<code>ControllerManagerNode</code>(srf-control 저장소) 안에: JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → 바퀴 + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control 과 같은 타입 이름.'] },
   { title: ['Claims', '점유'], body: ['Two active controllers cannot command the same interface. Switch with stop + start in one <code>switch_controller</code> request.', '활성 컨트롤러 둘이 같은 interface 에 명령할 수 없습니다. <code>switch_controller</code> 한 요청에 stop + start 를 함께.'] },
-  { title: ['One device, two roles', '장치 하나, 역할 둘'], body: ['A Hardware is not a Sensor or a Control; they hold a reference to it. The OpenCR board is one serial link that drives the wheels and carries an IMU, so <code>OpenCrNode</code> registers <code>OpenCrControl</code> (wheels) and <code>OpenCrImu</code> (Sensor → <code>imu</code>) on the same device.', 'Hardware 는 Sensor 도 Control 도 아니고, 둘이 Hardware 를 참조합니다. OpenCR 보드는 시리얼 연결 하나로 바퀴도 돌리고 IMU 도 실어서, <code>OpenCrNode</code> 가 같은 장치에 <code>OpenCrControl</code>(바퀴)과 <code>OpenCrImu</code>(Sensor → <code>imu</code>)를 함께 등록합니다.'] },
+  { title: ['One device, two roles', '장치 하나, 역할 둘'], body: ['A Hardware is not a Sensor or a Control; they hold a reference to it. So there is no hardware manager: the driver node owns the device. The OpenCR board is one serial link that drives the wheels and carries an IMU, so <code>OpenCrNode</code> registers <code>OpenCrControl</code> (wheels) and <code>OpenCrImu</code> (Sensor → <code>imu</code>) on the same device.', '하드웨어 매니저는 따로 없고, 장치는 드라이버 노드가 갖습니다. Hardware 는 Sensor 도 Control 도 아니고, 둘이 Hardware 를 참조합니다. OpenCR 보드는 시리얼 연결 하나로 바퀴도 돌리고 IMU 도 실어서, <code>OpenCrNode</code> 가 같은 장치에 <code>OpenCrControl</code>(바퀴)과 <code>OpenCrImu</code>(Sensor → <code>imu</code>)를 함께 등록합니다.'] },
   { title: ['Driver nodes register themselves', '드라이버 노드가 알아서 등록'], body: ['<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> add their Sensor / Control when created and remove them when destroyed. Swap them for the simulator; the rest stays.', '<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> 가 생성될 때 Sensor / Control 을 등록하고 소멸할 때 뺍니다. 시뮬레이터로 바꿔도 나머지는 그대로.'] },
 ];
 
