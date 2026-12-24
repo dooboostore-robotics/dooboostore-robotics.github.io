@@ -9,6 +9,13 @@ export const FILMS: Record<string, Film> = {
     note: ['Four simulated depth cameras, each taking its picture up to 70 ms apart, on a robot turning at 1.2 rad/s. First joined as they come: things smear by 22 to 40 cm. Then with motion compensation: they line up.', '시뮬레이터의 깊이 카메라 네 대입니다. 찍는 때가 최대 70 ms 다르고, 로봇은 1.2 rad/s로 돕니다. 처음에는 온 그대로 합쳐 22~40 cm씩 번지고, 다음에는 움직임을 보정해 겹칩니다.'],
     alt: 'Point clouds from four cameras overlap, swing into place around the robot, smear while it turns, then line up once motion is compensated',
   },
+  // 시작 페이지 (tools/film/start_track.py · start_film.cpp)
+  start: {
+    title: ['Finds a can. Picks it up. Bins it.', '캔을 찾아, 집어서, 통에 넣습니다.'],
+    keys: [],
+    note: ['The film is a recorded run of the recycling mission in the simulator, 88 seconds shown in 16. Nobody steers. The log has no arm angles, so they are worked out from the recorded fingertip and wrist camera.', '영상은 시뮬레이터에서 분리수거 미션을 돌린 기록이고, 88초를 16초로 줄였습니다. 아무도 조종하지 않습니다. 팔 각도는 기록에 없어, 기록된 손끝과 손목 카메라의 자세에서 풀어냈습니다.'],
+    alt: 'A small wheeled robot with an arm turns to a can lying on the carpet, picks it up, drives around two boxes and drops it into a bin',
+  },
   'srf-simulator': {
     title: ['An office. A town. On your laptop.', '사무실도 마을도, 노트북 안에.'],
     keys: [],

@@ -48,7 +48,7 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
     ],
     points: [
       ['TF, URDF meshes, maps and costmaps, scans, paths and logs, in 3D or on the map.', 'TF, URDF 메시, 지도와 costmap, 스캔, 경로, 로그를 3D나 지도 위에.'],
-      ['Diagnostics and Apps are built in. Driving, SLAM, navigation, arm and device panels come from their own libraries.', '진단과 Apps가 기본입니다. 주행·SLAM·내비게이션·팔·장치 패널은 각 라이브러리가 더합니다.'],
+      ['Driving, diagnostics and Apps are built in. SLAM, navigation, arm and device panels come from their own libraries.', '운전·진단·Apps가 기본입니다. SLAM·내비게이션·팔·장치 패널은 각 라이브러리가 더합니다.'],
       ['The same target picker as the web viewer, and tabs you can close and reopen.', '웹과 같은 대상 선택기, 닫았다 다시 여는 탭.'],
       ['F follows the robot, C shows everything, drag rotates, the wheel zooms.', 'F로 로봇을 따라가고, C로 전체를 보고, 끌면 회전, 휠로 확대.'],
     ],
@@ -66,7 +66,7 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
     ],
     points: [
       ['Apps and topics on the left, the 2D map in the middle, the menu and the targets on the right.', '왼쪽에 앱과 토픽, 가운데에 2D 지도, 오른쪽에 메뉴와 대상.'],
-      ['Map, topics, log, diagnostics and Apps are built in. Libraries add driving, navigation, SLAM, TF, markers and devices.', '지도·토픽·로그·진단·Apps가 기본입니다. 주행·내비게이션·SLAM·TF·마커·장치 화면은 각 라이브러리가 더합니다.'],
+      ['Map, driving, topics, log, diagnostics and Apps are built in. Libraries add navigation, SLAM, TF, markers and devices.', '지도·운전·토픽·로그·진단·Apps가 기본입니다. 내비게이션·SLAM·TF·마커·장치 화면은 각 라이브러리가 더합니다.'],
       ['One letter opens a screen: g map, h diagnostics, a Apps. ? shows the keys, q quits.', '글자 하나로 화면을 엽니다: g 지도, h 진단, a Apps. ?는 도움말, q는 종료.'],
     ],
     run: './build/tui/srf_viz_tui --robot 127.0.0.1:9000',
@@ -144,7 +144,7 @@ export default (w: Window) => {
         '<p class="lead">' + t('Drawing floor plans by hand? Just carry a camera and walk. The 3D map fills in as you go.', '도면 그리느라 고생하셨죠. 카메라를 들고 걷기만 하세요. 3D 지도가 따라 채워집니다.') + '</p>',
         '<p class="note">' + t('A real room, not a simulator: 128 s and 45 m on foot with a RealSense camera and a phone strapped to it, 23 December 2026. Played 14× faster. The surface was built from the recording afterwards, and gaps the camera missed (60% of the triangles) were filled from their surroundings.', '시뮬레이터가 아니라 진짜 방입니다. 휴대폰을 묶은 RealSense 카메라를 들고 128초 동안 45m를 걸었습니다(2026년 12월 23일). 14배속. 면은 녹화를 나중에 돌려 만들었고, 카메라가 못 본 틈(삼각형의 60%)은 주변을 보고 메웠습니다.') + '</p>',
         '<div class="jump">' + jump + '</div>' + sections,
-        '<p class="note">' + t('Screens: simulated robots. srf_viz_web on its own shows an empty grid with diagnostics and apps; maps, the robot model and driving are plugins that your project\'s viewer adds.', '화면 속 로봇은 시뮬레이터입니다. srf_viz_web만 띄우면 빈 격자와 진단·앱만 보입니다. 지도, 로봇 모델, 주행은 프로젝트의 뷰어가 플러그인으로 더합니다.') + '</p>',
+        '<p class="note">' + t('Screens: simulated robots. srf_viz_web on its own shows an empty grid with driving, diagnostics and apps; maps and the robot model are plugins that your project\'s viewer adds.', '화면 속 로봇은 시뮬레이터입니다. srf_viz_web만 띄우면 빈 격자와 운전·진단·앱만 보입니다. 지도와 로봇 모델은 프로젝트의 뷰어가 플러그인으로 더합니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-viz') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-viz</a>' +
         '<span class="btn" data-path="/package/srf-viz"><i class="fa-solid fa-book-open"></i>README</span>' +
         '<span class="btn" data-path="/demo"><i class="fa-solid fa-gamepad"></i>' + t('3D maps, SLAM and several robots', '3D 지도 · SLAM · 여러 대 조종') + '</span>' +

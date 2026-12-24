@@ -7,18 +7,21 @@ import { SIMULATOR_META, SITE_URL, repoUrl } from '@/data/repos';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import bash from 'highlight.js/lib/languages/bash';
+import yaml from 'highlight.js/lib/languages/yaml';
 import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
+import { FLOW_STYLE, a, col, flow, grid, n } from '@/pages/engine/net';
 
 // srf-simulator 소개 페이지. 숫자와 이름은 libs/srf-simulator (include/, README, data/) 에서 센 것.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 
 hljs.registerLanguage('cpp', cpp);
 hljs.registerLanguage('bash', bash);
+hljs.registerLanguage('yaml', yaml);
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
-const code = (s: string, title: string) => { const lang = title === 'C++' ? 'cpp' : 'bash'; return withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hljs.highlight(s, { language: lang }).value + '</code></pre>', title); };
+const code = (s: string, title: string) => { const lang = title === 'C++' ? 'cpp' : title.endsWith('.yaml') ? 'yaml' : 'bash'; return withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hljs.highlight(s, { language: lang }).value + '</code></pre>', title); };
 
 type Shot = { id: string; label: [string, string]; img: string; alt: string };
 const SHOTS: Shot[] = [
@@ -116,6 +119,10 @@ const PLUGIN_CODE = [
   'robot.mount<CameraMount>()                        // where on the body things attach',
 ].join('\n');
 
+// srf-examples examples/multi-control-ws 의 README · configs/ 와 같게 둔다
+const CONFIG_RUN = 'ROBOTS="robot1:turtlebot,robot2:turtlebot@1.5;0" \\\n  ./run-simulators.sh --world room \\\n    --config configs/simulator.yaml\n\n# name:kind@x;y;yaw   one App per robot: 9000, 9001';
+const CONFIG_YAML = 'robot1:\n  iphone: {}\n  phone_rpy: [90, 0, 90]   # how it is mounted, degrees\n  picam: {}\nrobot2:\n  android: {}';
+
 const WORLD_CODE = [
   'MyWorld world;',
   'auto* robot = static_cast<MyRobot*>(world.add(std::make_unique<MyRobot>()));',
@@ -184,7 +191,7 @@ export default (w: Window) => {
     @onConnectedBodyShadow
     render() {
       const jump: Array<[string, string, string, string]> = [
-        ['physics', 'fa-atom', 'MuJoCo', 'MuJoCo'], ['apps', 'fa-robot', 'One robot, one App', '로봇마다 App'], ['plugins', 'fa-plug', 'Plugins', '플러그인'],
+        ['physics', 'fa-atom', 'MuJoCo', 'MuJoCo'], ['apps', 'fa-robot', 'One robot, one App', '로봇마다 App'], ['config', 'fa-file-lines', 'YAML · URDF', 'YAML · URDF'], ['plugins', 'fa-plug', 'Plugins', '플러그인'],
         ['robots', 'fa-gear', 'Robots', '로봇'], ['worlds', 'fa-earth-asia', 'Worlds', '월드'], ['objects', 'fa-couch', 'Objects', '물건'], ['textures', 'fa-swatchbook', 'Textures', '텍스처'], ['views', 'fa-eye', 'Truth view', '진실 화면'], ['yours', 'fa-code', 'Your own', '내 것'],
       ];
       const stats: Array<[string, string, string]> = [
@@ -192,7 +199,7 @@ export default (w: Window) => {
       ];
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
-        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
+        '<style>', GlobalStyle, STYLE, FLOW_STYLE, PageStyle, '</style>',
         '<srf-replay kind="srf-simulator" wide></srf-replay><div class="wrap">',
         '<h1>' + t('A world to run the real robot in.', '진짜 로봇 코드를 돌리는 작은 세상.') + '</h1>',
         '<p class="lead">' + t('The code you run here is the code the real robot runs. Same topics, same nodes, same viewers.', '여기서 돌린 코드가 그대로 실물에서 돕니다. 토픽도, 노드도, 뷰어도 같습니다.') + '</p>',
@@ -227,6 +234,21 @@ export default (w: Window) => {
         li('Each App keeps its files in its own folder, <code>&lt;artifacts&gt;/&lt;App name&gt;/</code> — its maps among them.', 'App 마다 자기 폴더 <code>&lt;artifacts&gt;/&lt;App 이름&gt;/</code> 에 파일을 둡니다 — 지도도 거기 있습니다.'),
         '</ul></div>',
         '<div class="links"><span data-path="/demo"><i class="fa-solid fa-robot"></i>' + t('Several robots, one viewer', '여러 대 조종') + '</span></div></section>',
+
+        '<section id="config"><div class="kicker">YAML · URDF</div>',
+        '<h2>' + t('Write it down. It appears.', '글로 적으면, 생깁니다.') + '</h2>',
+        '<p class="sub">' + t('Which robots, what they carry, what shape they are: a file and one line decide.', '어떤 로봇을, 무엇을 달아, 어떤 모양으로. 파일과 한 줄로 정합니다.') + '</p>',
+        '<div class="cols cfg"><div>' + code(CONFIG_RUN, 'terminal') + '</div><div>' + code(CONFIG_YAML, 'configs/simulator_devices.yaml') + '</div></div>',
+        '<div class="na">' + flow(n('devices.yaml', ['robot → device → its settings', '로봇 → 장치 → 그 설정'], 'on'), a(),
+          col(n('robot1', ['iPhone + Raspberry Pi camera', '아이폰 + 라즈베리파이 카메라']), n('robot2', ['Android phone', '안드로이드 폰'])), a(['as the real one speaks', '진짜와 같은 규약으로']),
+          n(['The real driver', '진짜 드라이버'], ['iphone-srf · android-srf · picam-srf', 'iphone-srf · android-srf · picam-srf'], 'on'), a(),
+          col(n('imu/data'), n('camera/image_raw/<wbr>compressed'))) + '</div>',
+        '<p class="sub small">' + t('The pretend phone speaks the app\'s own protocol, so the driver node that runs is the one you use with a real phone. <code>{}</code> means default settings; a robot not in the file gets nothing extra. From <a href="' + repoUrl('srf-examples') + '/tree/main/examples/multi-control-ws" target="_blank" rel="noopener">multi-control-ws</a>.', '가짜 폰이 앱과 같은 규약으로 보내므로, 받는 드라이버 노드는 진짜 폰에 쓰는 바로 그것입니다. <code>{}</code> 는 기본 설정이고, 파일에 없는 로봇에는 아무것도 더 달지 않습니다. <a href="' + repoUrl('srf-examples') + '/tree/main/examples/multi-control-ws" target="_blank" rel="noopener">multi-control-ws</a> 의 기능입니다.') + '</p>',
+        '<h3 class="sh">' + t('One URDF, used everywhere', 'URDF 하나로 전부') + '</h3>',
+        '<div class="na">' + flow(n('my_robot.urdf', ['the kind of file ROS uses', 'ROS 가 쓰는 그 형식'], 'on'), a(),
+          grid(n(['Body', '몸'], ['collision shapes, weights, joints and limits, in MuJoCo', '충돌 형상 · 무게 · 관절 · 한계, MuJoCo 에서']), n(['Sensors', '센서'], ['the lidar and cameras sit where the URDF puts them', '라이다와 카메라가 URDF 의 그 자리에']),
+          n(['Looks', '모습'], ['its meshes, on screen and in camera images', '메시, 화면과 카메라 영상에']), n(['Frames', '좌표'], ['tf for navigation and the viewers', '주행과 뷰어가 쓰는 tf']))) + '</div>',
+        '<p class="sub small">' + t('Copy the URDF of the robot you start from, move the camera or add a bracket, and pass its path: <code>TurtleBot3Manipulation(noisy, seed, "my_robot.urdf")</code>. Keep the link and joint names; a robot of another build needs a class of its own.', '시작할 로봇의 URDF 를 복사해 카메라를 옮기거나 브래킷을 더하고 경로를 넘기세요: <code>TurtleBot3Manipulation(noisy, seed, "my_robot.urdf")</code>. 링크와 관절 이름은 그대로 두어야 하고, 구조가 다른 로봇은 클래스를 따로 만듭니다.') + '</p></section>',
 
         '<section id="plugins"><div class="kicker">ISimPlugin</div>',
         '<h2>' + t('Hardware is a plugin.', '하드웨어는 플러그인입니다.') + '</h2>',

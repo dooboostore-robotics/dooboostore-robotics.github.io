@@ -5,6 +5,7 @@ import { PageStyle } from '@/styles/PageStyle';
 import { ENGINE_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { copyFrom, withCopy } from '@/utils/copy';
+import { NET_STYLE, netHtml } from './net';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import yaml from 'highlight.js/lib/languages/yaml';
@@ -309,7 +310,7 @@ const PARAM_ROWS: Array<[string, [string, string]]> = [
   ['validator', ['<code>bool(const T&amp;)</code>. Returns false → the set is refused with a reason and the old value stays. Also checks the default and the initial value.', '<code>bool(const T&amp;)</code>. false 면 이유와 함께 거절되고 이전 값이 남습니다. 기본값과 초기값도 검사합니다.']],
   ['on_change', ['Runs after the value is stored, on the thread that called <code>set</code> (outside the node queue). Apply the new rate, limit or gain here.', '값이 저장된 뒤, <code>set</code> 을 부른 스레드에서(노드 큐 밖) 돕니다. 새 주기·한계·게인을 여기서 반영.']],
   ['read_only', ['<code>ParameterDescriptor{.read_only = true}</code>. After declare, neither code nor <code>set_parameters</code> can change it. For what is wired at startup: topic, frame and joint names, plugins, file paths.', '<code>ParameterDescriptor{.read_only = true}</code>. 선언 뒤에는 코드로도 <code>set_parameters</code> 로도 못 바꿉니다. 켤 때 연결이 정해지는 값용: 토픽·프레임·조인트 이름, 플러그인, 파일 경로.']],
-  ['description', ['Shown by <code>describe_parameters</code> and in the viewer\'s Parameter panel, together with read_only and the type.', '<code>describe_parameters</code> 와 뷰어의 Parameter 패널이 read_only · 타입과 함께 보여 줍니다.']],
+  ['description', ['Shown by <code>describe_parameters</code>, together with read_only and the type.', '<code>describe_parameters</code> 가 read_only · 타입과 함께 보여 줍니다.']],
 ];
 const RO_ROWS: Array<[string, string, string]> = [
   ['controller_manager', 'hardware.plugin · hardware.name · controller_plugins · &lt;c&gt;.type · &lt;c&gt;.auto_activate', 'update_rate'],
@@ -318,15 +319,16 @@ const RO_ROWS: Array<[string, string, string]> = [
   ['twist_mux', 'topics · locks · &lt;input&gt;.topic · &lt;lock&gt;.topic', '&lt;input&gt;.timeout · &lt;input&gt;.priority'],
 ];
 const MSG_GROUPS: Array<[string, string]> = [
-  ['std_msgs', 'Header · String · Bool · Empty'],
-  ['geometry_msgs', 'Vector3 · Point · PointStamped · Quaternion · Pose · Pose2D · PoseStamped · PoseWithCovariance(Stamped) · Twist · TwistStamped · TwistWithCovariance · Transform · TransformStamped'],
-  ['sensor_msgs', 'LaserScan · Image · PointCloud2 · PointField · JointState · Imu'],
+  ['std_msgs', 'Header · String · Bool · Empty · ColorRGBA'],
+  ['geometry_msgs', 'Vector3 · Point · Point32 · PointStamped · Quaternion · Pose · Pose2D · PoseStamped · PoseWithCovariance(Stamped) · Twist · TwistStamped · TwistWithCovariance · Transform · TransformStamped'],
+  ['sensor_msgs', 'LaserScan · Image · PointCloud2 · PointField · JointState · Imu · CameraInfo · RegionOfInterest · NavSatFix · NavSatStatus'],
   ['nav_msgs', 'Odometry · Path · OccupancyGrid · MapMetaData'],
   ['tf2_msgs', 'TFMessage'],
   ['diagnostic_msgs', 'DiagnosticArray · DiagnosticStatus · KeyValue'],
   ['rcl_interfaces', 'Log · Parameter · ParameterValue · ParameterDescriptor · Get/Set/List/DescribeParameters'],
   ['std_srvs', 'SetBool · Trigger'],
   ['control_msgs · trajectory_msgs', 'JointTrajectory · JointTrajectoryPoint · FollowJointTrajectory (goal · feedback · result) · JointTrajectoryControllerState'],
+  ['nvblox_msgs', 'Mesh · MeshBlock · Index3D'],
   ['srf_msgs', 'MapMarkers (MapMarker · MapZone)'],
 ];
 const MSG_CODE = code([
@@ -482,11 +484,7 @@ const PEER_CODE = code([
 ]);
 const PEER_CARDS: Card[] = [
   { title: ['One address, no middleware', '주소 하나, 미들웨어 없음'], body: ['Set <code>host</code> to listen, <code>add_server</code> to connect. No DDS, no domain IDs, no XML. Once connected both sides are equal peers.', '<code>host</code> 로 듣고 <code>add_server</code> 로 붙습니다. DDS·도메인 ID·XML 없음. 붙고 나면 양쪽은 똑같은 피어입니다.'] },
-  { title: ['Spreads across the fleet', '로봇 무리 전체로 퍼짐'], body: ['Subscriptions travel hop by hop, so a topic reaches robots that are not directly connected — and only over links where someone asked for it. The App in the middle has to turn <code>relay</code> on. It forwards the frame as received, without decoding it. A hub, a chain, a mesh: all work.', '구독이 한 홉씩 전달되어, 직접 연결되지 않은 로봇에도 토픽이 닿습니다 — 누군가 원한 연결로만. 가운데 App 은 <code>relay</code> 를 켜야 합니다. 받은 프레임을 디코드하지 않고 그대로 넘깁니다. 허브든 사슬이든 메시든.'] },
-  { title: ['Exactly once, even in loops', '고리가 있어도 딱 한 번'], body: ['Every frame carries its first publisher (<code>origin</code>) and <code>seq</code>. A copy arriving by a second path is dropped — try the loop link.', '프레임마다 첫 발행자(<code>origin</code>)와 <code>seq</code> 가 붙습니다. 두 번째 길로 온 사본은 버립니다 — 고리 연결을 켜 보세요.'] },
-  { title: ['Only what is subscribed', '구독한 것만'], body: ['Nobody subscribed? The message is not even serialized. One encoded frame is shared by all peers that want it.', '아무도 구독하지 않으면 직렬화조차 하지 않습니다. 인코딩한 프레임 하나를 원하는 피어가 나눠 씁니다.'] },
   { title: ['Find each other', '서로 찾기'], body: ['Listening apps announce themselves on UDP 9099 every second. <code>srf app list</code> lists them; <code>--robot auto</code> attaches to the only one.', '듣고 있는 앱은 1 초마다 UDP 9099 로 자신을 알립니다. <code>srf app list</code> 가 목록을 보여 주고, <code>--robot auto</code> 는 하나뿐이면 붙습니다.'] },
-  { title: ['Token, not open doors', '열린 문 대신 토큰'], body: ['Optional HMAC-SHA256 challenge with a fresh nonce; the token never crosses the wire. Every App has its own token, kept in a file. Before auth, frames over 4 KiB, handshakes longer than 5 s and too many pending connections are cut. Not encrypted — use WireGuard, Tailscale or SSH on shared networks.', '선택 사항인 HMAC-SHA256 챌린지(매번 새 nonce). 토큰은 선을 타지 않습니다. App 마다 토큰이 따로 있고 파일에 둡니다. 인증 전에는 4 KiB 넘는 프레임, 5 초 넘는 핸드셰이크, 너무 많은 대기 연결을 끊습니다. 암호화는 없으니 공용 망에서는 WireGuard·Tailscale·SSH 위에서.'] },
   { title: ['Services, actions, parameters too', '서비스·액션·파라미터도'], body: ['They cross relays too. Services are advertised with their distance; a call goes once, to the nearest owner, and the reply comes back the same way.', '이것들도 중계를 건넙니다. 서비스는 거리와 함께 알려지고, 호출은 가장 가까운 주인에게 한 번만 가며, 응답은 온 길로 돌아옵니다.'] },
   { title: ['Pick the sender', '보낸 앱 고르기'], body: ['Two detectors on one topic? <code>subscribe(…, net::app_named("object_detector"))</code> takes only that app\'s messages, and <code>call(…, net::app_id(id))</code> reaches one owner. A guard against mistakes, not authentication.', '한 토픽에 검출기가 둘? <code>subscribe(…, net::app_named("object_detector"))</code> 는 그 앱의 메시지만 받고, <code>call(…, net::app_id(id))</code> 는 주인 하나에게만 갑니다. 실수 방지용이지 인증이 아닙니다.'] },
   { title: ['Every app introduces itself', '앱마다 자기소개'], body: ['Each App publishes <code>srf/apps</code> every 2 s: its name, id and links with round-trip time and rates, so anyone can see who is alive. For the rest, call <code>srf/apps/&lt;id&gt;</code>: the full card with queue, drops, the topics it publishes and subscribes, and its services, as JSON. The id tells apart two apps with the same name.', '앱마다 2 초마다 <code>srf/apps</code> 를 냅니다: 이름, id, 연결마다 왕복 지연과 속도. 그래서 누가 살아 있는지 누구나 봅니다. 자세한 건 <code>srf/apps/&lt;id&gt;</code> 를 부르면 큐, 버림, 내는·받는 토픽, 서비스까지 담긴 전체 카드가 JSON 으로 옵니다. 이름이 같은 앱 둘은 id 로 가립니다.'] },
@@ -1293,7 +1291,7 @@ export default (w: Window) => {
         '</div>').join('');
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
-        '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
+        '<style>', GlobalStyle, STYLE, NET_STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-engine</div>',
         '<h1>' + t('The core: nodes that talk.', '코어: 서로 말하는 노드들.') + '</h1>',
@@ -1318,6 +1316,7 @@ export default (w: Window) => {
             [btn('pn-loop', 'Add the loop link', '고리 연결 켜기'), btn('pn-sub', 'laptop unsubscribes', '노트북 구독 끊기'), btn('pn-disc', 'Discover', '찾기'), btn('pn-bad', 'Wrong token', '틀린 토큰')]],
           cards: PEER_CARDS, code: PEER_CODE, ros: 'DDS: vendor, domain ID, QoS XML, multicast; every participant to every other (N²). srf: one TCP link per pair, relayed, once-only.',
           more: ['docs/peer-network.md', repoUrl('srf-engine') + '/blob/main/docs/peer-network.md'] }),
+        netHtml(),
 
         show({ id: 'hardware', kicker: ['Hardware · Sensor · Control', 'Hardware · Sensor · Control'], h2: ['From a serial port to a topic.', '시리얼 포트에서 토픽까지.'],
           sub: ['Three small layers sit between a device and the nodes. One cycle, drive, move the arm, switch controllers, unplug the lidar.', '장치와 노드 사이에 작은 층 셋이 있습니다. 한 주기, 주행, 팔 움직이기, 컨트롤러 바꾸기, 라이다 뽑기.'],
@@ -1343,7 +1342,7 @@ export default (w: Window) => {
         '<h2>' + t('QoS, remapping, parameters, app settings and message types.', 'QoS, 이름 바꾸기, 파라미터, App 설정, 메시지 타입.') + '</h2>',
         
         '<h3>QoS</h3>',
-        '<p class="sub">' + t('A QoS is two fields: <code>depth</code> and <code>durability</code>. For a subscriber, depth is its queue: when full, the oldest message is dropped (KEEP_LAST). For a TransientLocal publisher, it is how many recent messages are kept for late subscribers. There is no reliability setting: inside a process delivery is a queue, across processes it is TCP. On a slow link the send queue also drops its oldest message when it passes depth. The profiles keep the ROS 2 depths:', 'QoS 는 두 값입니다: <code>depth</code> 와 <code>durability</code>. 구독 쪽 depth 는 큐 크기라서, 차면 가장 오래된 메시지를 버립니다(KEEP_LAST). TransientLocal 발행 쪽 depth 는 늦게 온 구독자를 위해 기억할 최근 메시지 수입니다. reliability 설정은 없습니다: 프로세스 안은 큐, 프로세스 사이는 TCP 입니다. 느린 연결에서는 보내는 큐도 depth 를 넘으면 가장 오래된 메시지를 버립니다. 프로필은 ROS 2 의 depth 를 그대로 씁니다:') + '</p>',
+        '<p class="sub">' + t('A QoS is four fields: <code>depth</code> and <code>durability</code> here, and <code>lifespan</code> and <code>deadline</code> just below. For a subscriber, depth is its queue: when full, the oldest message is dropped (KEEP_LAST). For a TransientLocal publisher, it is how many recent messages are kept for late subscribers. There is no reliability setting: inside a process delivery is a queue, across processes it is TCP. On a slow link the send queue also drops its oldest message when it passes depth. The profiles keep the ROS 2 depths:', 'QoS 는 네 값입니다: 여기의 <code>depth</code> 와 <code>durability</code>, 그리고 바로 아래의 <code>lifespan</code> 과 <code>deadline</code>. 구독 쪽 depth 는 큐 크기라서, 차면 가장 오래된 메시지를 버립니다(KEEP_LAST). TransientLocal 발행 쪽 depth 는 늦게 온 구독자를 위해 기억할 최근 메시지 수입니다. reliability 설정은 없습니다: 프로세스 안은 큐, 프로세스 사이는 TCP 입니다. 느린 연결에서는 보내는 큐도 depth 를 넘으면 가장 오래된 메시지를 버립니다. 프로필은 ROS 2 의 depth 를 그대로 씁니다:') + '</p>',
         '<div class="card table"><table><thead><tr><th>' + t('Profile', '프로필') + '</th><th>depth</th><th>durability</th><th>' + t('For', '쓰는 곳') + '</th><th>ROS 2</th></tr></thead><tbody>',
         QOS_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + t(r[3][0], r[3][1]) + '</td><td>' + esc(r[4]) + '</td></tr>').join(''),
         '</tbody></table></div>',
@@ -1375,6 +1374,11 @@ export default (w: Window) => {
         RO_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>').join(''),
         '</tbody></table></div>',
         
+        '<h3 id="topic-switch">' + t('A switch for every topic', '토픽마다 있는 스위치') + '</h3>',
+        '<p class="sub">' + t('Every topic a node publishes can be turned off while it runs. Nothing goes to subscribers, other Apps or recordings until you turn it back on. If the last speed command was not zero, one zero goes out first, so the robot stops.', '노드가 내는 토픽은 전부 돌아가는 중에 끌 수 있습니다. 끄면 다시 켤 때까지 구독자·다른 App·녹화 어디에도 가지 않습니다. 마지막 속도 명령이 0이 아니었다면 0을 한 번 보내고 꺼지므로 로봇은 섭니다.') + '</p>',
+        withCopy('<pre><code>srf param list controller_server            # enable_cmd_vel, enable_local_plan, enable_rosout …\nsrf param set lds03 enable_scan false       # nothing leaves this node on scan any more</code></pre>', 'terminal'),
+        '<p class="sub" style="margin-top:14px">' + t('The name is <code>enable_&lt;topic&gt;</code>; <code>tf</code> is <code>publish_tf</code>, as in ROS 2. To start with it off, give <code>enable_scan: false</code> in the settings file. The viewers show it as a switch.', '이름은 <code>enable_&lt;토픽&gt;</code> 이고 <code>tf</code> 만 ROS 2 처럼 <code>publish_tf</code> 입니다. 처음부터 꺼 두려면 설정 파일에 <code>enable_scan: false</code> 를 적습니다. 뷰어에는 스위치로 보입니다.') + '</p>',
+
         '<h3 id="app-config">' + t('App settings files', 'App 설정 파일') + '</h3>',
         '<p class="sub">' + t('What differs from robot to robot, such as a camera serial or a resolution, goes in YAML files next to the App instead of the source: <code>srf_engine::AppConfig</code> reads <code>configs/app.yaml</code>.', '카메라 시리얼·해상도처럼 로봇마다 다른 값은 소스가 아니라 App 옆의 YAML 파일에 둡니다. <code>srf_engine::AppConfig</code> 가 <code>configs/app.yaml</code> 을 읽습니다.') + '</p>',
         CFG_FILES.map(f => '<div style="margin-top:12px">' + withCopy('<pre><code class="hljs language-yaml">' + f[1] + '</code></pre>', f[0]) + '</div>').join(''),

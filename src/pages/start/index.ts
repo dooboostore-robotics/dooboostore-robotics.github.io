@@ -8,6 +8,7 @@ import { START_META, SITE_URL, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { ROAD, WORRIES_STYLE, worriesHtml } from '@/data/worries';
 import { copyFrom, withCopy } from '@/utils/copy';
+import { FILMS } from '@/data/films';
 
 // 퀵스타트: 명령은 srf-examples README 의 Getting started / Start your own robot project 와 같게 둔다 — 그쪽이 바뀌면 같이.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
@@ -37,8 +38,8 @@ const STEPS: Step[] = [
     head: 'terminal', code: './run-simulator-vizweb.sh\n# [run-simulator-vizweb] http://localhost:8080/  (simulator 127.0.0.1:9000)',
   },
   {
-    title: ['Give it a job', '일 시키기'],
-    note: ['Open <code>http://localhost:8080/</code>. In the <b>분리수거</b> (Recycling) panel send <code>분리수거해</code> ("sort the recycling") and watch the mission: it searches the arena, picks up cans, bottles and cartons and drops them in the right bin. Drive it yourself with W/A/S/D, or click the map to send a goal.', '<code>http://localhost:8080/</code> 을 엽니다. <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내면 미션이 시작됩니다: 경기장을 찾아다니며 캔과 병, 우유갑을 집어 맞는 수거함에 넣습니다. W/A/S/D 로 직접 몰거나 지도를 눌러 목표를 보낼 수도 있습니다.'],
+    title: ['Drive it', '몰아 보기'],
+    note: ['Open <code>http://localhost:8080/</code>. Click the map and the robot plans a path and drives there, or drive it yourself with W/A/S/D. The recycling mission in the film also needs a detection server and its model: set them up with <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/documents/setup.md" target="_blank" rel="noopener">setup.md</a>, start <code>./run-simulator-vizweb-ai.sh</code> instead, and send <code>분리수거해</code> ("sort the recycling") in the <b>분리수거</b> panel.', '<code>http://localhost:8080/</code> 을 엽니다. 지도를 누르면 로봇이 길을 짜서 그리로 가고, W/A/S/D 로 직접 몰 수도 있습니다. 영상 속 분리수거에는 물체를 찾는 검출 서버와 모델이 더 필요합니다. <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/documents/setup.md" target="_blank" rel="noopener">setup.md</a> 대로 준비해 <code>./run-simulator-vizweb-ai.sh</code> 로 띄운 뒤, <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내세요.'],
     head: 'second terminal', code: 'cd srf-examples/examples/recycling-ws\n../../libs/srf/build/srf topic list --robot 127.0.0.1:9000     # every topic the robot has\n../../libs/srf/build/srf topic hz scan --robot 127.0.0.1:9000  # scan: 10.00 Hz …',
     see: ['The binary path is Linux; on macOS the build folder is <code>build-mac</code>.', '경로는 Linux 기준입니다. macOS 는 빌드 폴더가 <code>build-mac</code> 입니다.'],
   },
@@ -96,12 +97,11 @@ export default (w: Window) => {
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
-        '<div class="wrap">',
-        '<div class="kicker">' + t('Quick start', '퀵 스타트') + '</div>',
+        '<srf-replay kind="start" wide></srf-replay><div class="wrap">',
         '<h1>' + t('A robot moving on your screen, in four steps.', '화면 속 로봇이 움직이기까지, 네 단계.') + '</h1>',
         '<p class="lead">' + t('No robot needed. Build the recycling robot from srf-examples and run it in the simulator — the same code that runs on the real TurtleBot3. Then make a robot of your own.', '로봇이 없어도 됩니다. srf-examples 의 재활용 로봇을 빌드해서 시뮬레이터에서 돌려 보세요 — 실제 TurtleBot3 에서 도는 것과 같은 코드입니다. 그다음 내 로봇을 만듭니다.') + '</p>',
 
-        '<div class="hero"><img src="/assets/tools/sim.jpg" alt="the recycling-ws simulator"></div>',
+        '<p class="filmnote">' + t(FILMS.start.note[0], FILMS.start.note[1]) + '</p>',
 
         '<section><h2 class="st">' + t('0. Before you start', '0. 시작 전에') + '</h2>',
         '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, zstd, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on macOS (Apple Clang 21), Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15).', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, zstd, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. macOS(Apple Clang 21), Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다.') + '</p>',
@@ -142,7 +142,7 @@ const STYLE = [
   'b { color: var(--text-strong); }',
   'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
   'a { color: var(--accent-text); }',
-  '.wrap { max-width: 1100px; margin: 0 auto; padding: 80px 40px 100px; }',
+  '.wrap { max-width: 1100px; margin: 0 auto; padding: 24px 40px 100px; } .filmnote { max-width: 640px; margin: 16px auto 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; text-wrap: balance; }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
   'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.08; }',
   '.lead { font-size: 18px; line-height: 1.7; max-width: 820px; margin: 0; }',

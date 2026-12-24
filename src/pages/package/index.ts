@@ -9,6 +9,8 @@ import { findRepo, repoBase, repoMeta, repoUrl, SITE_URL } from '@/data/repos';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { t } from '@/utils/lang';
 
+const NO_CHANGELOG = ['srf-cartographer', 'srf-gym', 'srf-map', 'srf-examples', 'srf-point-cloud-reconstruction', 'srf-scheduler', 'srf-tf']; // main 에 CHANGELOG.md 가 없는 저장소 (2026-12-25)
+
 // 패키지(저장소) 상세: 한 줄 설명 + 저장소 링크 + 그 저장소 README (dooboostore-develop.github.io 의 package 페이지와 같은 구조)
 export default (w: Window) => {
   const tagName = 'app-package-detail-page';
@@ -74,7 +76,7 @@ export default (w: Window) => {
       return `
         <a href="${repoUrl(id)}" target="_blank" rel="noopener" class="link-btn primary"><i class="fa-brands fa-github"></i> ${t('View Repository', '저장소 보기')}</a>
         <a href="${repoUrl(id)}/issues" target="_blank" rel="noopener" class="link-btn"><i class="fa-solid fa-circle-dot"></i> ${t('Issues', '이슈')}</a>
-        <a href="${repoUrl(id)}/blob/main/CHANGELOG.md" target="_blank" rel="noopener" class="link-btn"><i class="fa-solid fa-clock-rotate-left"></i> ${t('Changelog', '변경 기록')}</a>`;
+        ${NO_CHANGELOG.includes(id) ? '' : `<a href="${repoUrl(id)}/blob/main/CHANGELOG.md" target="_blank" rel="noopener" class="link-btn"><i class="fa-solid fa-clock-rotate-left"></i> ${t('Changelog', '변경 기록')}</a>`}`;
     }
 
     @innerHtmlLight({
