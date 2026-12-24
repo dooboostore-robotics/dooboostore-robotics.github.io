@@ -9,6 +9,12 @@ export const FILMS: Record<string, Film> = {
     note: ['Four simulated depth cameras, each taking its picture up to 70 ms apart, on a robot turning at 1.2 rad/s. First joined as they come: things smear by 22 to 40 cm. Then with motion compensation: they line up.', '시뮬레이터의 깊이 카메라 네 대입니다. 찍는 때가 최대 70 ms 다르고, 로봇은 1.2 rad/s로 돕니다. 처음에는 온 그대로 합쳐 22~40 cm씩 번지고, 다음에는 움직임을 보정해 겹칩니다.'],
     alt: 'Point clouds from four cameras overlap, swing into place around the robot, smear while it turns, then line up once motion is compensated',
   },
+  'srf-simulator': {
+    title: ['An office. A town. On your laptop.', '사무실도 마을도, 노트북 안에.'],
+    keys: [],
+    note: ['Drawn by the simulator itself: CoworkingWorld, RecyclingFacilityWorld and TownWorld, with TurtleBot3 arm robots and two drones driven by simple speed commands.', '시뮬레이터가 그린 그대로입니다. 코워킹 사무실, 분리수거장, 마을 월드에서 팔 달린 TurtleBot3 로봇들과 드론 두 대가 정해 둔 속도 명령으로 움직입니다.'],
+    alt: 'The camera starts just behind a small robot and rises to show an office, a recycling arena and a town with robots and drones moving in them',
+  },
   'srf-imu': {
     title: ['One drops out. The motion does not.', '하나가 끊겨도, 움직임은 이어집니다.'],
     keys: [['#6fd6c2', 'Phone', '폰'], ['#ffb44d', 'Board', '보드'], ['#ff7a5e', 'Second phone', '다른 폰'], ['#ffffff', 'Merged', '합친 값']],

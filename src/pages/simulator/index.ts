@@ -2,6 +2,7 @@ import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement
 import { Router } from '@dooboostore/core-web';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
+import { FILMS } from '@/data/films';
 import { SIMULATOR_META, SITE_URL, repoUrl } from '@/data/repos';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
@@ -192,10 +193,10 @@ export default (w: Window) => {
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
-        '<div class="wrap">',
-        '<div class="kicker">srf-simulator</div>',
+        '<srf-replay kind="srf-simulator" wide></srf-replay><div class="wrap">',
         '<h1>' + t('A world to run the real robot in.', '진짜 로봇 코드를 돌리는 작은 세상.') + '</h1>',
         '<p class="lead">' + t('The code you run here is the code the real robot runs. Same topics, same nodes, same viewers.', '여기서 돌린 코드가 그대로 실물에서 돕니다. 토픽도, 노드도, 뷰어도 같습니다.') + '</p>',
+        '<p class="filmnote">' + t(FILMS['srf-simulator'].note[0], FILMS['srf-simulator'].note[1]) + '</p>',
 
         '<div class="hero"><div class="chips">' + SHOTS.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' +
         SHOTS.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('') + '</div>',
@@ -312,7 +313,7 @@ const STYLE = [
   ':host { display: block; background: var(--bg); color: var(--text); font-family: "Pretendard", sans-serif; word-break: keep-all; }',
   'b { color: var(--text-strong); }',
   'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; word-break: break-word; }',
-  '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
+  '.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 40px 100px; } .filmnote { max-width: 640px; margin: -26px auto 48px; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; text-wrap: balance; } @media (max-width: 768px) { .filmnote { margin-top: -8px; } }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
   'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
   'h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',

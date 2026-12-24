@@ -47,4 +47,6 @@ node $R/run.cjs scan 1920 960 /tmp/scan.mp4
 ./mux_dump > $R/data/mux.json       # srf-mux: 자율주행 + 사람 → kind mux   (URDF 경고가 앞에 나오면 [[ 로 시작하는 줄만)
 ```
 
+시뮬레이터 영상은 `sim_film.cpp` (srf-simulator 의 robots · assets · render · core 와 MuJoCo, Qt6Gui, EGL 로 묶는다). 세 월드를 이어 붙인다: `(for n in coworking recycling town; do ./sim_film $n 1920 960 video; done) | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 30 -pix_fmt yuv420p out.mp4`
+
 다시 뽑으면 `src/components/Replay.ts` 의 `ARRIVED` · `OFF` 를 새 cues 값으로, 페이지 각주의 숫자도 같이 바꾼다.
