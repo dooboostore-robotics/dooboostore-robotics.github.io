@@ -21,12 +21,6 @@ async function renderPage(route: string, template: string): Promise<string> {
   (globalThis as any).window = w;
   (globalThis as any).document = w.document;
   for (const k of GLOBALS) if (w[k]) (globalThis as any)[k] = w[k];
-  (globalThis as any).PopStateEvent = w.Event;
-  (globalThis as any).requestAnimationFrame = w.requestAnimationFrame = (cb: FrameRequestCallback) => {
-    const t = setTimeout(() => cb(Date.now()), 16);
-    t.unref?.();
-    return t as any;
-  };
 
   const container = Symbol('container');
   serviceFactories.forEach(s => s(container));
@@ -49,9 +43,10 @@ async function renderPage(route: string, template: string): Promise<string> {
     } as any);
   });
 
-  // README 같은 비동기 fallback(.loading-container)이 실제 내용으로 바뀔 때까지 기다린다
-  for (let i = 0; i < 100 && w.document.querySelector('.loading-container'); i++) await new Promise(r => setTimeout(r, 100));
+  // README 같은 비동기 렌더가 들어갈 때까지, 길어도 10 초
+  await Promise.race([app.whenRendered(), new Promise(r => setTimeout(r, 10000))]);
   if (w.document.querySelector('.loading-container')) console.warn(`[load-html] still loading ${route}`);
+  await new Promise(r => setTimeout(r)); // 렌더 뒤에 붙는 복사 버튼 (package 페이지의 setTimeout)
 
   const html = '<!DOCTYPE html>\n' + w.document.documentElement.outerHTML;
   parser.destroy();

@@ -1,4 +1,4 @@
-import { createElement, type CreateElementConfig, elementDefine, property, SwcAppMixin, type SwcAppInterface } from '@dooboostore/simple-web-component';
+import { createElement, type CreateElementConfig, elementDefine, property, publishSwcAppMessage, SwcAppMixin, type SwcAppInterface } from '@dooboostore/simple-web-component';
 import type { Subscription } from '@dooboostore/core';
 import { LANG_CHANGED, type Lang, persistLang, resolveInitialLang } from '@/utils/lang';
 
@@ -36,14 +36,10 @@ export const defineShowcaseAppBody = async (w: Window) => {
     }
 
     // connect() 완료 후 호출 → 최초 언어 1회 발행 (늦게 붙는 구독자도 behavior로 수신).
-    // @publishSwcAppMessage 데코레이터는 부모 호스트를 찾아 쏘는데 body는 자기 자신이
-    // 호스트라 부모가 없어서 버려짐. 그래서 this.publishMessage 직접 호출.
     override async onSwcAppConnected(): Promise<void> {
       try {
         // 최초 언어는 window에서 해결: 저장값 → navigator.language → 'en'
-        this.lang = resolveInitialLang(this.ownerDocument?.defaultView ?? window);
-        this.applyLangToDom(this.lang);
-        this.publishMessage({ type: LANG_CHANGED, data: this.lang });
+        this.applyLang(resolveInitialLang(this.ownerDocument?.defaultView ?? window));
       } catch {
         // 발행 실패해도 앱 부팅은 계속
       }
@@ -51,14 +47,20 @@ export const defineShowcaseAppBody = async (w: Window) => {
 
     // 헤더 토글 등에서 호출: 상태 갱신 + 저장 + 발행 (구독자 재조회 없음)
     changeLang(lang: Lang): void {
-      this.lang = lang;
       try {
         persistLang(this.ownerDocument?.defaultView ?? window, lang);
       } catch {
         // 무시
       }
+      this.applyLang(lang);
+    }
+
+    // 상태 + DOM 반영 후 발행
+    @publishSwcAppMessage(LANG_CHANGED)
+    private applyLang(lang: Lang): Lang {
+      this.lang = lang;
       this.applyLangToDom(lang);
-      this.publishMessage({ type: LANG_CHANGED, data: lang });
+      return lang;
     }
 
     // 다국어 DOM 반영 단일 경로: data-lang + CSS 변수 (섀도우 안까지 상속됨)
