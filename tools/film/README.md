@@ -39,4 +39,12 @@ python3 $R/scan.py $X/tests/rgbd-slam/artifacts/maps/walk_1223_1402_v5   # → d
 node $R/run.cjs scan 1920 960 /tmp/scan.mp4
 ```
 
+라이브러리 소개 영상 (`assets/lib/<저장소>.mp4`, 글은 `src/data/films.ts`): `*_dump.cpp` 가 진짜 노드를 시뮬레이션 입력으로 돌린다. srf 라이브러리들의 헤더와 빌드한 .a 로 묶는다.
+
+```bash
+./concat_dump $R/data/concat        # srf-point-cloud: 카메라 넷 → kind concat
+./imu_dump > $R/data/imu.json       # srf-imu: IMU 셋 → kind imu
+./mux_dump > $R/data/mux.json       # srf-mux: 자율주행 + 사람 → kind mux   (URDF 경고가 앞에 나오면 [[ 로 시작하는 줄만)
+```
+
 다시 뽑으면 `src/components/Replay.ts` 의 `ARRIVED` · `OFF` 를 새 cues 값으로, 페이지 각주의 숫자도 같이 바꾼다.

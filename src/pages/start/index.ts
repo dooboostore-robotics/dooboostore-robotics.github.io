@@ -16,8 +16,8 @@ const hl = (s: string) => hljs.highlight(s, { language: 'bash' }).value;
 const li = (en: string, ko: string) => '<li><i class="fa-solid fa-check"></i>' + t(en, ko) + '</li>';
 const file = (head: string, body: string) => withCopy('<pre><code class="hljs language-bash">' + hl(body) + '</code></pre>', head, 'cp-dark file');
 
-const PREREQ_MAC = 'xcode-select --install\nbrew install cmake pkgconf qt jpeg-turbo';
-const PREREQ_UBUNTU = 'sudo apt update && sudo apt install -y build-essential cmake pkg-config git zlib1g-dev libjpeg-dev qt6-base-dev';
+const PREREQ_MAC = 'xcode-select --install\nbrew install cmake pkgconf zstd qt jpeg-turbo';
+const PREREQ_UBUNTU = 'sudo apt update && sudo apt install -y build-essential cmake pkg-config git zlib1g-dev libzstd-dev libjpeg-dev qt6-base-dev';
 
 type Step = { title: [string, string]; note: [string, string]; head: string; code: string; see?: [string, string] };
 const STEPS: Step[] = [
@@ -38,7 +38,7 @@ const STEPS: Step[] = [
   },
   {
     title: ['Give it a job', '일 시키기'],
-    note: ['Open <code>http://localhost:8080/</code>. In the <b>분리수거</b> (Recycling) panel send <code>분리수거해</code> ("sort the recycling") and watch the mission: it searches the arena, picks up cans and bottles and drops them in the right bin. Drive it yourself with W/A/S/D, or click the map to send a goal.', '<code>http://localhost:8080/</code> 을 엽니다. <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내면 미션이 시작됩니다: 경기장을 찾아다니며 캔과 병을 집어 맞는 수거함에 넣습니다. W/A/S/D 로 직접 몰거나 지도를 눌러 목표를 보낼 수도 있습니다.'],
+    note: ['Open <code>http://localhost:8080/</code>. In the <b>분리수거</b> (Recycling) panel send <code>분리수거해</code> ("sort the recycling") and watch the mission: it searches the arena, picks up cans, bottles and cartons and drops them in the right bin. Drive it yourself with W/A/S/D, or click the map to send a goal.', '<code>http://localhost:8080/</code> 을 엽니다. <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내면 미션이 시작됩니다: 경기장을 찾아다니며 캔과 병, 우유갑을 집어 맞는 수거함에 넣습니다. W/A/S/D 로 직접 몰거나 지도를 눌러 목표를 보낼 수도 있습니다.'],
     head: 'second terminal', code: 'cd srf-examples/examples/recycling-ws\n../../libs/srf/build/srf topic list --robot 127.0.0.1:9000     # every topic the robot has\n../../libs/srf/build/srf topic hz scan --robot 127.0.0.1:9000  # scan: 10.00 Hz …',
     see: ['The binary path is Linux; on macOS the build folder is <code>build-mac</code>.', '경로는 Linux 기준입니다. macOS 는 빌드 폴더가 <code>build-mac</code> 입니다.'],
   },
@@ -104,9 +104,9 @@ export default (w: Window) => {
         '<div class="hero"><img src="/assets/tools/sim.jpg" alt="the recycling-ws simulator"></div>',
 
         '<section><h2 class="st">' + t('0. Before you start', '0. 시작 전에') + '</h2>',
-        '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on macOS (Apple Clang 21), Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15).', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. macOS(Apple Clang 21), Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다.') + '</p>',
+        '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, zstd, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on macOS (Apple Clang 21), Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15).', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, zstd, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. macOS(Apple Clang 21), Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다.') + '</p>',
         '<div class="two">' + file('macOS', PREREQ_MAC) + file('Ubuntu 24.04 / 26.04', PREREQ_UBUNTU) + '</div>',
-        '<p class="small">' + t('No toolchain, or want the Linux build on a Mac? Build and run inside the container: ', '툴체인이 없거나 Mac 에서 Linux 빌드를 원하면 컨테이너 안에서: ') + '<a href="' + repoUrl('srf-examples') + '/blob/main/docker/README.md" target="_blank" rel="noopener">docker/README.md</a></p></section>',
+        '</section>',
 
         STEPS.map((s, i) => '<div class="step"><div class="no">' + (i + 1) + '</div><div><h2>' + t(s.title[0], s.title[1]) + '</h2><p>' + t(s.note[0], s.note[1]) + '</p>' + file(s.head, s.code) + (s.see ? '<p class="small">' + t(s.see[0], s.see[1]) + '</p>' : '') + '</div></div>').join(''),
 

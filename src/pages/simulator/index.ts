@@ -62,7 +62,7 @@ const KINDS: Array<[string, [string, string]]> = [
   ['drone-lidar', ['Drone: 3D lidar + camera', '드론: 3D 라이다 + 카메라']],
 ];
 
-// data/textures — 89 장. 이름은 파일 이름 (색 · _normal · _rough 맵이 따로 있는 것은 하나로 센다)
+// data/textures — 93 장. 이름은 파일 이름 (색 · _normal · _rough 맵이 따로 있는 것은 하나로 센다)
 const TEXTURES: Array<{ icon: string; name: [string, string]; note: [string, string]; items: string[] }> = [
   { icon: 'fa-layer-group', name: ['Material families', '재질 묶음'], note: ['ambientCG, CC0. Variants of one family are picked per object by seed.', 'ambientCG, CC0. 한 묶음의 변형은 물건마다 시드로 고릅니다.'],
     items: ['fabric_1–4', 'leather_1–3', 'wood_1–4', 'plaster_1–4', 'concrete_1–3', 'metal_1–4', 'plastic_1–4', 'carpet_1–4', 'floor_1–4'] },
@@ -71,7 +71,7 @@ const TEXTURES: Array<{ icon: string; name: [string, string]; note: [string, str
   { icon: 'fa-camera', name: ['Our own photos', '직접 찍은 사진'], note: ['Cropped from photos of the real things, so the simulator\'s camera images look like the real camera\'s.', '실제 물건 사진을 잘라 만들어서, 시뮬레이터 카메라 영상이 실제 카메라 영상과 닮습니다.'],
     items: ['carpet_floor', 'acrylic_wall', 'coca_cola_250ml_wrap', 'coca_cola_250ml_lid', 'coca_cola_250ml_bottom', 'pokemon_soda_220ml_wrap', 'pokemon_soda_220ml_bare_wrap', 'choco_emong_190ml_front', 'choco_emong_190ml_side', 'choco_emong_190ml_top', 'matcha_emong_190ml_front', 'matcha_emong_190ml_side', 'matcha_emong_190ml_top', 'emong_190ml_bottom', 'cardboard_big', 'cardboard_side', 'cardboard_plain'] },
   { icon: 'fa-wand-magic-sparkles', name: ['Generated', '코드로 만든 것'], note: ['Made by a script, no third-party content.', '스크립트로 만들었고, 남의 그림이 없습니다.'],
-    items: ['screen_1', 'screen_2', 'screen_3', 'exit_sign', 'keyboard', 'contact_shadow', 'contact_edge', 'brick', 'roof_tile', 'window_facade', 'town_ground', 'grass', 'tile_floor', 'rug', 'poster', 'hazard', 'stripes_red', 'balloon'] },
+    items: ['screen_1', 'screen_2', 'screen_3', 'exit_sign', 'keyboard', 'contact_shadow', 'contact_edge', 'brick', 'brick_english', 'brick_flemish', 'roof_tile', 'window_facade', 'town_ground', 'grass', 'tile_floor', 'rug', 'poster', 'hazard', 'stripes_red', 'balloon_1–3'] },
   { icon: 'fa-qrcode', name: ['AprilTag', 'AprilTag'], note: ['tag36h11 markers, used as they are.', 'tag36h11 마커, 그대로 씁니다.'],
     items: ['apriltag_36h11_30', 'apriltag_36h11_31', 'apriltag_36h11_32'] },
 ];
@@ -126,7 +126,8 @@ const WORLD_CODE = [
   'srf_simulator::Simulator sim(world);',
   'sim.add_robot(waffle1, app1);',
   'sim.add_robot(waffle2, app2);',
-  'sim.add_plugin(std::make_unique<MyCameraPlugin>());',
+  'MyCameraPlugin camera;            // the app owns it',
+  'sim.add_plugin(camera);',
 ].join('\n');
 
 export default (w: Window) => {
@@ -186,7 +187,7 @@ export default (w: Window) => {
         ['robots', 'fa-gear', 'Robots', '로봇'], ['worlds', 'fa-earth-asia', 'Worlds', '월드'], ['objects', 'fa-couch', 'Objects', '물건'], ['textures', 'fa-swatchbook', 'Textures', '텍스처'], ['views', 'fa-eye', 'Truth view', '진실 화면'], ['yours', 'fa-code', 'Your own', '내 것'],
       ];
       const stats: Array<[string, string, string]> = [
-        ['70', 'kinds of objects', '가지 물건'], ['89', 'textures', '장의 텍스처'], ['200×', 'fastest pace', '가장 빠른 속도'],
+        ['70', 'kinds of objects', '가지 물건'], ['93', 'textures', '장의 텍스처'], ['9', 'worlds', '개의 월드'],
       ];
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
@@ -205,12 +206,12 @@ export default (w: Window) => {
         '<h2>' + t('Real contacts, not a drawing.', '그림이 아니라 진짜 접촉.') + '</h2>',
         '<div class="cols"><ul>',
         li('<b>MuJoCo 3.3</b> steps the world: contacts, friction, joints and motors. It is downloaded and built for you on the first configure.', '<b>MuJoCo 3.3</b> 이 월드를 계산합니다: 접촉 · 마찰 · 관절 · 모터. 처음 configure 할 때 받아서 빌드해 줍니다.'),
-        li('Objects are MuJoCo bodies, so a robot can push furniture. In the truth view you can drag an object (Alt + drag) and rotate it.', '물건은 MuJoCo 몸이라서 로봇이 가구를 밀 수 있습니다. 진실 화면에서 물건을 끌고(Alt + 드래그) 돌릴 수 있습니다.'),
+        li('Objects are MuJoCo bodies, so a robot can push furniture. In the 3D scene window you can drag an object with Ctrl.', '물건은 MuJoCo 몸이라서 로봇이 가구를 밀 수 있습니다. 3D 장면 창에서는 Ctrl을 누르고 물건을 끌어 옮깁니다.'),
         li('<b>Robots are built from their URDF</b> and driven by motors, as on the real one. The world handles robot ↔ environment contacts; the arm planner avoids the arm\'s self-collision.', '<b>로봇은 URDF 로 몸을 만들고</b> 실제처럼 모터로 굴립니다. 월드는 로봇 ↔ 환경 접촉을 맡고, 팔의 자기 충돌은 팔 계획이 피합니다.'),
         li('Collision geoms are grouped, so the lidar never sees its own body and passes over low things such as a bin\'s front lip.', '충돌 형상을 그룹으로 나눠서, 라이다가 자기 몸은 보지 않고 수거함 입구 턱처럼 낮은 것은 지나칩니다.'),
         '</ul><ul>',
-        li('<b>Sensors with the faults of the real ones</b> (noise on by default): lidar 360 beams at 10 Hz, 0.12–3.5 m, σ 0.01 m and 1% dropout; IMU at 100 Hz with bias and random walk; 4096-tick wheel encoders with slip.', '<b>실제 센서의 결점까지</b>(잡음은 기본 켜짐): 라이다 360 빔 10 Hz 0.12~3.5 m, σ 0.01 m 에 1% 누락, 100 Hz IMU(편향 · 랜덤 워크), 미끄러짐이 있는 4096 틱 엔코더.'),
-        li('<b>Simulated time</b>: the step is fixed (100 Hz by default), the pace is yours — real time, 3×, 10×, 100×, up to 200× — or paused. The App\'s timers and actions follow the simulated clock, so a long mission finishes in minutes.', '<b>시뮬레이션 시간</b>: 계산 주기는 고정(기본 100 Hz), 속도는 마음대로 — 실시간, 3×, 10×, 100×, 최대 200× — 멈춤도. App 의 타이머와 액션이 시뮬레이션 시계를 따라가서 긴 미션도 몇 분이면 끝납니다.'),
+        li('<b>Sensors with the faults of the real ones</b> (noise on by default): lidar 360 beams at 10 Hz, 0.12–3.5 m, σ 0.01 m and 1% dropout; IMU at 100 Hz with bias and random walk; 4096-tick wheel encoders with slip (in worlds without physics).', '<b>실제 센서의 결점까지</b>(잡음은 기본 켜짐): 라이다 360 빔 10 Hz 0.12~3.5 m, σ 0.01 m 에 1% 누락, 100 Hz IMU(편향 · 랜덤 워크), 미끄러짐이 있는 4096 틱 엔코더(물리를 끈 월드에서).'),
+        li('<b>Simulated time</b>: the step is fixed (100 Hz by default), the pace is yours — real time, 3×, 10×, 100×, up to 200× — or paused. The App\'s timers and actions follow the simulated clock, so nothing in your code changes with the pace. How fast it really runs depends on your machine.', '<b>시뮬레이션 시간</b>: 계산 주기는 고정(기본 100 Hz), 속도는 마음대로 — 실시간, 3×, 10×, 100×, 최대 200× — 멈춤도. App 의 타이머와 액션이 시뮬레이션 시계를 따라가서 속도를 바꿔도 코드는 그대로입니다. 실제로 얼마나 빨리 도는지는 컴퓨터에 달렸습니다.'),
         li('<b>Same seed, same run.</b> Seeded random everywhere (<code>srf_engine::Random</code>): noise, object wear, the layout of the pucks.', '<b>같은 시드면 같은 결과.</b> 잡음 · 물건의 닳음 · 퍽 배치까지 시드 난수(<code>srf_engine::Random</code>)입니다.'),
         '</ul></div></section>',
 
@@ -246,7 +247,7 @@ export default (w: Window) => {
 
         '<section id="worlds"><div class="kicker">' + t('Worlds', '월드') + '</div>',
         '<h2>' + t('Worlds to start from.', '바로 쓸 수 있는 월드.') + '</h2>',
-        '<p class="sub">' + t('A world is a class that adds walls and objects. These four come with the library, in <code>srf_simulator::worlds</code> — as the robots are in <code>srf_simulator::robots</code>. The office worlds turn physics on.', '월드는 벽과 물건을 더하는 클래스입니다. 이 넷은 라이브러리의 <code>srf_simulator::worlds</code> 에 들어 있습니다 — 로봇이 <code>srf_simulator::robots</code> 에 있는 것과 같습니다. 사무실 월드는 물리를 켭니다.') + '</p>',
+        '<p class="sub">' + t('A world is a class that adds walls and objects. Nine come with the library, in <code>srf_simulator::worlds</code> — as the robots are in <code>srf_simulator::robots</code>. All but Maze and Room turn physics on. The classroom and the recycling facility are not pictured yet.', '월드는 벽과 물건을 더하는 클래스입니다. 아홉 개가 라이브러리의 <code>srf_simulator::worlds</code> 에 들어 있습니다 — 로봇이 <code>srf_simulator::robots</code> 에 있는 것과 같습니다. Maze와 Room 말고는 모두 물리를 켭니다. 교실과 분리수거장은 아직 그림이 없습니다.') + '</p>',
         '<div class="wgrid">' + WORLDS.map(w => '<div class="wcard"><img loading="lazy" src="/assets/simulator/world-' + w.img + '.jpg" alt="' + w.img + '"><code>' + w.code + '</code><p>' + t(w.en, w.ko) + '</p></div>').join('') + '</div></section>',
 
         '<section id="objects"><div class="kicker">srf_simulator::</div>',
@@ -263,7 +264,7 @@ export default (w: Window) => {
         '</ul></div></section>',
 
         '<section id="textures"><div class="kicker">data/textures</div>',
-        '<h2>' + t('89 textures, three kinds of source.', '텍스처 89 장, 출처는 셋.') + '</h2>',
+        '<h2>' + t('93 textures, three kinds of source.', '텍스처 93 장, 출처는 셋.') + '</h2>',
         '<p class="sub">' + t('Real materials from ambientCG (CC0) with colour, normal and roughness maps at 512 px; photos we took of the real packaging and floor, so training images from the simulator look like the real camera\'s; and a few generated by a script. The packaging and its trademarks belong to their owners and are used only as simulator textures.', 'ambientCG(CC0)의 실제 재질 — 색 · 노멀 · 거칠기 맵, 512 px — 과, 실제 포장과 바닥을 직접 찍은 사진(시뮬레이터에서 뽑은 학습 영상이 실제 카메라 영상과 닮도록), 그리고 스크립트로 만든 몇 장입니다. 포장과 상표는 각 주인의 것이고 시뮬레이터 텍스처로만 씁니다.') + '</p>',
         '<div class="objgrid">' + TEXTURES.map(g => '<div class="obj"><h3><i class="fa-solid ' + g.icon + '"></i>' + t(g.name[0], g.name[1]) + ' <small>' + g.items.length + '</small></h3><p>' + t(g.note[0], g.note[1]) + '</p><div class="chips">' + g.items.map(i => '<span class="chip mono">' + i + '</span>').join('') + '</div></div>').join('') + '</div>',
         '<h3 class="sh">' + t('Same object, different seed', '같은 물건, 다른 시드') + '</h3>',
@@ -290,7 +291,7 @@ export default (w: Window) => {
         '<div class="cols"><div>' + code(WORLD_CODE, 'C++') + '</div><div>',
         code('git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-simulator\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build -j 4\n./build/srf_simulator --duration 20', 'terminal'),
         '<ul class="gap">',
-        li('Needs CMake 3.25, a C++20 compiler and zlib; Qt 6.4 for the window. MuJoCo and srf-engine are fetched for you.', 'CMake 3.25, C++20 컴파일러, zlib 이 필요하고, 창에는 Qt 6.4 가 필요합니다. MuJoCo 와 srf-engine 은 받아 옵니다.'),
+        li('Needs CMake 3.25, a C++20 compiler, git, zlib, zstd and libjpeg; Qt 6.4 for the window. MuJoCo and srf-engine are fetched for you.', 'CMake 3.25, C++20 컴파일러, git, zlib, zstd, libjpeg 이 필요하고, 창에는 Qt 6.4 가 필요합니다. MuJoCo 와 srf-engine 은 받아 옵니다.'),
         li('Tested on macOS and on Ubuntu 24.04 and 26.04.', 'macOS 와 Ubuntu 24.04 · 26.04 에서 시험했습니다.'),
         '</ul></div></div></section>',
 

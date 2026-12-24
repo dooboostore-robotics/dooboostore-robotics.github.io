@@ -20,7 +20,7 @@ const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
 const code = (s: string, title: string, lang = 'bash') => withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hljs.highlight(s, { language: lang }).value + '</code></pre>', title);
 
 const SHOTS = [
-  { id: 'boxes', label: ['Boxes on a photo', '사진 위의 상자'], img: '/assets/tools/data-studio-boxes.jpg', alt: 'oriented boxes drawn on a camera image' },
+  { id: 'boxes', label: ['Boxes on a simulator image', '시뮬레이터 그림 위의 상자'], img: '/assets/tools/data-studio-boxes.jpg', alt: 'oriented boxes drawn on a camera image' },
   { id: 'label', label: ['The labeler', '라벨러'], img: '/assets/tools/data-studio.jpg', alt: 'data-studio labeler on a simulator dataset: oriented boxes with front, back and top faces for a can, a crushed can and a cardboard box' },
 ];
 
@@ -168,7 +168,7 @@ export default (w: Window) => {
         li('<b>Export dataset</b> writes <code>&lt;datasets&gt;/&lt;name&gt;/{train,val,test}/labels.jsonl</code> — boxes per class, and your <code>--train-command</code> filled in, ready to copy. Reviewed images only by default; an existing name is never overwritten.', '<b>데이터셋 내보내기</b> 는 <code>&lt;datasets&gt;/&lt;이름&gt;/{train,val,test}/labels.jsonl</code> 을 씁니다 — 클래스별 상자와, 채워 둔 <code>--train-command</code> 가 복사할 수 있게 나옵니다. 기본은 검토한 이미지만, 이미 있는 이름은 덮어쓰지 않습니다.'),
         li('Images inside one step are nearly identical, so a per-image split would leak train into val and test. Steps are counted in name order per session: index % 10 == 8 → val, == 9 → test, the rest train.', '한 스텝 안의 이미지는 거의 같아서, 이미지 단위로 나누면 학습이 검증 · 시험으로 샙니다. 스텝을 세션마다 이름 순서로 세어 index % 10 == 8 → 검증, == 9 → 시험, 나머지는 학습입니다.'),
         '</ul><ul>',
-        li('Heavily occluded objects (<code>visible_ratio</code> under 0.3) are excluded from training. Labels whose image is gone are dropped.', '많이 가려진 물체(<code>visible_ratio</code> 0.3 미만)는 학습에서 빠집니다. 이미지가 사라진 라벨은 버립니다.'),
+        li('Heavily occluded objects (<code>visible_ratio</code> under 0.3) are marked in the labeler, so your training script can leave them out. Labels whose image is gone are dropped.', '많이 가려진 물체(<code>visible_ratio</code> 0.3 미만)는 라벨러에 표시되어, 학습할 때 뺄 수 있습니다. 이미지가 사라진 라벨은 버립니다.'),
         li('From a terminal: <code>data-studio export --session sessions/run_1 sessions/run_2 --out datasets/v1</code> (<code>--all</code> includes drafts).', '터미널에서: <code>data-studio export --session sessions/run_1 sessions/run_2 --out datasets/v1</code> (<code>--all</code> 은 초안 포함).'),
         '</ul></div></section>',
 

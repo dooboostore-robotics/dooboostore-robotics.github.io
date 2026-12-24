@@ -248,7 +248,7 @@ const HWP: Record<string, P> = {
 const HW_SVG =
   '<svg data-stage="hw" viewBox="0 0 760 380" role="img" aria-label="hardware, sensor and control layers">' +
   '<rect class="ctx" x="210" y="14" width="190" height="160" rx="18"/>' + lbl(222, 34, 'context.sensors()', 'ctx-l') +
-  '<rect class="ctx" x="210" y="190" width="190" height="180" rx="18"/>' + lbl(222, 210, 'context.controls()', 'ctx-l') +
+  '<rect class="ctx" x="210" y="190" width="190" height="180" rx="18"/>' + lbl(222, 210, 'ControlManager', 'ctx-l') +
   ln(HWP.lds, HWP.sensorIn) + ln(HWP.sensorOut, HWP.scanIn) + ln(HWP.scanOut, HWP.slam) + ln(HWP.board, HWP.ctlIn) + ln(HWP.board, HWP.imuIn) + ln(HWP.imuOut, HWP.imuT) +
   (['jsb', 'dd', 'jtc', 'fwd'] as const).map(k => ln(HWP.ctlOut, HWP[k]) + ln(HWP[k + 'Out'], [610, HWP[k][1]])).join('') +
   box('hw-lds', 20, 40, 140, 50, 'LDS-03', 'Hardware') +
@@ -273,19 +273,19 @@ const HW_CODE = code([
   'context.sensors().add(*sensor_, name(), 0.1);       // read() every 0.1 s → publishes scan',
   '',
   '// opencr_srf::OpenCrNode — the board is a Control (wheels) and a Sensor (IMU)',
-  'context.controls().add(*control_, name() + "/control", 0.02, 0.02);  // read / write periods',
+  'controls.add(*control_, name() + "/control", 0.02, 0.02);  // read / write periods',
   'context.sensors().add(*imu_, name() + "/imu", 0.02);',
   '',
-  '// the app: controllers run between read and write',
+  '// the app owns the control loop; controllers run between read and write',
   'auto cm = std::make_unique<srf_control::ControllerManagerNode>(context, "controller_manager", params, control);',
-  'context.controls().set_control_hook([&](double t, double p) { cm->update(t, p); }, 0.01);',
+  'controls.set_control_hook([&](double t, double p) { cm->update(t, p); }, 0.01);',
   'context.sensors().start();',
-  'context.controls().start();',
+  'controls.start();',
 ]);
 const HW_CARDS: Card[] = [
   { title: ['Hardware — the device link', 'Hardware — 장치와의 연결'], body: ['<code>start</code> · <code>stop</code> (its reader thread), <code>connect</code> · <code>disconnect</code>, <code>is_connected</code>. One per serial port, USB device or camera. Knows nothing about topics.', '<code>start</code> · <code>stop</code>(읽기 스레드), <code>connect</code> · <code>disconnect</code>, <code>is_connected</code>. 시리얼 포트·USB 장치·카메라마다 하나. 토픽은 모릅니다.'] },
   { title: ['Sensor — read, then publish', 'Sensor — 읽고 발행'], body: ['<code>read(time, period)</code> pulls from a Hardware and publishes. <code>context.sensors()</code> runs each at its own period — on simulated time, at the same simulated instant at any speed.', '<code>read(time, period)</code> 가 Hardware 에서 꺼내 발행합니다. <code>context.sensors()</code> 가 센서마다 제 주기로 — 시뮬레이션 시간이면 배속과 상관없이 같은 시각에 — 돌립니다.'] },
-  { title: ['Control — named values', 'Control — 이름 붙은 값'], body: ['<b>State</b> (<code>joint/position</code>) and <b>command</b> (<code>joint/velocity</code>) interfaces. <code>read()</code> device → state, <code>write()</code> command → device, on <code>context.controls()</code>\'s own thread.', '<b>state</b>(<code>joint/position</code>)와 <b>command</b>(<code>joint/velocity</code>) interface. <code>read()</code> 장치 → state, <code>write()</code> command → 장치. <code>context.controls()</code> 전용 스레드에서.'] },
+  { title: ['Control — named values', 'Control — 이름 붙은 값'], body: ['<b>State</b> (<code>joint/position</code>) and <b>command</b> (<code>joint/velocity</code>) interfaces. <code>read()</code> device → state, <code>write()</code> command → device, on the App\'s <code>ControlManager</code> thread.', '<b>state</b>(<code>joint/position</code>)와 <b>command</b>(<code>joint/velocity</code>) interface. <code>read()</code> 장치 → state, <code>write()</code> command → 장치. App 이 가진 <code>ControlManager</code> 의 스레드에서.'] },
   { title: ['Controllers — between read and write', '컨트롤러 — read 와 write 사이'], body: ['In <code>ControllerManagerNode</code> (the srf-control repo): JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → wheels + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control type names.', '<code>ControllerManagerNode</code>(srf-control 저장소) 안에: JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → 바퀴 + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control 과 같은 타입 이름.'] },
   { title: ['Claims', '점유'], body: ['Two active controllers cannot command the same interface. Switch with stop + start in one <code>switch_controller</code> request.', '활성 컨트롤러 둘이 같은 interface 에 명령할 수 없습니다. <code>switch_controller</code> 한 요청에 stop + start 를 함께.'] },
   { title: ['One device, two roles', '장치 하나, 역할 둘'], body: ['A Hardware is not a Sensor or a Control; they hold a reference to it. The OpenCR board is one serial link that drives the wheels and carries an IMU, so <code>OpenCrNode</code> registers <code>OpenCrControl</code> (wheels) and <code>OpenCrImu</code> (Sensor → <code>imu</code>) on the same device.', 'Hardware 는 Sensor 도 Control 도 아니고, 둘이 Hardware 를 참조합니다. OpenCR 보드는 시리얼 연결 하나로 바퀴도 돌리고 IMU 도 실어서, <code>OpenCrNode</code> 가 같은 장치에 <code>OpenCrControl</code>(바퀴)과 <code>OpenCrImu</code>(Sensor → <code>imu</code>)를 함께 등록합니다.'] },
@@ -471,7 +471,8 @@ const PEER_CODE = code([
   'network.host = "0.0.0.0";                    // listen on 9000 …',
   'network.port = 9000;',
   'network.add_server("192.168.0.12", 9000);    // … and connect to robot2',
-  'network.token = token;                       // optional: HMAC challenge, never sent',
+  'network.token = token;                       // optional, 32+ characters: HMAC challenge, never sent',
+  'network.relay = true;                        // off by default: set it on the App in the middle',
   'srf_engine::App app(create_nodes, network);  // topics, services, actions now cross machines',
   '',
   '// every app also says who it is, nothing to write:',
@@ -481,7 +482,7 @@ const PEER_CODE = code([
 ]);
 const PEER_CARDS: Card[] = [
   { title: ['One address, no middleware', '주소 하나, 미들웨어 없음'], body: ['Set <code>host</code> to listen, <code>add_server</code> to connect. No DDS, no domain IDs, no XML. Once connected both sides are equal peers.', '<code>host</code> 로 듣고 <code>add_server</code> 로 붙습니다. DDS·도메인 ID·XML 없음. 붙고 나면 양쪽은 똑같은 피어입니다.'] },
-  { title: ['Spreads across the fleet', '로봇 무리 전체로 퍼짐'], body: ['Subscriptions travel hop by hop, so a topic reaches robots that are not directly connected — and only over links where someone asked for it. A relay forwards the frame as received, without decoding it. A hub, a chain, a mesh: all work.', '구독이 한 홉씩 전달되어, 직접 연결되지 않은 로봇에도 토픽이 닿습니다 — 누군가 원한 연결로만. 중계는 받은 프레임을 디코드하지 않고 그대로 넘깁니다. 허브든 사슬이든 메시든.'] },
+  { title: ['Spreads across the fleet', '로봇 무리 전체로 퍼짐'], body: ['Subscriptions travel hop by hop, so a topic reaches robots that are not directly connected — and only over links where someone asked for it. The App in the middle has to turn <code>relay</code> on. It forwards the frame as received, without decoding it. A hub, a chain, a mesh: all work.', '구독이 한 홉씩 전달되어, 직접 연결되지 않은 로봇에도 토픽이 닿습니다 — 누군가 원한 연결로만. 가운데 App 은 <code>relay</code> 를 켜야 합니다. 받은 프레임을 디코드하지 않고 그대로 넘깁니다. 허브든 사슬이든 메시든.'] },
   { title: ['Exactly once, even in loops', '고리가 있어도 딱 한 번'], body: ['Every frame carries its first publisher (<code>origin</code>) and <code>seq</code>. A copy arriving by a second path is dropped — try the loop link.', '프레임마다 첫 발행자(<code>origin</code>)와 <code>seq</code> 가 붙습니다. 두 번째 길로 온 사본은 버립니다 — 고리 연결을 켜 보세요.'] },
   { title: ['Only what is subscribed', '구독한 것만'], body: ['Nobody subscribed? The message is not even serialized. One encoded frame is shared by all peers that want it.', '아무도 구독하지 않으면 직렬화조차 하지 않습니다. 인코딩한 프레임 하나를 원하는 피어가 나눠 씁니다.'] },
   { title: ['Find each other', '서로 찾기'], body: ['Listening apps announce themselves on UDP 9099 every second. <code>srf app list</code> lists them; <code>--robot auto</code> attaches to the only one.', '듣고 있는 앱은 1 초마다 UDP 9099 로 자신을 알립니다. <code>srf app list</code> 가 목록을 보여 주고, <code>--robot auto</code> 는 하나뿐이면 붙습니다.'] },
@@ -934,7 +935,7 @@ export default (w: Window) => {
           f(HWP.board, HWP.ctlIn).then(() => this.flash('hw-control')),
           f(HWP.board, HWP.imuIn).then(() => { this.flash('hw-imu'); return f(HWP.imuOut, HWP.imuT); }).then(() => this.flash('hw-imut')),
         ]);
-        this.log('hardware', 'OpenCR is one serial link (Hardware). OpenCrControl reads wheel positions and writes wheel speeds on context.controls(); OpenCrImu reads the IMU and publishes imu on context.sensors(). Same device, two roles, each on its own period.', 'OpenCR 은 시리얼 연결 하나(Hardware). OpenCrControl 은 context.controls() 에서 바퀴 위치를 읽고 바퀴 속도를 쓰고, OpenCrImu 는 context.sensors() 에서 IMU 를 읽어 imu 를 발행. 장치 하나, 역할 둘, 주기도 각자.', 'ok');
+        this.log('hardware', 'OpenCR is one serial link (Hardware). OpenCrControl reads wheel positions and writes wheel speeds on the ControlManager; OpenCrImu reads the IMU and publishes imu on context.sensors(). Same device, two roles, each on its own period.', 'OpenCR 은 시리얼 연결 하나(Hardware). OpenCrControl 은 ControlManager 에서 바퀴 위치를 읽고 바퀴 속도를 쓰고, OpenCrImu 는 context.sensors() 에서 IMU 를 읽어 imu 를 발행. 장치 하나, 역할 둘, 주기도 각자.', 'ok');
       } else if (a === 'hw-drive') {
         await f(HWP.ddR, HWP.ddOut); this.flash('hw-dd');
         await f(HWP.dd, HWP.ctlOut, 'res'); this.flash('hw-control');
@@ -1342,7 +1343,7 @@ export default (w: Window) => {
         '<h2>' + t('QoS, remapping, parameters, app settings and message types.', 'QoS, 이름 바꾸기, 파라미터, App 설정, 메시지 타입.') + '</h2>',
         
         '<h3>QoS</h3>',
-        '<p class="sub">' + t('A QoS is two fields: <code>depth</code> and <code>durability</code>. For a subscriber, depth is its queue: when full, the oldest message is dropped (KEEP_LAST). For a TransientLocal publisher, it is how many recent messages are kept for late subscribers. There is no reliability setting: inside a process delivery is a queue, across processes it is TCP, so nothing is lost on the way. The profiles keep the ROS 2 depths:', 'QoS 는 두 값입니다: <code>depth</code> 와 <code>durability</code>. 구독 쪽 depth 는 큐 크기라서, 차면 가장 오래된 메시지를 버립니다(KEEP_LAST). TransientLocal 발행 쪽 depth 는 늦게 온 구독자를 위해 기억할 최근 메시지 수입니다. reliability 설정은 없습니다: 프로세스 안은 큐, 프로세스 사이는 TCP 라 가는 길에 잃지 않습니다. 프로필은 ROS 2 의 depth 를 그대로 씁니다:') + '</p>',
+        '<p class="sub">' + t('A QoS is two fields: <code>depth</code> and <code>durability</code>. For a subscriber, depth is its queue: when full, the oldest message is dropped (KEEP_LAST). For a TransientLocal publisher, it is how many recent messages are kept for late subscribers. There is no reliability setting: inside a process delivery is a queue, across processes it is TCP. On a slow link the send queue also drops its oldest message when it passes depth. The profiles keep the ROS 2 depths:', 'QoS 는 두 값입니다: <code>depth</code> 와 <code>durability</code>. 구독 쪽 depth 는 큐 크기라서, 차면 가장 오래된 메시지를 버립니다(KEEP_LAST). TransientLocal 발행 쪽 depth 는 늦게 온 구독자를 위해 기억할 최근 메시지 수입니다. reliability 설정은 없습니다: 프로세스 안은 큐, 프로세스 사이는 TCP 입니다. 느린 연결에서는 보내는 큐도 depth 를 넘으면 가장 오래된 메시지를 버립니다. 프로필은 ROS 2 의 depth 를 그대로 씁니다:') + '</p>',
         '<div class="card table"><table><thead><tr><th>' + t('Profile', '프로필') + '</th><th>depth</th><th>durability</th><th>' + t('For', '쓰는 곳') + '</th><th>ROS 2</th></tr></thead><tbody>',
         QOS_ROWS.map(r => '<tr><td><code>' + r[0] + '</code></td><td>' + r[1] + '</td><td>' + r[2] + '</td><td>' + t(r[3][0], r[3][1]) + '</td><td>' + esc(r[4]) + '</td></tr>').join(''),
         '</tbody></table></div>',
@@ -1392,7 +1393,7 @@ export default (w: Window) => {
         '<section id="executor"><div class="kicker">' + t('Execution model', '실행 모델') + '</div>',
         '<h2>' + t('One worker pool, one queue per node.', '작업 풀 하나, 노드마다 큐 하나.') + '</h2>',
         '<div class="two"><div class="card">' + EXECUTOR + '</div><ul class="facts">',
-        '<li>' + t('The only threads are one shared worker pool (<code>executor_threads</code>).', '스레드는 공유 작업 풀 하나뿐입니다(<code>executor_threads</code>).') + '</li>',
+        '<li>' + t('No thread per node: callbacks share one worker pool (<code>executor_threads</code>). Timers, sensors, actions and each network link have their own few.', '노드마다 스레드를 만들지 않습니다: 콜백은 작업 풀 하나를 나눠 씁니다(<code>executor_threads</code>). 타이머, 센서, 액션, 네트워크 연결은 따로 몇 개를 씁니다.') + '</li>',
         '<li>' + t('Each node has a <b>Strand</b>: a queue, not a thread. Its work goes to the pool one item at a time — so one node\'s callbacks never overlap and need no locks.', '노드마다 <b>Strand</b> 가 있습니다: 스레드가 아니라 큐. 일을 풀에 하나씩만 넣어서, 한 노드의 콜백은 겹치지 않고 락이 필요 없습니다.') + '</li>',
         '<li>' + t('Different nodes run in parallel on the same pool; waiting work holds no thread.', '다른 노드끼리는 같은 풀에서 동시에 돌고, 기다리는 일은 스레드를 잡지 않습니다.') + '</li>',
         '<li>' + t('<code>executor_threads = 0</code>: everything runs inline on the calling thread — deterministic, for simulation and tests.', '<code>executor_threads = 0</code>: 모두 부른 스레드에서 바로 — 결정적이라 시뮬레이션·테스트용.') + '</li>',

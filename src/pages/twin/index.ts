@@ -55,7 +55,7 @@ export default (w: Window) => {
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-twin') + '" target="_blank" rel="noopener">' + t('Get srf-twin', 'srf-twin 받기') + '</a><span class="btn" data-path="/learn">' + t('See the learning', '학습 보기') + '</span></div>',
         '<small>' + t('Above: the same commands, replayed at 3.6× speed. So far a second simulator with hidden physics plays the real robot.<sup>1</sup>', '위 영상: 같은 명령을 다시 튼 자취, 3.6배속. 진짜 역할은 아직 물리값을 숨긴 두 번째 시뮬레이터가 맡고 있습니다.<sup>1</sup>') + '</small></header>',
 
-        '<section class="light"><h2>' + t('Two moves. That is all it asks.', '두 번만 움직여 주세요.') + '</h2><p class="grey">' + t('Record one arm motion and one drive. It works out the weight, the friction and the habits of each motor.', '팔 한 번, 바퀴 한 번. 그 녹화에서 무게와 마찰, 모터마다의 버릇까지 찾아냅니다.') + '</p>',
+        '<section class="light"><h2>' + t('Two moves. That is all it asks.', '두 번만 움직여 주세요.') + '</h2><p class="grey">' + t('Record one arm motion and one drive. It works out the friction and the habits of the motors, and says which values it could not tell.', '팔 한 번, 바퀴 한 번. 그 녹화에서 마찰과 모터의 버릇을 찾아내고, 가리지 못한 값은 모른다고 말합니다.') + '</p>',
         '<dl><div><dt>' + t('Off at the end of a curve, guessed<sup>2</sup>', '굽은 길 끝에서 어긋남, 짐작했을 때<sup>2</sup>') + '</dt><dd>81 mm</dd></div>',
         '<div><dt>' + t('The same curve, twin<sup>2</sup>', '같은 길, 트윈<sup>2</sup>') + '</dt><dd>8.9 mm</dd></div>',
         '<div><dt>' + t('Robots that got closer', '더 가까워진 로봇') + '</dt><dd>' + t('8 of 8', '8대 중 8대') + '</dd></div></dl></section>',

@@ -15,9 +15,9 @@ export const ROAD: Worry[] = [
   { name: ['“No robot yet.”', '“로봇이 아직 없는데요.”'], text: ['<b>Start in the simulator.</b> The code you write there is the code the real robot runs.', '<b>시뮬레이터에서 먼저 시작하세요.</b> 거기서 짠 코드가 그대로 실물에서 돕니다.'], path: '/simulator' },
   { name: ['“It failed just now. Why?”', '“방금 왜 실패했지?”'], text: ['<b>Record it and play it again.</b> No need to make the robot fail twice.', '<b>녹화해 두고 다시 틀어 보세요.</b> 로봇을 또 넘어뜨릴 필요가 없습니다.'], path: '/tools' },
   { name: ['“It doesn’t know a can.”', '“캔을 못 알아봐요.”'], text: ['<b>Just check the boxes.</b> A model draws them first, you fix them, the robot learns.', '<b>상자는 확인만 하세요.</b> 모델이 먼저 그리고, 고쳐 주면 로봇이 배웁니다.'], path: '/data-studio' },
-  { name: ['“Works in sim, not for real.”', '“시뮬에선 됐는데 실물은 안 돼요.”'], text: ['<b>Copy your room into the simulator.</b> Practise in the same world it will work in.', '<b>내 방을 시뮬레이터에 옮기세요.</b> 일할 곳과 똑같은 곳에서 연습합니다.'], path: '/twin' },
-  { name: ['“Tuning by hand takes forever.”', '“손으로 튜닝하다 밤새요.”'], text: ['<b>Let thousands of worlds practise.</b> Driving and picking, learned at once.', '<b>수천 개의 월드에 연습시키세요.</b> 주행과 집기를 한꺼번에 배웁니다.'], path: '/learn' },
-  { name: ['“Now put it on the robot.”', '“이제 로봇에 넣어야지.”'], text: ['<b>Switch it on.</b> Compare it with yesterday’s robot and keep the better one.', '<b>켜기만 하세요.</b> 어제의 로봇과 견줘 보고 나은 쪽을 씁니다.'], path: '/package/srf-examples' },
+  { name: ['“Works in sim, not for real.”', '“시뮬에선 됐는데 실물은 안 돼요.”'], text: ['<b>Match the simulator to your robot.</b> Two recorded moves, and it drives like the real one.', '<b>시뮬레이터를 내 로봇에 맞추세요.</b> 두 번 움직인 녹화면, 내 로봇처럼 달립니다.'], path: '/twin' },
+  { name: ['“Tuning by hand takes forever.”', '“손으로 튜닝하다 밤새요.”'], text: ['<b>Let 1,024 robots practise at once.</b> It learns to drive around boxes by itself.', '<b>1,024대에게 한꺼번에 연습시키세요.</b> 상자를 피해 가는 법을 스스로 배웁니다.'], path: '/learn' },
+  { name: ['“Now put it on the robot.”', '“이제 로봇에 넣어야지.”'], text: ['<b>Switch it on, or off.</b> Run the same mission both ways and keep the better one.', '<b>켜고 끄기만 하세요.</b> 같은 미션을 두 번 돌려 보고 나은 쪽을 씁니다.'], path: '/package/srf-examples' },
 ];
 
 export const worriesHtml = (list: Worry[]) => '<ul class="worries">' + list.map(l => '<li data-path="' + l.path + '"><h3>' + t(l.name[0], l.name[1]) + '</h3><p>' + t(l.text[0], l.text[1]) + '</p></li>').join('') + '</ul>';

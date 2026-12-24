@@ -4,6 +4,7 @@ import { Router } from '@dooboostore/core-web';
 import { createMarked, runMermaid } from '@/utils/markdown';
 import { addCopyButtons } from '@/utils/copy';
 import { RepositoryService } from '@/services/RepositoryService';
+import { FILMS } from '@/data/films';
 import { findRepo, repoBase, repoMeta, repoUrl, SITE_URL } from '@/data/repos';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { t } from '@/utils/lang';
@@ -59,8 +60,10 @@ export default (w: Window) => {
     renderSummary(id: string) {
       const repo = findRepo(id);
       if (!repo) return '';
+      const film = FILMS[id];
       return `
-        <div class="pkg-name"><i class="fa-solid ${repo.icon}"></i> ${repo.id}</div>
+        <div class="pkg-name"><i class="fa-solid ${repo.icon}"></i> ${repo.id}</div>${film ? `
+        <div class="film"><h2>${t(film.title[0], film.title[1])}</h2><srf-replay kind="${id}"></srf-replay><small>${t(film.note[0], film.note[1])}</small></div>` : ''}
         <div class="pkg-tagline">${t(repo.en, repo.ko)}</div>`;
     }
 
@@ -114,6 +117,8 @@ export default (w: Window) => {
         .summary { margin-bottom: 28px; }
         .pkg-name { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin-bottom: 14px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }
         .pkg-name i { color: var(--accent-text); font-size: 0.8em; }
+        .summary:has(.film) .pkg-name { justify-content: center; font-size: 22px; }
+        .film { margin: 8px 0 40px; text-align: center; } .film h2 { margin: 0 0 28px; font-size: clamp(34px, 5.4vw, 60px); font-weight: 700; line-height: 1.12; letter-spacing: -0.03em; color: var(--text-strong); text-wrap: balance; } .film small { display: block; max-width: 640px; margin: 18px auto 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-wrap: pretty; }
         .pkg-tagline { font-size: 17px; font-weight: 400; color: var(--text); line-height: 1.7; max-width: 80ch; }
         .pkg-tagline code { background: var(--accent-soft); color: var(--accent-text); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
         .external-links { display: flex; gap: 12px; align-items: center; margin-bottom: 40px; padding: 20px; background: var(--surface); border-radius: 16px; border: 1px solid var(--line); box-shadow: var(--shadow); flex-wrap: wrap; }

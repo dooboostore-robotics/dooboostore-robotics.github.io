@@ -1,0 +1,24 @@
+// 라이브러리 소개 영상 (assets/lib/<저장소>.mp4 · -m.mp4 · 포스터 .jpg). 만드는 법: tools/film/README.md
+// 센서와 움직임은 시뮬레이션, 결과는 그 라이브러리의 노드가 낸 것 그대로다. keys = 영상 속 색
+export interface Film { title: [string, string]; keys: Array<[string, string, string]>; note: [string, string]; alt: string }
+
+export const FILMS: Record<string, Film> = {
+  'srf-point-cloud': {
+    title: ['Four cameras. One view.', '카메라 네 대가, 한 장면으로.'],
+    keys: [['#6fd6c2', 'Front', '앞'], ['#ffb44d', 'Left', '왼쪽'], ['#ff7a5e', 'Rear', '뒤'], ['#7fb2ff', 'Right', '오른쪽']],
+    note: ['Four simulated depth cameras, each taking its picture up to 70 ms apart, on a robot turning at 1.2 rad/s. First joined as they come: things smear by 22 to 40 cm. Then with motion compensation: they line up.', '시뮬레이터의 깊이 카메라 네 대입니다. 찍는 때가 최대 70 ms 다르고, 로봇은 1.2 rad/s로 돕니다. 처음에는 온 그대로 합쳐 22~40 cm씩 번지고, 다음에는 움직임을 보정해 겹칩니다.'],
+    alt: 'Point clouds from four cameras overlap, swing into place around the robot, smear while it turns, then line up once motion is compensated',
+  },
+  'srf-imu': {
+    title: ['One drops out. The motion does not.', '하나가 끊겨도, 움직임은 이어집니다.'],
+    keys: [['#6fd6c2', 'Phone', '폰'], ['#ffb44d', 'Board', '보드'], ['#ff7a5e', 'Second phone', '다른 폰'], ['#ffffff', 'Merged', '합친 값']],
+    note: ['Three simulated IMUs at 50, 20 and 100 Hz on one moving body; the lines are the turning speed about its vertical axis. The board stops from 4 to 7 s. The second phone sends the wrong unit from 10 to 13 s and is left out.', '움직이는 몸 하나에 붙은 시뮬레이션 IMU 셋(50, 20, 100 Hz)이고, 선은 위로 선 축을 도는 빠르기입니다. 4~7초에는 보드가 끊기고, 10~13초에는 다른 폰이 틀린 단위로 보내 빠집니다.'],
+    alt: 'Three sensor traces and one merged trace: the merged one stays smooth while one sensor stops and another goes wrong',
+  },
+  'srf-mux': {
+    title: ['Your hand comes first.', '사람 손이 먼저입니다.'],
+    keys: [['#6fd6c2', 'Driving itself', '자율주행'], ['#ffb44d', 'By hand', '사람']],
+    note: ['A simulated robot. Both commands keep arriving; the higher priority drives. Half a second after the hand lets go, the robot goes back to its own goal.', '시뮬레이터 속 로봇입니다. 두 명령이 함께 들어오고, 우선순위가 높은 쪽이 몹니다. 손을 떼면 0.5초 뒤 원래 목표로 돌아갑니다.'],
+    alt: 'A robot drives toward a goal, a person steers it aside for a moment, then it returns to the goal; the path color shows who was driving',
+  },
+};
