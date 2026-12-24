@@ -1,11 +1,11 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, innerHtmlLight, onConnectedAfter, onConnectedBefore, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
+import { basePage } from '@/pages/BasePage';
+import { attribute, elementDefine, eventClickDelegate, innerHtml, innerHtmlLight, onConnectedAfter, onConnectedBodyShadow, swcAppRouteGo } from '@dooboostore/simple-web-component';
 import { Inject } from '@dooboostore/simple-boot';
-import { Router } from '@dooboostore/core-web';
 import { createMarked, runMermaid } from '@/utils/markdown';
 import { addCopyButtons } from '@/utils/copy';
 import { RepositoryService } from '@/services/RepositoryService';
 import { FILMS } from '@/data/films';
-import { findRepo, repoBase, repoMeta, repoUrl, SITE_URL } from '@/data/repos';
+import { findRepo, repoBase, repoMeta, repoUrl } from '@/data/repos';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { t } from '@/utils/lang';
 
@@ -17,34 +17,18 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class PackageDetailPage extends w.HTMLElement {
+  class PackageDetailPage extends basePage(w) {
     @attribute('package-id')
     private packageId?: string;
-    private router: Router;
+    get meta() { return repoMeta(this.packageId ?? ''); }
     private repoService: RepositoryService;
 
     @onConnectedAfter
-    onconstructor(router: Router, @Inject(RepositoryService.SYMBOL) repoService: RepositoryService) {
-      this.router = router;
+    onconstructor(@Inject(RepositoryService.SYMBOL) repoService: RepositoryService) {
       this.repoService = repoService;
       this.loadPackage(this.packageId ?? '');
     }
 
-
-    // SSG 때 서버에서 실행돼 패키지별 HTML의 <head>에 박힌다
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      const meta = repoMeta(this.packageId ?? '');
-      return { title: meta.title, description: meta.description, url: SITE_URL + meta.path };
-    }
 
     private loadPackage(id: string) {
       this.renderHeader();
@@ -101,9 +85,8 @@ export default (w: Window) => {
     }
 
     @eventClickDelegate('#go-back')
-    onBack() {
-      this.router.go('/ecosystem');
-    }
+    @swcAppRouteGo
+    onBack() { return '/ecosystem'; }
 
     @onConnectedBodyShadow
     render() {

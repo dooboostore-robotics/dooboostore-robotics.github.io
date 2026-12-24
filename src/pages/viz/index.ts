@@ -1,10 +1,10 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
-import { VIZ_META, SITE_URL, repoUrl } from '@/data/repos';
+import { VIZ_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
-import { copyFrom, withCopy } from '@/utils/copy';
+import { withCopy } from '@/utils/copy';
 import { TUI_APPS, TUI_DIAG, TUI_MAIN } from '../tools/captures';
 
 // srf-viz 소개 페이지: 웹 · Qt · 터미널 뷰어. 그림과 터미널 출력은 simulator 에 붙어서 실제로 받은 것 (assets/tools/, ../tools/captures.ts).
@@ -79,52 +79,8 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class VizPage extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: VIZ_META.title, description: VIZ_META.description, url: SITE_URL + VIZ_META.path };
-    }
-
-    private all(sel: string) { return Array.from(this.shadowRoot?.querySelectorAll<HTMLElement>(sel) ?? []); }
-
-    // 같은 그룹(data-group) 안에서 하나만 켜기: 버튼 data-pick → 대상 data-show
-    @eventClickDelegate('[data-pick]')
-    onPick(@matchedElement el: HTMLElement) {
-      const group = el.dataset.group ?? '';
-      const id = el.dataset.pick ?? '';
-      this.all('[data-group="' + group + '"][data-pick]').forEach(b => b.classList.toggle('on', b === el));
-      this.all('[data-group="' + group + '"][data-show]').forEach(x => x.classList.toggle('on', x.dataset.show === id));
-    }
-
-    @eventClickDelegate('[data-jump]')
-    onJump(@matchedElement el: HTMLElement) {
-      this.shadowRoot?.getElementById(el.dataset.jump ?? '')?.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopyCode(@matchedElement el: HTMLElement) {
-      copyFrom(w, el);
-    }
+  class VizPage extends basePage(w) {
+    get meta() { return VIZ_META; }
 
     @onConnectedBodyShadow
     render() {

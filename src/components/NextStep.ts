@@ -1,5 +1,4 @@
-import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow, swcAppRouteGo } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { SceneStyle } from '@/styles/SceneStyle';
 import { t } from '@/utils/lang';
@@ -26,13 +25,9 @@ export default (w: Window) => {
 
   @elementDefine(tagName, { window: w })
   class NextStep extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) { this.router = router; }
-
     @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) { if (el.dataset.path) this.router?.go(el.dataset.path); }
+    @swcAppRouteGo
+    onNavigate(@matchedElement el: HTMLElement) { return el.dataset.path; }
 
     @onConnectedBodyShadow
     render() {

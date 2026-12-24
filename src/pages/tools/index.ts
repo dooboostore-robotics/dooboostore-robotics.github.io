@@ -1,8 +1,8 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
-import { TOOLS_META, SITE_URL, repoUrl } from '@/data/repos';
+import { TOOLS_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
 import { OUT_AGRAPH, OUT_AINFO, OUT_ALIST, OUT_ARUN, OUT_BAG_INFO, OUT_ECHO, OUT_HZ, OUT_LIST, OUT_PARAM, OUT_RELAY, OUT_TINFO } from './captures';
@@ -44,54 +44,17 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class ToolsPage extends w.HTMLElement {
-    private router?: Router;
+  class ToolsPage extends basePage(w) {
+    get meta() { return TOOLS_META; }
+
     private typing = 0;
 
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: TOOLS_META.title, description: TOOLS_META.description, url: SITE_URL + TOOLS_META.path };
-    }
-
-    private all(sel: string): HTMLElement[] {
-      return Array.from(this.shadowRoot?.querySelectorAll(sel) ?? []) as HTMLElement[];
-    }
     private one(sel: string): HTMLElement | null {
       return (this.shadowRoot?.querySelector(sel) as HTMLElement) ?? null;
     }
 
-    // 같은 그룹(data-group) 안에서 하나만 켜기: 버튼 data-pick → 대상 data-show
-    @eventClickDelegate('[data-pick]')
-    onPick(@matchedElement el: HTMLElement) {
-      const group = el.dataset.group ?? '';
-      const id = el.dataset.pick ?? '';
-      this.all('[data-group="' + group + '"][data-pick]').forEach(b => b.classList.toggle('on', b === el));
-      this.all('[data-group="' + group + '"][data-show]').forEach(x => x.classList.toggle('on', x.dataset.show === id));
-      if (group === 'cli') this.typeOut(id);
-    }
-
-    @eventClickDelegate('[data-jump]')
-    onJump(@matchedElement el: HTMLElement) {
-      this.one('#' + el.dataset.jump)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
-    }
+    @eventClickDelegate('[data-group="cli"][data-pick]')
+    onCli(@matchedElement el: HTMLElement) { this.typeOut(el.dataset.pick ?? ''); }
 
     // 명령을 한 글자씩 치고, 출력을 붙인다
     private typeOut(id: string) {
@@ -123,11 +86,6 @@ export default (w: Window) => {
     onCopyTerm(@matchedElement el: HTMLElement) {
       const id = this.one('[data-group="cli"][data-pick].on')?.dataset.pick;
       copyFrom(w, el, (CLI.find(c => c.id === id) ?? CLI[0]).cmd);
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopyCode(@matchedElement el: HTMLElement) {
-      copyFrom(w, el);
     }
 
     @onConnectedBodyShadow

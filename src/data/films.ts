@@ -9,6 +9,13 @@ export const FILMS: Record<string, Film> = {
     note: ['Four simulated depth cameras, each taking its picture up to 70 ms apart, on a robot turning at 1.2 rad/s. First joined as they come: things smear by 22 to 40 cm. Then with motion compensation: they line up.', '시뮬레이터의 깊이 카메라 네 대입니다. 찍는 때가 최대 70 ms 다르고, 로봇은 1.2 rad/s로 돕니다. 처음에는 온 그대로 합쳐 22~40 cm씩 번지고, 다음에는 움직임을 보정해 겹칩니다.'],
     alt: 'Point clouds from four cameras overlap, swing into place around the robot, smear while it turns, then line up once motion is compensated',
   },
+  // 데이터 페이지와 패키지 페이지 (tools/film/boxes_detect.py · boxes_film.py)
+  'data-studio': {
+    title: ['It draws the boxes. You check them.', '상자는 모델이. 확인은 사람이.'],
+    keys: [['#6fd6c2', 'Can', '캔'], ['#7fb2ff', 'Bottle', '페트병'], ['#ffb44d', 'Carton', '종이팩'], ['#ff7a5e', 'Cardboard box', '골판지 상자'], ['#f5f5f7', 'Bin', '분리수거통']],
+    note: ['Simulator pictures the model was not trained on, chosen because two or more things are in view and the light is neither very dark nor very bright. The boxes are exactly what the detector of the recycling robot in srf-examples drew, mistakes included. data-studio can take its drafts from any detector like this over HTTP.', '학습에 쓰지 않은 시뮬레이터 사진 가운데 물건이 둘 이상 보이고 너무 어둡거나 밝지 않은 것입니다. 상자는 srf-examples 분리수거 로봇의 검출 모델이 그린 그대로라 틀린 것도 있습니다. data-studio는 이런 모델을 HTTP로 연결해 초안을 받습니다.'],
+    alt: 'Boxes appear one by one around a can, a bottle, cartons, a cardboard box and a bin in one camera picture; the view pulls back and boxes spread over nearly two hundred pictures',
+  },
   // 시작 페이지 (tools/film/start_track.py · start_film.cpp)
   start: {
     title: ['Finds a can. Picks it up. Bins it.', '캔을 찾아, 집어서, 통에 넣습니다.'],

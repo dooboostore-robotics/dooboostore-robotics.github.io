@@ -1,8 +1,8 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
-import { ECOSYSTEM_META, REPO_GROUPS, SITE_URL, type Repo } from '@/data/repos';
+import { ECOSYSTEM_META, REPO_GROUPS, type Repo } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { LIBS, WORRIES_STYLE, worriesHtml } from '@/data/worries';
 
@@ -20,34 +20,8 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class EcosystemPage extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      const path = el.dataset.path;
-      if (path) {
-        this.router?.go(path);
-      }
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: ECOSYSTEM_META.title, description: ECOSYSTEM_META.description, url: SITE_URL + ECOSYSTEM_META.path };
-    }
+  class EcosystemPage extends basePage(w) {
+    get meta() { return ECOSYSTEM_META; }
 
     @onConnectedBodyShadow
     render() {

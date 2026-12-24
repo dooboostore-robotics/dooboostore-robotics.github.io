@@ -1,10 +1,10 @@
-import { Router } from '@dooboostore/core-web';
-import { attribute, elementDefine, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize, eventClickDelegate } from '@dooboostore/simple-web-component';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { SceneStyle } from '@/styles/SceneStyle';
-import { ALL_REPOS, HOME_META, SITE_URL, repoUrl } from '@/data/repos';
+import { ALL_REPOS, HOME_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
-import { copyFrom, withCopy } from '@/utils/copy';
+import { withCopy } from '@/utils/copy';
 
 // 메인: 하나씩만. 지도가 자라는 영상 → 직접 몰아 보기 (srf-sim-demo) → 장면 하나 (주행) → 설치 네 줄.
 // 고민 문구 목록은 data/worries.ts (시작 · Ecosystem 페이지). 영상 · 사진은 뷰어에서 UI 없이 찍은 것 (assets/home/). 흐리게 녹이지 않는다: 단색 바탕에 통째로 놓거나 모서리를 딱 끊는다.
@@ -17,34 +17,8 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class HomePage extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: HOME_META.title, description: HOME_META.description, url: SITE_URL + HOME_META.path };
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopy(@matchedElement el: HTMLElement) { copyFrom(w, el); }
+  class HomePage extends basePage(w) {
+    get meta() { return HOME_META; }
 
     @onConnectedBodyShadow
     render() {

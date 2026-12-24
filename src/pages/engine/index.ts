@@ -1,10 +1,10 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onDisconnected, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow, onDisconnected } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
-import { ENGINE_META, SITE_URL, repoUrl } from '@/data/repos';
+import { ENGINE_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
-import { copyFrom, withCopy } from '@/utils/copy';
+import { withCopy } from '@/utils/copy';
 import { NET_STYLE, netHtml } from './net';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
@@ -577,8 +577,9 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class EnginePage extends w.HTMLElement {
-    private router?: Router;
+  class EnginePage extends basePage(w) {
+    get meta() { return ENGINE_META; }
+
     private loops: number[] = [];
     private topic = { qos: 'DEFAULT', seq: 0, last: 0, queue: [] as number[], dropped: 0, slow: false, late: false, auto: 0, drain: 0 };
     private svc = { remote: false, busy: false };
@@ -586,24 +587,6 @@ export default (w: Window) => {
     private par = { rate: 10, busy: false };
     private tim = { period: 1.0, run: 0, slow: false, calls: 0, missed: 0, busyUntil: 0 };
     private hw = { manual: false, unplugged: false };
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: ENGINE_META.title, description: ENGINE_META.description, url: SITE_URL + ENGINE_META.path };
-    }
 
     @onDisconnected
     stopAll() {
@@ -697,11 +680,6 @@ export default (w: Window) => {
       }
       this.select(id);
       this.q('#playground')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
     }
 
     @eventClickDelegate('[data-act]')
@@ -1269,11 +1247,6 @@ export default (w: Window) => {
       this.shadowRoot?.querySelectorAll('[data-act^="period-"]').forEach(el => el.classList.toggle('on', (el as HTMLElement).dataset.act === 'period-' + p.toFixed(1)));
       if (M.run) { this.stop(M.run); M.run = this.every(p * 1000, () => this.timTick()); }
       this.log('timer', 'period is fixed at creation — this makes a new timer of ' + p.toFixed(1) + ' s', '주기는 만들 때 정해짐 — ' + p.toFixed(1) + ' s 짜리 타이머를 새로 만든 셈');
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopyCode(@matchedElement el: HTMLElement) {
-      copyFrom(w, el);
     }
 
     @onConnectedBodyShadow

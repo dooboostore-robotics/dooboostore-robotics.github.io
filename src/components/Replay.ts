@@ -1,3 +1,4 @@
+import { attribute, elementDefine, eventClickDelegate, eventShadow, intersectionObserverShadow, matchedElement, onConnectedAfter, onConnectedBodyShadow, onDisconnectedBefore, queryAllShadow, queryShadow, requestAnimationFrameReturnValue } from '@dooboostore/simple-web-component';
 import { FILMS } from '@/data/films';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 
@@ -20,45 +21,76 @@ export default (w: Window) => {
   const tagName = 'srf-replay';
   if (w.customElements.get(tagName)) return tagName;
 
+  @elementDefine(tagName, { window: w })
   class Replay extends w.HTMLElement {
-    private stop?: () => void;
+    @attribute('kind') private kind?: string;
+    @queryShadow('video') private video?: HTMLVideoElement;
+    @queryAllShadow('b') private numbers?: HTMLElement[];
+    @queryAllShadow('button') private buttons?: HTMLButtonElement[];
+    private loop = 0;
+    private get still() { return !!w.matchMedia?.('(prefers-reduced-motion: reduce)').matches; }
 
-    connectedCallback() {
-      const kind = this.getAttribute('kind') ?? 'rooms', root = this.shadowRoot ?? this.attachShadow({ mode: 'open' }), lib = FILMS[kind], src = (lib ? '/assets/lib/' : kind === 'scan' ? '/assets/viz/' : '/assets/learn/') + kind;
-      const still = !!w.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      root.innerHTML = '<style>' + GlobalStyle + STYLE + '</style><div class="' + (lib ? 'lib' : kind) + '"><video muted loop playsinline preload="metadata" poster="' + src + (w.matchMedia?.('(max-width: 740px)').matches ? '-m' : '') + '.jpg"' + (still ? ' controls' : '') + ' aria-label="' + (lib?.alt ?? LABEL[kind]) + '">' +
+    @onConnectedBodyShadow
+    render() {
+      const kind = this.kind ?? 'rooms', lib = FILMS[kind], src = (lib ? '/assets/lib/' : kind === 'scan' ? '/assets/viz/' : '/assets/learn/') + kind;
+      return '<style>' + GlobalStyle + STYLE + '</style><div class="' + (lib ? 'lib' : kind) + '"><video muted loop playsinline preload="metadata" poster="' + src + (w.matchMedia?.('(max-width: 740px)').matches ? '-m' : '') + '.jpg"' + (this.still ? ' controls' : '') + ' aria-label="' + (lib?.alt ?? LABEL[kind]) + '">' +
         '<source media="(max-width: 740px)" src="' + src + '-m.mp4" type="video/mp4"><source src="' + src + '.mp4" type="video/mp4"></video>' +
         (lib ? !lib.keys.length ? '' : '<div class="keys">' + lib.keys.map(([c, en, ko]) => '<em><i style="background:' + c + '"></i>' + tt(en, ko) + '</em>').join('') + '</div>' : kind === 'one' ? '<div class="names">' + STAGES.map((s, i) => '<p>' + s + '<b class="' + (i === 2 ? 'a' : '') + '">' + ENDS[i] + '</b></p>').join('') + '</div>'
           : kind === 'twin' ? '<div class="now"><em><i></i>' + tt('Real', '진짜') + '</em><em class="b"><i></i>' + tt('Guessed', '짐작') + '<b></b></em><em class="a"><i></i>' + tt('Twin', '트윈') + '<b></b></em></div>'
           : kind === 'scan' ? '<div class="now"><b></b><span>' + tt('seconds walked', '초 걸었습니다') + '</span></div>'
           : '<div class="now"><b></b><span>' + tt('of 500 arrived', '대 도착 · 500대 가운데') + '</span></div><div class="bar">' + STAGES.map(s => '<button>' + s + '</button>').join('') + '</div>') + '</div>';
-      const video = root.querySelector('video') as HTMLVideoElement, bs = Array.from(root.querySelectorAll('b')) as HTMLElement[], buttons = Array.from(root.querySelectorAll('button')) as HTMLButtonElement[];
-      const show = (t: number) => {
-        const at = <T>(a: T[]) => a[Math.min(a.length - 1, Math.floor(t * 10))];
-        if (lib) return;
-        if (kind === 'one') bs.forEach((b, i) => { b.style.opacity = t >= DONE[i] ? '1' : '0'; });
-        else if (kind === 'twin') at(OFF).forEach((mm, i) => { bs[i].textContent = (i ? mm.toFixed(1) : mm) + ' mm'; });
-        else if (kind === 'scan') bs[0].textContent = String(Math.floor(128.5 * Math.min(1, Math.max(0, (t - 0.4) / 9.4))));
-        else { bs[0].textContent = String(at(ARRIVED)); buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(t >= STARTS[i] && !(t >= STARTS[i + 1])))); }
-      };
-      show(99); // 영상이 돌기 전에는 포스터 (끝 장면) 의 숫자
-      if (typeof w.requestAnimationFrame !== 'function' || !('IntersectionObserver' in w)) return; // pre-render: markup only
-      video.muted = true; // innerHTML 로 넣은 muted 는 iOS 자동 재생에 안 통한다
-      let raf = 0;
-      const tick = () => { show(video.currentTime); raf = w.requestAnimationFrame(tick); };
-      video.addEventListener('playing', () => { w.cancelAnimationFrame(raf); tick(); });
-      video.addEventListener('pause', () => w.cancelAnimationFrame(raf));
-      video.addEventListener('seeked', () => show(video.currentTime));
-      buttons.forEach((b, i) => b.addEventListener('click', () => { video.currentTime = STARTS[i] + 0.02; video.play().catch(() => {}); }));
-      const io = new (w as any).IntersectionObserver((es: IntersectionObserverEntry[]) => { if (es[0].isIntersecting) { if (!still) video.play().catch(() => { video.controls = true; }); } else video.pause(); }, { threshold: 0.15 });
-      io.observe(video);
-      this.stop = () => { w.cancelAnimationFrame(raf); io.disconnect(); video.pause(); };
     }
 
-    disconnectedCallback() { this.stop?.(); }
+    @onConnectedAfter
+    ready() {
+      this.show(99); // 영상이 돌기 전에는 포스터 (끝 장면) 의 숫자
+      if (this.video) this.video.muted = true; // HTML 로 넣은 muted 는 iOS 자동 재생에 안 통한다
+    }
+
+    // 화면에 들어오면 돌고, 나가면 멈춘다
+    @intersectionObserverShadow('video', { threshold: 0.15 })
+    onSeen(_: HTMLElement[], [entry]: IntersectionObserverEntry[]) {
+      const video = this.video;
+      if (!entry.isIntersecting) video?.pause();
+      else if (!this.still) video?.play().catch(() => { video.controls = true; });
+    }
+
+    // 도는 동안 매 프레임 숫자를 맞춘다. 'playing' 은 반복 · 버퍼링 뒤에도 오므로 앞의 것은 끝낸다
+    @eventShadow('video', 'playing')
+    @requestAnimationFrameReturnValue
+    onPlaying() {
+      const mine = ++this.loop;
+      return () => {
+        if (mine !== this.loop || !this.video || this.video.paused) return null;
+        this.show(this.video.currentTime);
+        return true;
+      };
+    }
+
+    @eventShadow('video', 'seeked')
+    onSeeked() { this.show(this.video?.currentTime ?? 0); }
+
+    @eventClickDelegate('button')
+    onStage(@matchedElement el: HTMLButtonElement) {
+      if (!this.video) return;
+      this.video.currentTime = STARTS[this.buttons?.indexOf(el) ?? 0] + 0.02;
+      this.video.play().catch(() => {});
+    }
+
+    @onDisconnectedBefore
+    stop() { this.video?.pause(); }
+
+    private show(t: number) {
+      const kind = this.kind ?? 'rooms', bs = this.numbers ?? [];
+      const at = <T>(a: T[]) => a[Math.min(a.length - 1, Math.floor(t * 10))];
+      if (FILMS[kind]) return;
+      if (kind === 'one') bs.forEach((b, i) => { b.style.opacity = t >= DONE[i] ? '1' : '0'; });
+      else if (kind === 'twin') at(OFF).forEach((mm, i) => { bs[i].textContent = (i ? mm.toFixed(1) : mm) + ' mm'; });
+      else if (kind === 'scan') bs[0].textContent = String(Math.floor(128.5 * Math.min(1, Math.max(0, (t - 0.4) / 9.4))));
+      else { bs[0].textContent = String(at(ARRIVED)); this.buttons?.forEach((b, i) => b.setAttribute('aria-pressed', String(t >= STARTS[i] && !(t >= STARTS[i + 1])))); }
+    }
   }
 
-  w.customElements.define(tagName, Replay);
   return tagName;
 };
 

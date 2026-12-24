@@ -51,4 +51,12 @@ node $R/run.cjs scan 1920 960 /tmp/scan.mp4
 
 시뮬레이터 영상은 `sim_film.cpp` (srf-simulator 의 robots · assets · render · core 와 MuJoCo, Qt6Gui, EGL 로 묶는다). 세 월드를 이어 붙인다: `(for n in coworking recycling town; do ./sim_film $n 1920 960 video; done) | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 30 -pix_fmt yuv420p out.mp4`
 
+데이터 페이지 영상 (`data-studio`): 분리수거 앱의 검출 모델을 학습에 안 쓴 시험 사진에 돌리고 (CPU 6 스레드로 7분), 그 상자를 그대로 그린다.
+
+```bash
+A=$X/examples/recycling-ws/artifacts
+python3 $R/boxes_detect.py $A/models/detector/obb_40k $A/data-maker/engines/engine-simulator-detector/sim_obb40k/10_sim/rs_color $R/data/boxes.json
+python3 $R/boxes_film.py $R/data/boxes.json 1920 960 video | ffmpeg -f rawvideo -pix_fmt bgr24 -s 1920x960 -r 30 -i - -crf 29 -pix_fmt yuv420p out.mp4   # 폰은 900 1080
+```
+
 다시 뽑으면 `src/components/Replay.ts` 의 `ARRIVED` · `OFF` 를 새 cues 값으로, 페이지 각주의 숫자도 같이 바꾼다.

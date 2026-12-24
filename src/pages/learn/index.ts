@@ -1,10 +1,10 @@
-import { Router } from '@dooboostore/core-web';
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { SceneStyle } from '@/styles/SceneStyle';
-import { LEARN_META, SITE_URL, repoUrl } from '@/data/repos';
+import { LEARN_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
-import { copyFrom, withCopy } from '@/utils/copy';
+import { withCopy } from '@/utils/copy';
 
 // 학습 (srf-gym). 숫자는 srf-examples tests/rl_recycling/ml/rl_nav 의 run 20261224-055335 와 그 정책 셋을 시험 장면 500 개에서 다시 돌린 것 (2026-12-24).
 // 17 일 = 610 번 × 1,024 대 × 24 걸음 × 0.1 초. 다시 배우면 assets/learn 의 영상 · components/Replay.ts 의 숫자 · 여기를 같이 바꾼다.
@@ -18,34 +18,8 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class LearnPage extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: LEARN_META.title, description: LEARN_META.description, url: SITE_URL + LEARN_META.path };
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopy(@matchedElement el: HTMLElement) { copyFrom(w, el); }
+  class LearnPage extends basePage(w) {
+    get meta() { return LEARN_META; }
 
     @onConnectedBodyShadow
     render() {

@@ -1,15 +1,15 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
 import { FILMS } from '@/data/films';
-import { SIMULATOR_META, SITE_URL, repoUrl } from '@/data/repos';
+import { SIMULATOR_META, repoUrl } from '@/data/repos';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import bash from 'highlight.js/lib/languages/bash';
 import yaml from 'highlight.js/lib/languages/yaml';
 import { t } from '@/utils/lang';
-import { copyFrom, withCopy } from '@/utils/copy';
+import { withCopy } from '@/utils/copy';
 import { FLOW_STYLE, a, col, flow, grid, n } from '@/pages/engine/net';
 
 // srf-simulator 소개 페이지. 숫자와 이름은 libs/srf-simulator (include/, README, data/) 에서 센 것.
@@ -143,50 +143,8 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class SimulatorPage extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: SIMULATOR_META.title, description: SIMULATOR_META.description, url: SITE_URL + SIMULATOR_META.path };
-    }
-
-    private all(sel: string) { return Array.from(this.shadowRoot?.querySelectorAll<HTMLElement>(sel) ?? []); }
-
-    @eventClickDelegate('[data-pick]')
-    onPick(@matchedElement el: HTMLElement) {
-      const id = el.dataset.pick ?? '';
-      this.all('[data-pick]').forEach(b => b.classList.toggle('on', b === el));
-      this.all('[data-show]').forEach(x => x.classList.toggle('on', x.dataset.show === id));
-    }
-
-    @eventClickDelegate('[data-jump]')
-    onJump(@matchedElement el: HTMLElement) {
-      this.shadowRoot?.getElementById(el.dataset.jump ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopyCode(@matchedElement el: HTMLElement) {
-      copyFrom(w, el);
-    }
+  class SimulatorPage extends basePage(w) {
+    get meta() { return SIMULATOR_META; }
 
     @onConnectedBodyShadow
     render() {

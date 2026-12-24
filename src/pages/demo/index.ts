@@ -1,10 +1,9 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
-import { DEMO_META, SITE_URL } from '@/data/repos';
+import { DEMO_META } from '@/data/repos';
 import { t } from '@/utils/lang';
-import { copyFrom } from '@/utils/copy';
 import { SHOWCASE_STYLE, showcaseHtml } from './showcase';
 
 // 데모: srf-sim-demo (components/SimDemo.ts) 의 자세한 판. 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
@@ -15,47 +14,8 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class DemoPage extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: DEMO_META.title, description: DEMO_META.description, url: SITE_URL + DEMO_META.path };
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
-    }
-
-    private all(sel: string) { return Array.from(this.shadowRoot?.querySelectorAll<HTMLElement>(sel) ?? []); }
-
-    // 같은 그룹(data-group) 안에서 하나만 켜기: 버튼 data-pick → 대상 data-show
-    @eventClickDelegate('[data-pick]')
-    onPick(@matchedElement el: HTMLElement) {
-      const group = el.dataset.group ?? '';
-      const id = el.dataset.pick ?? '';
-      this.all('[data-group="' + group + '"][data-pick]').forEach(b => b.classList.toggle('on', b === el));
-      this.all('[data-group="' + group + '"][data-show]').forEach(x => x.classList.toggle('on', x.dataset.show === id));
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopyCode(@matchedElement el: HTMLElement) {
-      copyFrom(w, el);
-    }
+  class DemoPage extends basePage(w) {
+    get meta() { return DEMO_META; }
 
     @onConnectedBodyShadow
     render() {

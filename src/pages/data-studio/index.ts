@@ -1,13 +1,14 @@
-import { attribute, elementDefine, eventClickDelegate, innerHtml, matchedElement, onConnectedBefore, onConnectedBodyShadow, onInitialize } from '@dooboostore/simple-web-component';
-import { Router } from '@dooboostore/core-web';
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import hljs from 'highlight.js/lib/core';
 import bash from 'highlight.js/lib/languages/bash';
 import json from 'highlight.js/lib/languages/json';
+import { FILMS } from '@/data/films';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
-import { DATA_STUDIO_META, SITE_URL, repoUrl } from '@/data/repos';
+import { DATA_STUDIO_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
-import { copyFrom, withCopy } from '@/utils/copy';
+import { withCopy } from '@/utils/copy';
 
 // data-studio 소개 페이지. 내용은 libs/data-studio (README · docs/ · CHANGELOG) 에서 가져온 것.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
@@ -50,50 +51,8 @@ export default (w: Window) => {
   if (w.customElements.get(tagName)) return tagName;
 
   @elementDefine(tagName, { window: w })
-  class DataStudioPage extends w.HTMLElement {
-    private router?: Router;
-
-    @onInitialize
-    onInit(router: Router) {
-      this.router = router;
-    }
-
-    @onConnectedBefore
-    @innerHtml((c, helper) => helper.$w.document.querySelector('title'), { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[property="og:url"]'), 'content', { valueKey: 'url' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:title"]'), 'content', { valueKey: 'title' })
-    @attribute((c, helper) => helper.$w.document.querySelector('meta[name="twitter:description"]'), 'content', { valueKey: 'description' })
-    @attribute((c, helper) => helper.$w.document.querySelector('link[rel="canonical"]'), 'href', { valueKey: 'url' })
-    setPageMeta() {
-      return { title: DATA_STUDIO_META.title, description: DATA_STUDIO_META.description, url: SITE_URL + DATA_STUDIO_META.path };
-    }
-
-    private all(sel: string) { return Array.from(this.shadowRoot?.querySelectorAll<HTMLElement>(sel) ?? []); }
-
-    @eventClickDelegate('[data-pick]')
-    onPick(@matchedElement el: HTMLElement) {
-      const id = el.dataset.pick ?? '';
-      this.all('[data-pick]').forEach(b => b.classList.toggle('on', b === el));
-      this.all('[data-show]').forEach(x => x.classList.toggle('on', x.dataset.show === id));
-    }
-
-    @eventClickDelegate('[data-jump]')
-    onJump(@matchedElement el: HTMLElement) {
-      this.shadowRoot?.getElementById(el.dataset.jump ?? '')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    @eventClickDelegate('[data-path]')
-    onNavigate(@matchedElement el: HTMLElement) {
-      if (el.dataset.path) this.router?.go(el.dataset.path);
-    }
-
-    @eventClickDelegate('[data-cp]')
-    onCopyCode(@matchedElement el: HTMLElement) {
-      copyFrom(w, el);
-    }
+  class DataStudioPage extends basePage(w) {
+    get meta() { return DATA_STUDIO_META; }
 
     @onConnectedBodyShadow
     render() {
@@ -107,10 +66,10 @@ export default (w: Window) => {
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
-        '<div class="wrap">',
-        '<div class="kicker">data-studio</div>',
-        '<h1>' + t('Make the data your robot learns from.', '로봇이 배울 데이터를 만드는 곳.') + '</h1>',
-        '<p class="lead">' + t('A model draws the boxes first. You only correct them, and a training set comes out.', '모델이 먼저 상자를 그립니다. 고쳐 주기만 하면 학습 데이터가 나옵니다.') + '</p>',
+        '<srf-replay kind="data-studio" wide></srf-replay><div class="wrap">',
+        '<h1>' + t(FILMS['data-studio'].title[0], FILMS['data-studio'].title[1]) + '</h1>',
+        '<p class="lead">' + t('Fix the few that are wrong, and a training set comes out.', '틀린 것만 고치면 학습 데이터가 나옵니다.') + '</p>',
+        '<p class="filmnote">' + t(FILMS['data-studio'].note[0], FILMS['data-studio'].note[1]) + '</p>',
 
         '<div class="hero"><div class="chips">' + SHOTS.map((s, k) => '<button class="chip' + (k === 0 ? ' on' : '') + '" data-pick="' + s.id + '">' + t(s.label[0], s.label[1]) + '</button>').join('') + '</div>' +
         SHOTS.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('') + '</div>',
@@ -205,6 +164,7 @@ const STYLE = [
   'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; word-break: break-word; }',
   '.wrap { max-width: 1200px; margin: 0 auto; padding: 80px 40px 100px; }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
+  '.filmnote { max-width: 640px; margin: -26px auto 48px; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; text-wrap: balance; } @media (max-width: 768px) { .filmnote { margin-top: -8px; } }',
   'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
   'h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
   'h3 { font-size: 17px; font-weight: 700; color: var(--text-strong); margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }',
