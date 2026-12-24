@@ -46,7 +46,6 @@ async function renderPage(route: string, template: string): Promise<string> {
   // README 같은 비동기 렌더가 들어갈 때까지, 길어도 10 초
   await Promise.race([app.whenRendered(), new Promise(r => setTimeout(r, 10000))]);
   if (w.document.querySelector('.loading-container')) console.warn(`[load-html] still loading ${route}`);
-  await new Promise(r => setTimeout(r)); // 렌더 뒤에 붙는 복사 버튼 (package 페이지의 setTimeout)
 
   const html = '<!DOCTYPE html>\n' + w.document.documentElement.outerHTML;
   parser.destroy();

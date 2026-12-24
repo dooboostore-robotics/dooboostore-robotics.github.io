@@ -80,7 +80,9 @@ export default (w: Window) => {
     }
 
     @innerHtmlLight({
-      fallback: () => `<div class="loading-container"><i class="fa-solid fa-circle-notch fa-spin"></i> <span lang="en">Fetching latest documentation...</span><span lang="ko">최신 문서를 가져오는 중...</span></div>`
+      fallback: () => `<div class="loading-container"><i class="fa-solid fa-circle-notch fa-spin"></i> <span lang="en">Fetching latest documentation...</span><span lang="ko">최신 문서를 가져오는 중...</span></div>`,
+      // README 가 들어간 뒤 도표 (SSR no-op) 와 복사 버튼. 클라이언트는 페이지 요소를 새로 만들어 README 를 다시 받는다
+      after: target => { void runMermaid(target); addCopyButtons(w, target); }
     })
     async fetchReadme(id: string) {
       const repo = findRepo(id);
@@ -91,9 +93,6 @@ export default (w: Window) => {
         // README 맨 위의 언어 전환 줄은 사이트 언어 버튼이 대신한다
         const strip = (s: string) => s.replace(/^\s*(English|\[English\]\(README\.md\))\s*·\s*(\[한국어\]\(README_KO\.md\)|한국어)\s*\n+/, '');
         const marked = createMarked(repoBase(id));
-        // 이 값이 DOM 에 들어간 다음 차례에 mermaid 를 그린다 (SSR no-op). 프레임워크는 자기 렌더를 컴포넌트의 @mutationObserver 에 알리지 않아
-        // README 삽입을 관찰자로 잡을 수 없다 — 브라우저에서 확인 (2026-12-14). 클라이언트는 페이지 요소를 새로 만들어 README 를 다시 받는다
-        setTimeout(() => { void runMermaid(this); addCopyButtons(w, this); });
         // 한국어 README 가 없으면 한국어 화면에도 영어 README
         return `<div class="readme-content" lang="en">${marked.parse(strip(en))}</div><div class="readme-content" lang="ko">${marked.parse(strip(ko ?? en))}</div>`;
       } catch (e) {
