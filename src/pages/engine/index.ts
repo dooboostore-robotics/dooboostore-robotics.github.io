@@ -1290,7 +1290,7 @@ export default (w: Window) => {
         '<div class="ros"><b>ROS 2</b> ' + esc(x.ros) + '</div>' +
         '</div>').join('');
       return [
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">',
+        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-engine</div>',

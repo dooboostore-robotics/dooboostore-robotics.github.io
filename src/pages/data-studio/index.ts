@@ -104,7 +104,7 @@ export default (w: Window) => {
         ['4', 'drafters', '가지 초안 모델'], ['7860', 'local web app port', '로컬 웹앱 포트'], ['8 : 1 : 1', 'train : val : test, by step', '학습 : 검증 : 시험, 스텝 단위'], ['MIT', 'license', '라이선스'],
       ];
       return [
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">',
+        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, '</style>',
         '<div class="wrap">',
         '<div class="kicker">data-studio</div>',

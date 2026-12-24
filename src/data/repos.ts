@@ -53,8 +53,8 @@ export const REPO_GROUPS: RepoGroup[] = [
     en: 'See & simulate', ko: '보기 · 시뮬레이션',
     repos: [
       { id: 'srf-viz', icon: 'fa-display', public: true,
-        en: 'Viewers for srf robots — Qt (3D/2D), terminal (works over SSH) and web, with a diagnostics panel. The core draws the scene; each library brings its own panels and map layers as plugins (map, navigation, TF, odometry, laser scan …). Several robots in one viewer — a robot table, one floor map, an Apps panel with each App\'s topics and per-App display toggles. Point clouds as points, boxes or meshes, live graphs, a PIN login, and a topic details view. Drone teleop and the robot\'s x y z readout too (teleop now lives in srf-teleop).',
-        ko: 'srf 로봇 뷰어 — Qt(3D/2D), 터미널(SSH 로도), 웹, 진단 패널. 코어는 장면만 그리고, 라이브러리마다 자기 패널과 지도 레이어를 플러그인으로 붙입니다(지도·주행·TF·오도메트리·레이저 스캔 …). 로봇 여러 대를 한 뷰어에 — 로봇 표, 바닥 지도 하나, App 마다 토픽과 표시 켜고 끄기가 있는 Apps 패널. 포인트 클라우드를 점·상자·메시로, 라이브 그래프, PIN 로그인, 토픽 상세 보기. 드론 teleop 과 로봇 x y z 표시도(teleop 은 이제 srf-teleop 에).' },
+        en: 'Viewers for srf robots — Qt (3D/2D), terminal (works over SSH) and web, with a diagnostics panel. The core draws the scene; each library brings its own panels and map layers as plugins (map, navigation, TF, odometry, laser scan …). Several robots in one viewer — a robot table, one floor map, an Apps panel with each App\'s topics and per-App display toggles. Point clouds as points, boxes or meshes, Gaussian splats (web and Qt), live graphs, a PIN login, and a topic details view. Drone teleop and the robot\'s x y z readout too (teleop now lives in srf-teleop).',
+        ko: 'srf 로봇 뷰어 — Qt(3D/2D), 터미널(SSH 로도), 웹, 진단 패널. 코어는 장면만 그리고, 라이브러리마다 자기 패널과 지도 레이어를 플러그인으로 붙입니다(지도·주행·TF·오도메트리·레이저 스캔 …). 로봇 여러 대를 한 뷰어에 — 로봇 표, 바닥 지도 하나, App 마다 토픽과 표시 켜고 끄기가 있는 Apps 패널. 포인트 클라우드를 점·상자·메시로, 가우시안 스플랫(웹·Qt), 라이브 그래프, PIN 로그인, 토픽 상세 보기. 드론 teleop 과 로봇 x y z 표시도(teleop 은 이제 srf-teleop 에).' },
       { id: 'srf-simulator', icon: 'fa-cube', public: true,
         en: 'A lightweight simulator (MuJoCo physics) that runs the same robot stack as the real robot. Several robots in one world, each its own App. Robots come with it, by maker (<code>robotis::TurtleBot3WafflePi</code>, <code>OpenManipulatorX</code>, <code>TurtleBot3Manipulation</code>, <code>universal_robots</code> UR arms, a drone with a camera or a 3D lidar). Driver repos plug in their own simulated twins. Objects for an office and for recycling — desks, chairs, cans, bottles, cartons, bins, acrylic maze panels — each taking a seed, so none is alike. Same seed, same run. A classroom world, uneven walls, a phone IMU and a 3D lidar, and normal and roughness maps on every object so the camera sees real surfaces.',
         ko: '실제 로봇과 같은 로봇 스택을 그대로 돌리는 가벼운 시뮬레이터(MuJoCo 물리). 월드 하나에 로봇 여러 대, 로봇마다 App 하나. 로봇은 시뮬레이터가 회사별로 들고 있습니다(<code>robotis::TurtleBot3WafflePi</code> · <code>OpenManipulatorX</code> · <code>TurtleBot3Manipulation</code>, <code>universal_robots</code> UR 팔, 카메라나 3D 라이다를 단 드론). 드라이버 저장소는 자기 시뮬레이션 짝을 꽂습니다. 사무실과 재활용용 물건 — 책상 · 의자 · 캔 · 페트병 · 우유갑 · 수거함 · 아크릴 미로 판 — 은 시드를 받아 같은 것이 없습니다. 같은 시드면 같은 결과. 교실 월드, 고르지 않은 벽, 휴대폰 IMU 와 3D 라이다, 모든 물체의 노말·거칠기 맵으로 카메라에 진짜 표면이 보입니다.' },
@@ -73,19 +73,19 @@ export const REPO_GROUPS: RepoGroup[] = [
         en: 'SLAM: matches the lidar scan, a depth camera\'s point cloud, or both against a probability grid; map → odom correction, mapping and localization modes. A robot without a lidar maps with its camera alone, and the same node stacks the cloud into the 3D map. Algorithms are plugins, with visual loop closure, hole filling and map meshes.',
         ko: 'SLAM: 라이다 스캔, 깊이 카메라 포인트 클라우드, 또는 둘 다를 확률 격자에 맞춥니다. map → odom 보정, 지도 작성·위치 추정 모드. 라이다가 없는 로봇은 카메라만으로 지도를 만들고, 같은 노드가 구름을 쌓아 3D 지도도 만듭니다. 알고리즘은 플러그인이고, 시각 루프 클로저·구멍 메우기·지도 메시가 있습니다.' },
       { id: 'srf-map', icon: 'fa-map', public: true,
-        en: 'Maps: map server, map saver and map catalog (list, load, save, delete), nav2 map files plus the 3D surface (<code>surface.ply</code>) in the same folder, named markers and keepout / speed zones; the web viewer\'s map layer (2D, live 3D, loaded 3D, drawn as points, boxes or a mesh) and markers panel.',
-        ko: '지도: map server·map saver·map catalog(목록·불러오기·저장·지우기), nav2 지도 파일과 같은 폴더의 3D 표면(<code>surface.ply</code>), 이름 붙은 마커와 진입 금지·속도 제한 구역, 웹 뷰어의 지도 레이어(2D·지금 쌓는 3D·불러온 3D를 점·상자·메시로)와 마커 패널.' },
+        en: 'Maps: map server, map saver and map catalog (list, load, save, delete), nav2 map files plus the 3D surface (<code>surface.ply</code>) in the same folder, named markers and keepout / speed zones; the web viewer\'s map layer (2D, live 3D, loaded 3D, drawn as points, boxes, a mesh or Gaussian splats — <code>splats.ply</code> is saved beside the map) and markers panel.',
+        ko: '지도: map server·map saver·map catalog(목록·불러오기·저장·지우기), nav2 지도 파일과 같은 폴더의 3D 표면(<code>surface.ply</code>), 이름 붙은 마커와 진입 금지·속도 제한 구역, 웹 뷰어의 지도 레이어(2D·지금 쌓는 3D·불러온 3D를 점·상자·메시·가우시안 스플랫으로, <code>splats.ply</code> 는 지도 옆에 저장)와 마커 패널.' },
       { id: 'srf-manipulation', icon: 'fa-hand', public: true,
-        en: 'Arm planning on srf: kinematics, IK, collision-aware motion planning and MoveIt-style move groups.',
-        ko: 'srf 위의 팔 계획: 기구학, IK, 충돌을 피하는 동작 계획, MoveIt 형식 move group.' },
+        en: 'Arm planning on srf: kinematics, IK, collision-aware motion planning (an RRTConnect planner on a planning scene from the ESDF node, off by default) and MoveIt-style move groups.',
+        ko: 'srf 위의 팔 계획: 기구학, IK, 충돌을 피하는 동작 계획(ESDF 노드의 계획 장면 위 RRTConnect 플래너, 기본은 꺼짐), MoveIt 형식 move group.' },
     ],
   },
   {
     en: 'Perception', ko: '인식',
     repos: [
       { id: 'srf-point-cloud-reconstruction', icon: 'fa-cubes-stacked', public: true, shot: '/assets/tools/point-cloud-reconstruction-tsdf.jpg',
-        en: '3D reconstruction from point clouds, in the spirit of nvblox: a TSDF map built from the camera\'s point cloud on the GPU through OpenCL (cuda → gpu → mps, else the cpu), a mesh topic with hole filling that is rebuilt after a loop closure, the objects on the floor published as 3D markers, and the robot\'s own body (arm and gripper included) filtered out with its URDF. SLAM does not need it: srf-cartographer takes the camera cloud directly and builds the 3D map itself. Add this when you want the objects and a surface mesh. A library only: point cloud and TF in, topics out — it draws nothing.',
-        ko: '포인트 클라우드로 하는 3D 재구성, nvblox 처럼: 카메라 포인트 클라우드로 TSDF 지도를 OpenCL 로 GPU 에서 만들고(cuda → gpu → mps, 안 되면 cpu), 메시 토픽(구멍 메우기, 루프 클로저 뒤 다시 만들기), 바닥 위 물체를 3D 마커로 내며, 로봇 자기 몸(팔·집게까지)은 URDF 로 걸러 냅니다. SLAM 에는 필요 없습니다: srf-cartographer 가 카메라 구름을 바로 받아 3D 지도까지 만듭니다. 물체 마커와 표면이 필요할 때 붙입니다. 라이브러리만: 포인트 클라우드와 TF 를 받아 토픽을 냅니다 — 그리는 것은 없습니다.' },
+        en: '3D reconstruction from point clouds, in the spirit of nvblox: a TSDF map built from the camera\'s point cloud on the GPU through OpenCL (cuda → gpu → mps, else the cpu), Gaussian splatting learned from color, depth and poses while mapping (OpenCL, or the cpu) that follows loop closures, an ESDF node for the arm, a mesh topic with hole filling that is rebuilt after a loop closure, the objects on the floor published as 3D markers, and the robot\'s own body (arm and gripper included) filtered out with its URDF. SLAM does not need it: srf-cartographer takes the camera cloud directly and builds the 3D map itself. Add this when you want the objects and a surface mesh. A library only: point cloud and TF in, topics out — it draws nothing.',
+        ko: '포인트 클라우드로 하는 3D 재구성, nvblox 처럼: 카메라 포인트 클라우드로 TSDF 지도를 OpenCL 로 GPU 에서 만들고(cuda → gpu → mps, 안 되면 cpu), 매핑하면서 컬러·깊이·자세로 배우는 가우시안 스플래팅(OpenCL, 안 되면 cpu, 루프 클로저를 따라감), 팔을 위한 ESDF 노드, 메시 토픽(구멍 메우기, 루프 클로저 뒤 다시 만들기), 바닥 위 물체를 3D 마커로 내며, 로봇 자기 몸(팔·집게까지)은 URDF 로 걸러 냅니다. SLAM 에는 필요 없습니다: srf-cartographer 가 카메라 구름을 바로 받아 3D 지도까지 만듭니다. 물체 마커와 표면이 필요할 때 붙입니다. 라이브러리만: 포인트 클라우드와 TF 를 받아 토픽을 냅니다 — 그리는 것은 없습니다.' },
     ],
   },
   {
@@ -140,11 +140,22 @@ export const REPO_GROUPS: RepoGroup[] = [
     ],
   },
   {
+    en: 'Learn in simulation', ko: '시뮬레이션에서 학습',
+    repos: [
+      { id: 'srf-twin', icon: 'fa-clone', public: true,
+        en: 'Copy the real robot and its world into the simulator, so what is learned there works on the robot: the sensed 3D map becomes the simulator\'s world, the simulator is tuned to match the robot (masses, friction, motors, the angle of the wrist camera), and a simulated robot follows the real one live.',
+        ko: '진짜 로봇과 그 세상을 시뮬레이터로 복사해, 거기서 배운 것이 진짜에서도 통하게 합니다: 센서로 본 3D 지도가 시뮬레이터의 월드가 되고, 시뮬레이터를 로봇에 맞추고(무게·마찰·모터·손목 카메라가 붙은 각도), 시뮬레이션 로봇이 진짜 로봇을 실시간으로 따라 합니다.' },
+      { id: 'srf-gym', icon: 'fa-dumbbell', public: true,
+        en: 'Tools for learning in the simulator, as a Python package. One robot world copied many times on the GPU (mujoco-warp), with a CPU twin to check it; a step made of named terms (action, termination, reward, reset, observation); PPO training with RSL-RL, checkpoints and resume; export to ONNX with a sample file that checks the exported policy against the trained one; and one self-contained training report. It knows no task, reward or robot — those live in the project that uses it (driving and picking for the recycling robot are the first).',
+        ko: '시뮬레이터에서 학습하는 도구, 파이썬 패키지. 로봇 월드 하나를 GPU(mujoco-warp)에서 여러 개로 복사해 돌리고(맞는지 보는 CPU 짝도 있음), 한 걸음은 이름 붙은 항(행동·종료·보상·리셋·관측)으로 만들고, RSL-RL 로 PPO 학습·체크포인트·이어 하기, ONNX 로 내보내며 내보낸 정책이 학습한 것과 같은 답을 내는지 견본 파일로 확인하고, 학습 보고서를 HTML 한 장으로 냅니다. 과제·보상·로봇은 모릅니다 — 그것은 쓰는 프로젝트에 있고, 재활용 로봇의 주행과 집기가 첫 번째입니다.' },
+    ],
+  },
+  {
     en: 'Examples', ko: '예제',
     repos: [
       { id: 'srf-examples', icon: 'fa-robot', public: true,
-        en: 'Example robot apps: a TurtleBot3 + OpenMANIPULATOR-X recycling-sorting robot, a base TurtleBot3 workspace, physical-ai-ws — a leader robot moved by hand and a follower (simulated), multi-control-ws — several robots (two real TurtleBots, or four simulated ones running a fleet mission in an arena) from one web viewer — and test workspaces: points-map-surface builds 2D + 3D maps with a TurtleBot, a camera-only TurtleBot, an arm robot and a drone; rgbd-slam walks a hand-held RealSense through a large office; simulator holds a coworking-office world and a mobile manipulator.',
-        ko: '예제 로봇 앱: TurtleBot3 + OpenMANIPULATOR-X 재활용 분류 로봇, 기본 TurtleBot3 워크스페이스, 손으로 움직이는 리더 로봇과 따라 하는 팔로워(시뮬레이션)의 physical-ai-ws, 로봇 여러 대(실제 TurtleBot 두 대, 또는 경기장에서 관제 미션을 도는 시뮬레이션 네 대)를 웹 뷰어 하나로 다루는 multi-control-ws, 그리고 시험 워크스페이스 — TurtleBot·카메라만 단 TurtleBot·팔 로봇·드론으로 2D + 3D 지도를 만드는 points-map-surface, 손에 든 RealSense 로 큰 사무실을 걷는 rgbd-slam, 코워킹 사무실 월드와 모바일 매니퓰레이터가 있는 simulator.' },
+        en: 'Example robot apps: a TurtleBot3 + OpenMANIPULATOR-X recycling-sorting robot, a base TurtleBot3 workspace, physical-ai-ws — a leader robot moved by hand and a follower (simulated), and a twin of a hidden "real" robot to calibrate against, rl_recycling — the recycling mission where the learned driving and picking policies (ONNX) are switched on and off, and compared on the same seed, multi-control-ws — several robots (two real TurtleBots, or four simulated ones running a fleet mission in an arena) from one web viewer — and test workspaces: points-map-surface builds 2D + 3D maps with a TurtleBot, a camera-only TurtleBot, an arm robot and a drone; rgbd-slam walks a hand-held RealSense through a large office; simulator holds a coworking-office world and a mobile manipulator.',
+        ko: '예제 로봇 앱: TurtleBot3 + OpenMANIPULATOR-X 재활용 분류 로봇, 기본 TurtleBot3 워크스페이스, 손으로 움직이는 리더 로봇과 따라 하는 팔로워(시뮬레이션), 물리값을 숨긴 "진짜" 로봇의 트윈에 맞추는 physical-ai-ws, 배운 주행·집기 정책(ONNX)을 켜고 꺼 같은 씨앗으로 견주는 재활용 미션 rl_recycling, 로봇 여러 대(실제 TurtleBot 두 대, 또는 경기장에서 관제 미션을 도는 시뮬레이션 네 대)를 웹 뷰어 하나로 다루는 multi-control-ws, 그리고 시험 워크스페이스 — TurtleBot·카메라만 단 TurtleBot·팔 로봇·드론으로 2D + 3D 지도를 만드는 points-map-surface, 손에 든 RealSense 로 큰 사무실을 걷는 rgbd-slam, 코워킹 사무실 월드와 모바일 매니퓰레이터가 있는 simulator.' },
     ],
   },
 ];

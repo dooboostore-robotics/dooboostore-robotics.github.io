@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#F8FAF9">
+    <meta name="theme-color" content="#1b1e22">
     <base href="/">
 
     <!-- 기본값(홈). 각 페이지가 @innerHtml/@attribute 스택으로 덮어쓰고, SSG 때 페이지별 HTML 에 박힌다. -->
@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
 
     <!-- 다국어 기본값(SSG=en). body[data-lang] 가 JS 에서 덮어쓴다. -->
     <style>
@@ -46,23 +46,24 @@
     <!-- 테마: 색은 전부 여기 변수 하나에서. CSS 변수는 섀도우 DOM 안까지 상속된다. -->
     <style>
         :root {
-          --bg: #F8FAF9;            /* 페이지 */
-          --surface: #FFFFFF;       /* 카드 */
-          --surface-2: #F0F5F3;     /* 아이콘 칸·배지·hover */
-          --line: #E2EAE7;          /* 테두리 */
-          --text-strong: #1D2B2A;   /* 제목 */
-          --text: #44524F;          /* 본문 */
-          --muted: #5E6C69;         /* 보조 글 (AA) */
+          color-scheme: dark;
+          --bg: #1b1e22;            /* 페이지 */
+          --surface: #24282d;       /* 카드 */
+          --surface-2: #2d3238;     /* 아이콘 칸·배지·hover */
+          --line: #383e45;          /* 테두리 */
+          --text-strong: #f2f4f5;   /* 제목 */
+          --text: #c9cfd4;          /* 본문 */
+          --muted: #9aa4ab;         /* 보조 글 (AA) */
           --accent: #6FD6C2;        /* 민트: 버튼 바탕 */
-          --accent-ink: #0D3B34;    /* 민트 버튼 위 글자 */
-          --accent-text: #0C7366;   /* 민트 글자·아이콘 (AA) */
-          --accent-soft: #E4F7F2;   /* 민트 옅은 바탕 */
+          --accent-ink: #0d3b34;    /* 민트 버튼 위 글자 */
+          --accent-text: #7fdecb;   /* 민트 글자·아이콘 (AA) */
+          --accent-soft: #213a36;   /* 민트 옅은 바탕 */
           --accent-2: #FFC2B4;      /* 두 번째 파스텔: 복숭아 (볼 터치) */
-          --accent-2-soft: #FFEDE8;
-          --header-bg: rgba(248, 250, 249, 0.85);
-          --shadow: 0 1px 2px rgba(16, 40, 36, 0.04), 0 8px 24px rgba(16, 40, 36, 0.06);
-          --code-bg: #F2F6F5;
-          --code-text: #22302E;
+          --accent-2-soft: #3a2c29;
+          --header-bg: rgba(27, 30, 34, 0.85);
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25);
+          --code-bg: #15181b;
+          --code-text: #dbe2e6;
         }
 
         * { scrollbar-width: thin; scrollbar-color: var(--line) var(--bg); box-sizing: border-box; }
@@ -102,7 +103,7 @@
         .readme-content pre.mermaid { background: var(--surface); text-align: center; }
         .readme-content pre.mermaid:not([data-processed]) { color: transparent; min-height: 200px; }   /* 그려지기 전 원문 숨김 */
         .loading-container { font-size: 18px; color: var(--muted); text-align: center; padding: 80px 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-        .error-container { color: #B4233C; padding: 32px; background: #FDF0F2; border: 1px solid #F5C7D0; border-radius: 12px; text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .error-container { color: #ffb4c0; padding: 32px; background: #3a1f25; border: 1px solid #6b2f3b; border-radius: 12px; text-align: center; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px; }
         @media (max-width: 768px) {
           .readme-content h1 { font-size: 30px; margin-top: 30px; }
           .readme-content h2 { font-size: 22px; padding-left: 12px; }

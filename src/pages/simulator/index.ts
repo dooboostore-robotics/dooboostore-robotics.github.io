@@ -188,7 +188,7 @@ export default (w: Window) => {
         ['70', 'kinds of objects', '가지 물건'], ['89', 'textures', '장의 텍스처'], ['MuJoCo 3.3', 'rigid-body physics', '강체 물리'], ['100 Hz', 'default step', '기본 계산 주기'], ['200×', 'fastest pace', '가장 빠른 속도'], ['1 : 1', 'robot to App', '로봇 : App'],
       ];
       return [
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">',
+        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-simulator</div>',
