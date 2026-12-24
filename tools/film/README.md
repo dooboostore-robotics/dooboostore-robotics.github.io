@@ -1,0 +1,35 @@
+# 학습 · 트윈 영상 만들기
+
+`assets/learn/` 의 영상을 다시 뽑는 코드. 움직임은 실제로 돌린 기록이고 로봇은 URDF 의 모델이다.
+`srf-examples` 가 이 저장소 옆에 있어야 한다. 중간 파일은 `data/` 에 쌓이고 git 에는 안 올라간다.
+
+```bash
+R=$(pwd)/tools/film; X=$(pwd)/../srf-examples; ML=$X/tests/rl_recycling/ml; PH=$X/examples/physical-ai-ws
+mkdir -p $R/data
+
+# 1. 로봇 모델 → data/hi.*, lo.*
+python3 $R/model.py
+
+# 2. 학습: 체크포인트 세 개를 시험 방 500개에서 돌린다 → data/tracks3.json   ($python 은 $ML/run-evaluate.sh 가 쓰는 것)
+(cd $ML && PYTHONPATH=$ML "$python" $R/rooms.py $ML/rl_nav/runs/<run> $R/data/tracks3.json 0 100 610)
+
+# 3. 트윈: 녹화를 짐작한 값 · 맞춘 값으로 다시 튼다 → data/curve_201..208.csv
+BUILD_DIR=/tmp/phys-build $PH/build.sh twin && cd /tmp/phys-build
+F=CMakeFiles/physical_ai_twin_score.dir
+eval c++ $(grep -h '^CXX_' $F/flags.make | sed 's/^CXX_[A-Z]* = //' | tr '\n' ' ') -I$PH/twin -c $R/twin_dump.cpp -o dump.o
+eval $(sed "s#$F/twin/score_main.cpp.o -o physical_ai_twin_score#dump.o -o dump#" $F/link.txt)
+for s in 201 202 203 204 205 206 207 208; do
+  ./dump --answers $PH/artifacts/truth/answers/$s --motion curve --recording $PH/artifacts/twin/runs/$s/curve.mcap \
+    --found $PH/artifacts/twin/found/$s/found.yaml --phase 0.01 > $R/data/curve_$s.csv
+done
+
+# 4. 둘을 장면 데이터로 → data/rooms.json, twin.json
+python3 $R/data.py
+
+# 5. 영상 (NVIDIA 노트북). kind 는 rooms · one · twin, 폰용은 세로 크기로 -m.mp4
+export __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+node $R/run.cjs twin 1920 1080 - 5.8            # 그 시각의 그림만
+node $R/run.cjs twin 1920 1080 /tmp/twin.mp4    # 영상 + 화면 숫자 (twin.cues.json, 초당 10개)
+```
+
+다시 뽑으면 `src/components/Replay.ts` 의 `ARRIVED` · `OFF` 를 새 cues 값으로, 페이지 각주의 숫자도 같이 바꾼다.

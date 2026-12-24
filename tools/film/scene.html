@@ -1,0 +1,71 @@
+<!doctype html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+import * as T from 'three'; import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const q=new URLSearchParams(location.search),W=+q.get('w'),H=+q.get('h'),kind=q.get('kind'),tall=H>W;
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});R.setSize(W,H);R.setPixelRatio(2);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;document.body.append(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0);const cam=new T.PerspectiveCamera(32,W/H,.05,400);cam.up.set(0,0,1);
+S.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.42;S.environmentRotation.set(Math.PI/2,0,0);
+const sun=new T.DirectionalLight(0xffffff,2.0);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.004;S.add(sun,sun.target);
+const rim=new T.DirectionalLight(0xffffff,.9);S.add(rim,rim.target);
+const bin=async(n,C)=>new C(await(await fetch('/'+n)).arrayBuffer());const json=async n=>(await fetch('/'+n)).json();
+const PAL=[[.10,.105,.115],[.02,.02,.022],[.72,.73,.75],[.55,.56,.58],[.16,.17,.18],[.03,.03,.035]].map(c=>c);
+async function robot(l){const p=await bin(l+'.pos',Float32Array),k=await bin(l+'.part',Uint8Array),c=new Float32Array(p.length);for(let i=0;i<k.length;i++)for(let j=0;j<3;j++)c.set(PAL[k[i]],i*9+j*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));g.computeVertexNormals();return g}
+const mint=new T.Color('#6fd6c2'),coral=new T.Color('#ff7a5e');
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*x*(x*(6*x-15)+10)},mix=(a,b,u)=>a+(b-a)*u;
+const at=(p,f)=>{f=Math.max(0,Math.min(f,p.length-1));const m=Math.floor(f),n=Math.min(m+1,p.length-1),u=f-m,a=p[m],b=p[n];let d=b[2]-a[2];d=Math.atan2(Math.sin(d),Math.cos(d));return[mix(a[0],b[0],u),mix(a[1],b[1],u),a[2]+d*u]};
+// 자취 띠: 꼭짓점마다 지나간 시각을 적어 두고 셰이더가 uT 까지만 그린다
+function ribbon(list,w,color,z,op=1){const pos=[],tm=[],id=[],ix=[];let v=0;list.forEach(({p,ox,oy,i,n})=>{for(let k=0;k<n;k++){const a=p[Math.max(0,k-1)],b=p[Math.min(p.length-1,k+1)];let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;dx*=w/l;dy*=w/l;pos.push(ox+p[k][0]-dy,oy+p[k][1]+dx,z,ox+p[k][0]+dy,oy+p[k][1]-dx,z);tm.push(k,k);id.push(i,i);if(k)ix.push(v-2,v-1,v,v-1,v+1,v);v+=2}});
+const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aT',new T.Float32BufferAttribute(tm,1));g.setIndex(ix);
+const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uT:{value:0},c:{value:new T.Color(color)},o:{value:op}},vertexShader:'attribute float aT;varying float v;void main(){v=aT;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uT,o;uniform vec3 c;varying float v;void main(){if(v>uT)discard;gl_FragColor=vec4(c,o);\n#include <colorspace_fragment>\n}'});
+const e=new T.Mesh(g,m);e.renderOrder=1+z*100;e.frustumCulled=false;S.add(e);return e}
+const O=new T.Object3D();const put=(m,i,x,y,z,a,sx=1,sy=1,sz=1)=>{O.position.set(x,y,z);O.rotation.set(0,0,a);O.scale.set(sx,sy,sz);O.updateMatrix();m.setMatrixAt(i,O.matrix)};
+const light=(x,y,r)=>{sun.target.position.set(x,y,0);sun.position.set(x-r*.9,y+r*.5,r*1.7);const c=sun.shadow.camera;c.left=c.bottom=-r;c.right=c.top=r;c.near=.01;c.far=r*5;c.updateProjectionMatrix();rim.target.position.set(x,y,0);rim.position.set(x+r,y+r*1.2,r*.5)};
+let draw;S.fog=new T.Fog(0,6,30);
+if(kind==='rooms'||kind==='one'){
+ const d=await json('rooms.json'),only=kind==='one',HR=only?150:384,N=only?3:500,hi=await robot('hi'),lo=only?hi:await robot('lo');
+ const cols=only?(tall?1:3):(tall?16:29),rows=Math.ceil(N/cols),DX=only?2.75:2.62,DY=only?(tall?2.95:2.5):2.22;
+ const order=[...Array(500).keys()];if(!only){const c=Math.floor(rows/2)*cols+Math.floor(cols/2);order[c]=HR;order[HR]=c}
+ const cell=i=>{const r=Math.floor(i/cols),last=r===rows-1?(cols-(N-r*cols))/2:0;return[((i%cols)+last-(cols-1)/2)*DX-1.2,((rows-1)/2-r)*DY-1]};
+ const rooms=[...Array(N)].map((_,i)=>({i,r:only?HR:order[i],o:cell(i)})),hero=rooms.find(q=>q.r===HR);
+ const floor=new T.InstancedMesh(new T.BoxGeometry(2.27,1.91,.04),new T.MeshLambertMaterial(),N);floor.receiveShadow=true;S.add(floor);
+ const seg=[];d.walls.forEach(w=>{const a=w[0],b=w[1],c=w[2],L=Math.hypot(b[0]-a[0],b[1]-a[1]),M=Math.hypot(c[0]-b[0],c[1]-b[1]);seg.push([(a[0]+c[0])/2,(a[1]+c[1])/2,Math.atan2(b[1]-a[1],b[0]-a[0]),L,M])});
+ const wall=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0x4a4c52,roughness:.7}),N*seg.length);wall.castShadow=wall.receiveShadow=true;S.add(wall);
+ const nb=rooms.reduce((a,q)=>a+d.boxes[q.r].length,0),bx=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xc98a4b,roughness:.7}),nb);bx.castShadow=bx.receiveShadow=true;S.add(bx);
+ const ring=new T.InstancedMesh(new T.RingGeometry(.185,.2,64),new T.MeshBasicMaterial({color:0xf5f5f7,transparent:true,opacity:.75}),N);S.add(ring);let b=0;
+ rooms.forEach(({i,r,o})=>{put(floor,i,o[0]+1.2,o[1]+1,-.02,0);seg.forEach((s,k)=>put(wall,i*seg.length+k,o[0]+s[0],o[1]+s[1],.05,s[2],s[3],s[4],.1));d.boxes[r].forEach(c=>put(bx,b++,o[0]+c[0],o[1]+c[1],.05,c[2],d.box[0]*2,d.box[1]*2,.1));put(ring,i,o[0]+d.goal[r][0],o[1]+d.goal[r][1],.003,0)});
+ const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.35});
+ const bot=new T.InstancedMesh(lo,mat,N);bot.castShadow=true;bot.frustumCulled=false;S.add(bot);const star=new T.Mesh(hi,mat);star.castShadow=star.receiveShadow=true;if(!only)S.add(star);
+ const len=(s,r)=>Math.min(300,Math.round(d.runs[s].sec[r]*10))+1;
+ const tr=only?rooms.map(q=>[ribbon([{p:d.runs[q.i].track[HR],ox:q.o[0],oy:q.o[1],i:0,n:len(q.i,HR)}],.012,'#f5f5f7',.004)]):[0,1,2].map(s=>[ribbon(rooms.map(q=>({p:d.runs[s].track[q.r],ox:q.o[0],oy:q.o[1],i:q.i,n:len(s,q.r)})),.018,'#f5f5f7',.004,.85)]);
+ const dark=new T.Color(0x202124),fc=new T.Color(),MF=new T.Color('#58cdb6'),CF=new T.Color('#7d3a2c');
+ // 장면표 [시작, 단계, 배속]
+ const A=[[0,0,4],[4.4,1,8],[8.8,2,8]],END=14.4,RW=.45;
+ const paint=(st,t)=>{let n=0;rooms.forEach(({i,r,o})=>{const s=only?i:st,run=d.runs[s],sec=Math.min(run.sec[r],30),over=t-sec,e=run.end[r],p=at(run.track[r],Math.min(t,sec)*10);fc.copy(dark);if(over>=0&&e!=='t'){if(e==='a')n++;fc.lerp(e==='a'?MF:CF,ss(0,1.2,over));if(e==='a')fc.multiplyScalar(1+.7*Math.exp(-over*1.1)*ss(0,.5,over))}floor.setColorAt(i,fc);const h=!only&&r===HR;put(bot,i,o[0]+p[0],o[1]+p[1],h?-9:0,p[2]);if(h){star.position.set(o[0]+p[0],o[1]+p[1],0);star.rotation.z=p[2]}});floor.instanceColor.needsUpdate=true;bot.instanceMatrix.needsUpdate=true;
+  if(only)tr.forEach((m,k)=>m[0].material.uniforms.uT.value=t*10);else tr.forEach((m,k)=>{m[0].visible=k===st;m[0].material.uniforms.uT.value=t*10});return n};
+ draw=f=>{if(only){const t=f*3,n=paint(0,t);cam.fov=26;const dd=tall?17.6:6.5;cam.position.set(Math.sin(f*.25)*.25,tall?-dd*.3:-dd*.62,tall?dd*.95:dd*.8);cam.lookAt(0,tall?-.25:-.05,0);S.fog.near=90;S.fog.far=99;light(0,0,tall?6:5);window.TOPS=rooms.map(q=>{cam.updateMatrixWorld();const v=new T.Vector3(q.o[0]+1.2,q.o[1]+1.95,.1).project(cam);return[(v.x+1)*50,(1-v.y)*50]});return{n,done:[0,1,2].map(k=>t>=Math.min(30,d.runs[k].sec[HR])?d.runs[k].end[HR]:'')}}
+  let k=2;while(A[k][0]>f)k--;let st=k,t=(f-A[k][0])*A[k][2];if(k&&f-A[k][0]<RW){const u=ss(0,RW,f-A[k][0]);st=k-1;t=(A[k][0]-A[k-1][0]-(k>1?RW:0))*A[k-1][2]*(1-u)}else if(k)t=(f-A[k][0]-RW)*A[k][2];
+  const n=paint(st,t),u=ss(1.1,4.9,f),v=Math.pow(u,1),hx=hero.o[0]+d.runs[0].track[HR][0][0],hy=hero.o[1]+d.runs[0].track[HR][0][1];
+  const far=tall?84:43,dist=Math.exp(mix(Math.log(1.75),Math.log(far),v)),el=mix(.42,tall?1.0:.74,v),az=mix(-2.25,-1.5708,ss(.6,5.2,f))+.10*Math.sin((f-5)*.22)*v;
+  const tx=mix(hx-.12,0,Math.min(1,v*1.0)),ty=mix(hy+.05,tall?0:-.4,v),tz=mix(.13,0,v);
+  cam.fov=mix(30,32,v);cam.position.set(tx+Math.cos(az)*Math.cos(el)*dist,ty+Math.sin(az)*Math.cos(el)*dist,tz+Math.sin(el)*dist);cam.lookAt(tx,ty,tz);light(tx,ty,Math.max(1.6,dist*.8));cam.near=dist*.02;cam.far=dist*6;
+  S.fog.near=mix(3,far*1.02,v);S.fog.far=mix(9,far*1.75,v);return{n,stage:st}};window.END=only?11:END;
+}else{
+ const d=await json('twin.json'),PICK=6,hi=await robot('hi'),lo=await robot('lo'),n=8;
+ const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35});
+ const ghost=(c,o,off,lo)=>{const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthFunc:T.EqualDepth,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:off,polygonOffsetUnits:off*4,uniforms:{c:{value:new T.Color(c)},o:{value:o}},vertexShader:'varying vec3 n,e;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float o;varying vec3 n,e;void main(){float f=1.-abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(c*('+lo+'+1.1*pow(f,1.7))*o,1.);\n#include <colorspace_fragment>\n}'});return m};
+ const floor=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshLambertMaterial({color:0x1a1b1d}));floor.receiveShadow=true;S.add(floor);
+ const grid=new T.Group(),gm=new T.MeshBasicMaterial({color:0x2c2d31});for(let i=-40;i<=40;i++){for(const v of[0,1]){const m=new T.Mesh(new T.PlaneGeometry(v?.004:40,v?40:.004),gm);m.position.set(v?i*.5:0,v?0:i*.5,.001);grid.add(m)}}S.add(grid);
+ const base=[...Array(n)].map((_,i)=>{const s=(i-PICK+8)%8;/* 고른 로봇이 앞줄 가운데 */return s});
+ const cols=tall?2:4,slot=i=>{const order=tall?[4,0,1,2,3,5,6,7]:[1,0,2,3,4,5,6,7];const k=order[base[i]],c=k%cols,r=Math.floor(k/cols);return[(c-1)*(tall?1.75:1.9),(tall?2-r:-r)*1.75]};
+ const bots=d.map((o,i)=>{const g=hi,a=new T.Mesh(g,solid),b=new T.Mesh(g,ghost('#ff6a4d',.9,-1,'.14')),c=new T.Mesh(g,ghost('#35e0c0',.55,-3,'.0')),pre=(m,off,ro)=>{const k=new T.Mesh(g,new T.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:off,polygonOffsetUnits:off*4}));k.renderOrder=ro;m.add(k)};a.castShadow=a.receiveShadow=true;const[x,y]=slot(i);[a,b,c].forEach(m=>{m.position.set(x,y,0);S.add(m)});b.renderOrder=3;c.renderOrder=5;pre(b,-1,2);pre(c,-3,4);
+  const L=(p,w,cc,z,op)=>ribbon([{p,ox:x,oy:y,i,n:p.length}],w,cc,z,op);return{o,x,y,a,b,c,l:[L(o.real,.026,'#e9e9ee',.003,1),L(o.before,.008,'#ff7a5e',.004,1),L(o.after,.009,'#12b598',.005,1)]}});
+ const go=(m,x,y,p)=>{m.position.set(x+p[0],y+p[1],0);m.rotation.z=p[2]};
+ draw=f=>{const t=Math.max(0,f-.5)*3.6*10,u=ss(6.7,9.6,f);bots.forEach(b=>{go(b.a,b.x,b.y,at(b.o.real,t));go(b.b,b.x,b.y,at(b.o.before,t));go(b.c,b.x,b.y,at(b.o.after,t));b.l.forEach(l=>l.material.uniforms.uT.value=t)});
+  const B=bots[PICK],r=at(B.o.real,t),e=at(B.o.before,t),a=at(B.o.after,t),k=Math.min(t,B.o.real.length-1)/220;
+  const cx=tall?-.35:1.45,cy=tall?.55:-.35,wide=tall?10.2:7.9,dist=Math.exp(mix(Math.log(mix(tall?2.3:1.45,tall?2.6:1.75,k)),Math.log(wide),u)),az=mix(-2.5+.75*k,-1.5708,u),el=mix(.5+.2*k,.98,u);
+  const mx=B.x+mix(r[0],e[0],.35),my=B.y+mix(r[1],e[1],.35),tx=mix(mx,cx,u),ty=mix(my,cy,u),tz=mix(.1,0,u);
+  cam.fov=32;cam.position.set(tx+Math.cos(az)*Math.cos(el)*dist,ty+Math.sin(az)*Math.cos(el)*dist,tz+Math.sin(el)*dist);cam.lookAt(tx,ty,tz);light(tx,ty,Math.max(1.5,dist*.6));S.fog.near=dist*1.05;S.fog.far=dist*2.1;
+  const D=p=>Math.round(1e4*Math.hypot(p[0]-r[0],p[1]-r[1]))/10;return{b:D(e),a:D(a)}};window.END=12;
+}
+const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g2=c2.getContext('2d');g2.imageSmoothingQuality='high';
+window.shot=(f,fade=true)=>{const i=draw(f);cam.updateProjectionMatrix();R.render(S,cam);g2.drawImage(R.domElement,0,0,W,H);const k=fade?Math.min(1,f/.35+.0,(window.END-f)/.45):1;if(k<1){g2.fillStyle='rgba(0,0,0,'+(1-Math.max(0,k))+')';g2.fillRect(0,0,W,H)}return[c2.toDataURL('image/jpeg',.96),i]};window.ready=true;
+</script>
