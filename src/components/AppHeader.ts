@@ -127,6 +127,8 @@ export default (w: Window) => {
                     <span data-path="/simulator"><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></span>
                     <span data-path="/viz"><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></span>
                     <span data-path="/data-studio"><b lang="en" class="lbl">Data</b><b lang="ko" class="lbl">데이터</b></span>
+                    <span data-path="/learn"><b lang="en" class="lbl">Learn</b><b lang="ko" class="lbl">학습</b></span>
+                    <span data-path="/twin"><b lang="en" class="lbl">Twin</b><b lang="ko" class="lbl">트윈</b></span>
                     <span data-path="/srf-engine"><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></span>
                     <span data-path="/tools"><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></span>
                     <span data-path="/ecosystem">Ecosystem</span>

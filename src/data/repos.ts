@@ -210,6 +210,18 @@ export const DATA_STUDIO_META: PageMeta = {
   description: 'data-studio is a local web labeler for robot learning data: Grounding DINO, YOLO, an HTTP detector or SAM2 draft the boxes, a person corrects them, and reviewed images are exported as a train / val / test dataset split by step. Any robot, any camera.',
 };
 
+export const LEARN_META: PageMeta = {
+  path: '/learn',
+  title: 'Learn — 17 days of robot practice in 66 minutes, on a laptop',
+  description: 'srf-gym trains robot policies in the simulator: 1,024 robots practise at once on one laptop GPU, are scored in rooms they have never seen, and what they learned comes out as one ONNX file for the C++ robot.',
+};
+
+export const TWIN_META: PageMeta = {
+  path: '/twin',
+  title: 'Twin — a simulator that drives like your robot',
+  description: 'srf-twin records two motions of a robot, finds its weights, friction and motor habits, and makes a simulated copy that moves like it. Measured so far with a second simulator in the role of the real robot.',
+};
+
 export const DEMO_META: PageMeta = {
   path: '/demo',
   title: 'Demo — drive a robot in your browser',
@@ -232,4 +244,4 @@ export const repoMeta = (id: string): PageMeta => {
   };
 };
 
-export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, SIMULATOR_META.path, VIZ_META.path, DATA_STUDIO_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];
+export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, SIMULATOR_META.path, VIZ_META.path, DATA_STUDIO_META.path, LEARN_META.path, TWIN_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];

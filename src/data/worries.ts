@@ -1,7 +1,7 @@
 import { t } from '@/utils/lang';
 
 // “이럴 땐 이걸” — 고민 한 줄과 답 한 줄. LIBS 는 Ecosystem 위, ROAD 는 시작 페이지 끝에 놓인다. 누르면 [data-path] 로 간다.
-// 완성된 모습 기준으로 쓴 것 (srf-twin 은 아직 코드가 없다). 템플릿 리터럴 없이 문자열 연결로 쓴다.
+// 완성된 모습 기준으로 쓴 것. 템플릿 리터럴 없이 문자열 연결로 쓴다.
 type Worry = { path: string; name: [string, string]; text: [string, string] };
 export const LIBS: Worry[] = [
   { path: '/package/srf-cartographer', name: ['“Do I have to draw the floor plan?”', '“도면을 직접 그려야 하나요?”'], text: ['<b>Just drive it around once.</b> The map draws itself.', '<b>한 바퀴만 돌리세요.</b> 지도는 알아서 그려집니다.'] },
@@ -15,8 +15,8 @@ export const ROAD: Worry[] = [
   { name: ['“No robot yet.”', '“로봇이 아직 없는데요.”'], text: ['<b>Start in the simulator.</b> The code you write there is the code the real robot runs.', '<b>시뮬레이터에서 먼저 시작하세요.</b> 거기서 짠 코드가 그대로 실물에서 돕니다.'], path: '/simulator' },
   { name: ['“It failed just now. Why?”', '“방금 왜 실패했지?”'], text: ['<b>Record it and play it again.</b> No need to make the robot fail twice.', '<b>녹화해 두고 다시 틀어 보세요.</b> 로봇을 또 넘어뜨릴 필요가 없습니다.'], path: '/tools' },
   { name: ['“It doesn’t know a can.”', '“캔을 못 알아봐요.”'], text: ['<b>Just check the boxes.</b> A model draws them first, you fix them, the robot learns.', '<b>상자는 확인만 하세요.</b> 모델이 먼저 그리고, 고쳐 주면 로봇이 배웁니다.'], path: '/data-studio' },
-  { name: ['“Works in sim, not for real.”', '“시뮬에선 됐는데 실물은 안 돼요.”'], text: ['<b>Copy your room into the simulator.</b> Practise in the same world it will work in.', '<b>내 방을 시뮬레이터에 옮기세요.</b> 일할 곳과 똑같은 곳에서 연습합니다.'], path: '/package/srf-twin' },
-  { name: ['“Tuning by hand takes forever.”', '“손으로 튜닝하다 밤새요.”'], text: ['<b>Let thousands of worlds practise.</b> Driving and picking, learned at once.', '<b>수천 개의 월드에 연습시키세요.</b> 주행과 집기를 한꺼번에 배웁니다.'], path: '/package/srf-gym' },
+  { name: ['“Works in sim, not for real.”', '“시뮬에선 됐는데 실물은 안 돼요.”'], text: ['<b>Copy your room into the simulator.</b> Practise in the same world it will work in.', '<b>내 방을 시뮬레이터에 옮기세요.</b> 일할 곳과 똑같은 곳에서 연습합니다.'], path: '/twin' },
+  { name: ['“Tuning by hand takes forever.”', '“손으로 튜닝하다 밤새요.”'], text: ['<b>Let thousands of worlds practise.</b> Driving and picking, learned at once.', '<b>수천 개의 월드에 연습시키세요.</b> 주행과 집기를 한꺼번에 배웁니다.'], path: '/learn' },
   { name: ['“Now put it on the robot.”', '“이제 로봇에 넣어야지.”'], text: ['<b>Switch it on.</b> Compare it with yesterday’s robot and keep the better one.', '<b>켜기만 하세요.</b> 어제의 로봇과 견줘 보고 나은 쪽을 씁니다.'], path: '/package/srf-examples' },
 ];
 
