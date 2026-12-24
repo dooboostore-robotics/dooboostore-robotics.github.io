@@ -57,32 +57,30 @@ export default (w: Window) => {
         .kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }
         h1 { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }
         .lead { font-size: 18px; color: var(--text); line-height: 1.7; max-width: 760px; margin: 0 0 40px; }
-        h2 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 48px 0 12px; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-        .repo { cursor: pointer; display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: inherit; transition: color .15s, border-color .15s, background-color .15s; }
-        .repo.public:hover { border-color: var(--text-strong); }
+        .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 40px; padding: 56px 0 0; }
+        h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--text-strong); margin: 0; padding-top: 22px; }
+        .repo { cursor: pointer; display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 8px 28px; padding: 24px 0; border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+        .repo.public:hover .name { color: var(--accent-text); }
         .repo:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-        .head { display: flex; align-items: center; gap: 10px; }
+        .head { display: flex; align-items: flex-start; gap: 10px; }
         .head > i { color: var(--muted); font-size: 15px; width: 20px; height: 24px; display: flex; align-items: center; justify-content: center; }
         .name { color: var(--text-strong); font-weight: 500; font-size: 16px; font-family: 'JetBrains Mono', monospace; }
         .badge { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
-        .badge.on { color: var(--accent-text); }
-        .repo p { margin: 0; font-size: 14px; color: var(--text); line-height: 1.6; }
-        .repo.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; }
-        .repo.wide .txt { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-        .repo .shot { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
-        @media (max-width: 760px) { .repo.wide { grid-template-columns: 1fr; } }
+        .badge.on { display: none; }
+        .repo p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.65; }
+        .repo.wide { grid-template-columns: 1fr; gap: 20px; }
+        .repo.wide .txt { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 8px 28px; }
+        .repo .shot { width: 100%; max-height: 460px; object-fit: cover; display: block; border-radius: 16px; }
         .repo code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
-        .go { margin-top: auto; color: var(--accent-text); font-weight: 600; font-size: 12px; display: flex; align-items: center; gap: 8px; }
-        @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -0.02em; } .grid { grid-template-columns: 1fr; } }
+        .go { display: none; }
+        @media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; letter-spacing: -0.02em; } .group { grid-template-columns: 1fr; gap: 12px; } h2 { padding: 0 0 8px; } .repo, .repo.wide .txt { grid-template-columns: 1fr; } }
       </style>
       <div class="wrap">
         <div class="kicker">${t('Ecosystem', '생태계')}</div>
         <h1>${t('Everything around srf.', 'srf 를 둘러싼 모든 것.')}</h1>
         <p class="lead" lang="en">A small core, and separate repositories for everything you attach to it — TF, localization and SLAM, maps, a scheduler, a system agent, viewers, the simulator, navigation and arm planning, 3D reconstruction from point clouds, the ROS 2 bridge, hardware drivers, a studio for robot learning data and example robots. Each driver is one node to create; swap it for a simulator stand-in and the rest of the robot doesn't change.</p>
         <p class="lead" lang="ko">작은 코어, 그리고 거기에 붙이는 것마다 따로인 저장소 — TF·위치 추정·SLAM, 지도, 스케줄러, 시스템 에이전트, 뷰어, 시뮬레이터, 주행·팔, 포인트 클라우드 3D 재구성, ROS 2 브리지, 하드웨어 드라이버, 로봇 학습 데이터 스튜디오, 예제 로봇. 드라이버는 만들 노드 하나이고, 시뮬레이터 대역으로 바꿔 끼워도 로봇의 나머지는 그대로입니다.</p>
-        ${REPO_GROUPS.map(g => `<h2>${t(g.en, g.ko)}</h2><div class="grid">${g.repos.map(card).join('')}</div>`).join('')}
+        ${REPO_GROUPS.map(g => `<section class="group"><h2>${t(g.en, g.ko)}</h2><div>${g.repos.map(card).join('')}</div></section>`).join('')}
       </div>
       `;
     }

@@ -154,7 +154,7 @@ const STYLE = [
   '.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }',
   '.two > *, .step > *, .starter > * { min-width: 0; }',
   '.step { display: grid; grid-template-columns: 44px 1fr; gap: 18px; padding: 28px 0; border-top: 1px solid var(--line); }',
-  '.step:first-of-type { margin-top: 40px; }',
+  '.small + .step { margin-top: 40px; }',
   '.no { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; display: flex; align-items: center; justify-content: center; }',
   '.step h2 { margin: 4px 0 8px; font-size: 22px; font-weight: 700; color: var(--text-strong); }',
   '.step p { margin: 0 0 14px; font-size: 15px; line-height: 1.7; }',

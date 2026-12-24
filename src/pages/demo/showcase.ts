@@ -95,9 +95,9 @@ export const showcaseHtml = (): string => {
 
 // 데모 페이지 shadow DOM 안에서 쓰는 스타일 (.sc 아래로 한정해서 데모 페이지 본문 ul · li 와 겹치지 않게)
 export const SHOWCASE_STYLE = [
-  '.sc section { padding-top: 72px; }',
+  '.sc section { padding-top: 140px; }',
   '.sc .kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
-  '.sc h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
+  '.sc h2 { font-size: clamp(32px, 4.2vw, 56px); font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',
   '.sc .sub { font-size: 16px; line-height: 1.7; max-width: 840px; margin: 0 0 18px; }',
   '.sc code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; }',
   '.sc ul { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; padding-left: 20px; list-style: disc; font-size: 15px; line-height: 1.6; }',
@@ -107,13 +107,12 @@ export const SHOWCASE_STYLE = [
   '.sc .chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }',
   '.sc .shot { display: none; } .sc .shot.on { display: block; }',
   '.sc .shot img[lang="en"] { display: var(--show-en, block); } .sc .shot img[lang="ko"] { display: var(--show-ko, block); }',
-  '.sc .vgrid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: start; max-width: 1200px; } .sc .vgrid > * { min-width: 0; }',
-  '.sc .frame { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 12px; } .sc .frame img { width: 100%; height: auto; display: block; border-radius: 12px; }',
+  '.sc .vgrid { display: grid; gap: 32px; } .sc .vgrid > * { min-width: 0; } .sc .vgrid ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; }',
+  '.sc .frame img { width: 100%; height: auto; display: block; border-radius: 16px; }',
   '.sc pre { margin: 0; overflow-x: auto; font-family: "JetBrains Mono", monospace; }',
   '.sc .cmd { background: var(--code-bg); padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.sc .cmd code { background: none; padding: 0; color: inherit; }',
   '.sc .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-weight: 600; font-size: 14px; }',
   '.sc .links span, .sc .links a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
-  '@media (max-width: 1000px) { .sc .vgrid { grid-template-columns: 1fr; } }',
-  '@media (max-width: 768px) { .sc h2 { font-size: 28px; } }',
+  '@media (max-width: 1000px) { .sc .vgrid ul { grid-template-columns: 1fr; } .sc section { padding-top: 88px; } }',
 ].join('\n');

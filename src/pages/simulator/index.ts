@@ -328,7 +328,6 @@ const STYLE = [
   '.chip i { color: var(--accent-text); }',
   '.chip.mono { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; padding: 4px 9px; cursor: default; }',
   '.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }',
-  '.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 14px; }',
   '.shot { display: none; } .shot.on { display: block; }',
   '.shot img { width: 100%; height: auto; display: block; border-radius: 12px; }',
   '.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 18px; }',
