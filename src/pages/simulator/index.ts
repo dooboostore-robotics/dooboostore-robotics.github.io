@@ -33,7 +33,7 @@ const SHOTS: Shot[] = [
   { id: 'drone', label: ['Drone', '드론'], img: '/assets/tools/sim-drone.jpg', alt: 'the drone over a small town, its camera color and depth images and the drone teleop buttons' },
 ];
 
-// 물건 (include/srf_simulator/objects/<이름>/ 폴더 하나가 한 종류) — 70 종
+// 물건 (include/srf_simulator/objects/<이름>/ 폴더 하나가 한 종류) — 88 종
 const OBJECTS: Array<{ icon: string; name: [string, string]; note: [string, string]; items: string[] }> = [
   { icon: 'fa-couch', name: ['Office furniture', '사무실 가구'], note: ['Things that sit on the floor and can be pushed.', '바닥에 놓이고 밀 수 있는 것들.'],
     items: ['desk', 'arc_desk', 'table', 'bench', 'chair', 'office_chair', 'cabinet', 'bookshelf', 'pedestal', 'reception_counter', 'monitor', 'laptop', 'desk_lamp', 'planter', 'potted_plant', 'olive_tree', 'litter', 'step_platform', 'stool', 'rug'] },
@@ -47,6 +47,8 @@ const OBJECTS: Array<{ icon: string; name: [string, string]; note: [string, stri
     items: ['puck', 'obstacle', 'barrel', 'crate', 'gabion', 'striped_pillar', 'ramp', 'grass_hill'] },
   { icon: 'fa-city', name: ['Town', '마을'], note: ['Outdoor things for the town world: houses, towers, street furniture and a balloon.', '마을 월드용 바깥 물건: 집 · 빌딩 · 거리 시설 · 열기구.'],
     items: ['town_ground', 'gable_house', 'tower_block', 'shop_block', 'water_tank', 'street_lamp', 'hedge', 'hot_air_balloon'] },
+  { icon: 'fa-industry', name: ['Recycling plant', '재활용 선별장'], note: ['A line, machines, and people and a forklift that move.', '선별 라인과 기계, 그리고 움직이는 사람과 지게차.'],
+    items: ['conveyor', 'hopper', 'baler', 'bale', 'jumbo_bag', 'mesh_cage', 'sorting_basket', 'wheelie_bin', 'workbench', 'worker', 'forklift', 'pallet', 'box_stack', 'roller_shutter', 'steel_column', 'bollard', 'fire_extinguisher', 'sign'] },
 ];
 
 const ROBOTS: Array<[string, [string, string], string]> = [
@@ -66,7 +68,7 @@ const KINDS: Array<[string, [string, string]]> = [
   ['drone-lidar', ['Drone: 3D lidar + camera', '드론: 3D 라이다 + 카메라']],
 ];
 
-// data/textures — 93 장. 이름은 파일 이름 (색 · _normal · _rough 맵이 따로 있는 것은 하나로 센다)
+// data/textures — 134 장. 이름은 파일 이름 (색 · _normal · _rough 맵이 따로 있는 것은 하나로 센다)
 const TEXTURES: Array<{ icon: string; name: [string, string]; note: [string, string]; items: string[] }> = [
   { icon: 'fa-layer-group', name: ['Material families', '재질 묶음'], note: ['ambientCG, CC0. Variants of one family are picked per object by seed.', 'ambientCG, CC0. 한 묶음의 변형은 물건마다 시드로 고릅니다.'],
     items: ['fabric_1–4', 'leather_1–3', 'wood_1–4', 'plaster_1–4', 'concrete_1–3', 'metal_1–4', 'plastic_1–4', 'carpet_1–4', 'floor_1–4'] },
@@ -76,6 +78,8 @@ const TEXTURES: Array<{ icon: string; name: [string, string]; note: [string, str
     items: ['carpet_floor', 'acrylic_wall', 'coca_cola_250ml_wrap', 'coca_cola_250ml_lid', 'coca_cola_250ml_bottom', 'pokemon_soda_220ml_wrap', 'pokemon_soda_220ml_bare_wrap', 'choco_emong_190ml_front', 'choco_emong_190ml_side', 'choco_emong_190ml_top', 'matcha_emong_190ml_front', 'matcha_emong_190ml_side', 'matcha_emong_190ml_top', 'emong_190ml_bottom', 'cardboard_big', 'cardboard_side', 'cardboard_plain'] },
   { icon: 'fa-wand-magic-sparkles', name: ['Generated', '코드로 만든 것'], note: ['Made by a script, no third-party content.', '스크립트로 만들었고, 남의 그림이 없습니다.'],
     items: ['screen_1', 'screen_2', 'screen_3', 'exit_sign', 'keyboard', 'contact_shadow', 'contact_edge', 'brick', 'brick_english', 'brick_flemish', 'roof_tile', 'window_facade', 'town_ground', 'grass', 'tile_floor', 'rug', 'poster', 'hazard', 'stripes_red', 'balloon_1–3'] },
+  { icon: 'fa-industry', name: ['Recycling plant', '재활용 선별장'], note: ['Drawn in code: signs, labels, bales, and cans, bottles and cartons of no real brand.', '코드로 그렸습니다: 표지, 이름표, 압축 더미, 그리고 상표 없는 캔·병·팩.'],
+    items: ['sign_* (12)', 'label_* (6)', 'plain_can_1–3', 'plain_bottle_1–3', 'plain_carton_1–3', 'bale_can', 'bale_pet', 'bale_cardboard', 'walkway', 'woven', 'bag_print', 'wire_mesh', 'wall_panel'] },
   { icon: 'fa-qrcode', name: ['AprilTag', 'AprilTag'], note: ['tag36h11 markers, used as they are.', 'tag36h11 마커, 그대로 씁니다.'],
     items: ['apriltag_36h11_30', 'apriltag_36h11_31', 'apriltag_36h11_32'] },
 ];
@@ -103,6 +107,10 @@ const WORLDS: Array<{ img: string; code: string; en: string; ko: string }> = [
   { img: 'brick_room', code: 'srf_simulator::worlds::BrickRoomWorld', en: 'A 5 × 4 m brick room with partitions, a shelf, crates, a grass hill and a ramp, three floors and a rug. The floor undulates ±2 cm on screen only.', ko: '5 × 4 m 벽돌 방: 칸막이 · 책장 · 상자 · 풀 언덕 · 경사로, 마루 · 타일 · 러그 세 가지 바닥. 바닥은 화면에서만 ±2 cm 물결칩니다.' },
   { img: 'arena', code: 'srf_simulator::worlds::ArenaWorld', en: 'The lesson arena: a 4.8 × 4.4 m acrylic maze with a one-way loop and parking bays on a carpet floor; start and goal points use the map\'s own coordinates.', ko: '레슨 경기장: 카펫 바닥 위 4.8 × 4.4 m 아크릴 미로 (일방통행 순환로 · 주차 칸), 출발 · 목적지가 지도 좌표 그대로.' },
 ];
+
+// srf-simulator data/worlds/recycling-plant.yaml 에서 옮긴 줄
+const WORLD_YAML = 'objects:\n  forklift:\n    extends: package://srf_simulator/objects/forklift.yaml\n    path:\n      speed: 1.2          # m/s\n      stop_distance: 1.6  # waits for a robot in front\n      points:\n        - {x: 17.5, y: 9.25, wait: 4}\n        - {x: 3, y: 9.25, wait: 4, reverse: true}\n  sorter_1:\n    extends: package://srf_simulator/objects/worker.yaml\n    pose: {x: 10, y: 11.1, yaw: 1.57}\n    generator: {task: sort}';
+const WORLD_RUN = './build/srf_simulator_world \\\n  data/worlds/recycling-plant.yaml \\\n  --seconds 6 --picture plant.png';
 
 const PLUGIN_CODE = [
   '// sim_plugin.hpp — what the core simulator knows about hardware',
@@ -153,7 +161,7 @@ export default (w: Window) => {
         ['robots', 'fa-gear', 'Robots', '로봇'], ['worlds', 'fa-earth-asia', 'Worlds', '월드'], ['objects', 'fa-couch', 'Objects', '물건'], ['textures', 'fa-swatchbook', 'Textures', '텍스처'], ['views', 'fa-eye', 'Truth view', '진실 화면'], ['yours', 'fa-code', 'Your own', '내 것'],
       ];
       const stats: Array<[string, string, string]> = [
-        ['70', 'kinds of objects', '가지 물건'], ['93', 'textures', '장의 텍스처'], ['9', 'worlds', '개의 월드'],
+        ['88', 'kinds of objects', '가지 물건'], ['134', 'textures', '장의 텍스처'], ['10', 'worlds', '개의 월드'],
       ];
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
@@ -202,6 +210,13 @@ export default (w: Window) => {
           n(['The real driver', '진짜 드라이버'], ['iphone-srf · android-srf · picam-srf', 'iphone-srf · android-srf · picam-srf'], 'on'), a(),
           col(n('imu/data'), n('camera/image_raw/<wbr>compressed'))) + '</div>',
         '<p class="sub small">' + t('The pretend phone speaks the app\'s own protocol, so the driver node that runs is the one you use with a real phone. <code>{}</code> means default settings; a robot not in the file gets nothing extra. From <a href="' + repoUrl('srf-examples') + '/tree/main/examples/multi-control-ws" target="_blank" rel="noopener">multi-control-ws</a>.', '가짜 폰이 앱과 같은 규약으로 보내므로, 받는 드라이버 노드는 진짜 폰에 쓰는 바로 그것입니다. <code>{}</code> 는 기본 설정이고, 파일에 없는 로봇에는 아무것도 더 달지 않습니다. <a href="' + repoUrl('srf-examples') + '/tree/main/examples/multi-control-ws" target="_blank" rel="noopener">multi-control-ws</a> 의 기능입니다.') + '</p>',
+        '<h3 class="sh">' + t('A whole world is a file too', '월드 하나도 파일 하나로') + '</h3>',
+        '<div class="shot on"><img loading="lazy" src="/assets/simulator/world-recycling-plant.jpg" alt="the 24 by 14 metre recycling plant world: a sorting line with workers, a forklift in the lane, bales, bins and a robot sorting cell"></div>',
+        '<p class="sub small">' + t('A 24 × 14 m recycling plant from one YAML file. The belt carries things by friction. Workers walk and a forklift drives along the paths you write, and stop when a robot is in front of them.', '24 × 14 m 재활용 선별장이 YAML 파일 하나입니다. 벨트는 물건을 마찰로 나릅니다. 작업자와 지게차는 적어 준 길을 오가고, 앞에 로봇이 있으면 멈춥니다.') + '</p>',
+        '<div class="cols cfg"><div>' + code(WORLD_YAML, 'my-world.yaml') + '</div><div>' + code(WORLD_RUN, 'terminal') + '<ul class="gap">' +
+        li('97 object files to take over with <code>extends</code>: write only what differs, such as weight, friction or size.', '<code>extends</code>로 물려받을 물건 파일이 97개 있습니다. 무게, 마찰, 크기처럼 다른 것만 적습니다.') +
+        li('No window needed: this command runs the world and saves a picture.', '창이 없어도 됩니다. 이 명령이 월드를 돌리고 그림을 저장합니다.') + '</ul></div></div>',
+        '<p class="sub small">' + t('<a href="' + repoUrl('srf-simulator') + '/blob/main/docs/config.md" target="_blank" rel="noopener">Every field of the files</a>', '<a href="' + repoUrl('srf-simulator') + '/blob/main/docs/config_KO.md" target="_blank" rel="noopener">파일에 적을 수 있는 것 모두</a>') + '</p>',
         '<h3 class="sh">' + t('One URDF, used everywhere', 'URDF 하나로 전부') + '</h3>',
         '<div class="na">' + flow(n('my_robot.urdf', ['the kind of file ROS uses', 'ROS 가 쓰는 그 형식'], 'on'), a(),
           grid(n(['Body', '몸'], ['collision shapes, weights, joints and limits, in MuJoCo', '충돌 형상 · 무게 · 관절 · 한계, MuJoCo 에서']), n(['Sensors', '센서'], ['the lidar and cameras sit where the URDF puts them', '라이다와 카메라가 URDF 의 그 자리에']),
@@ -228,11 +243,11 @@ export default (w: Window) => {
 
         '<section id="worlds"><div class="kicker">' + t('Worlds', '월드') + '</div>',
         '<h2>' + t('Worlds to start from.', '바로 쓸 수 있는 월드.') + '</h2>',
-        '<p class="sub">' + t('A world is a class that adds walls and objects. Nine come with the library, in <code>srf_simulator::worlds</code> — as the robots are in <code>srf_simulator::robots</code>. All but Maze and Room turn physics on. The classroom and the recycling facility are not pictured yet.', '월드는 벽과 물건을 더하는 클래스입니다. 아홉 개가 라이브러리의 <code>srf_simulator::worlds</code> 에 들어 있습니다 — 로봇이 <code>srf_simulator::robots</code> 에 있는 것과 같습니다. Maze와 Room 말고는 모두 물리를 켭니다. 교실과 분리수거장은 아직 그림이 없습니다.') + '</p>',
+        '<p class="sub">' + t('A world is a class that adds walls and objects. Nine come with the library as classes, in <code>srf_simulator::worlds</code> — as the robots are in <code>srf_simulator::robots</code>. The recycling plant is a file. All but Maze and Room turn physics on. The classroom and the recycling facility are not pictured yet.', '월드는 벽과 물건을 더하는 클래스입니다. 아홉 개는 클래스로, 라이브러리의 <code>srf_simulator::worlds</code> 에 들어 있습니다 — 로봇이 <code>srf_simulator::robots</code> 에 있는 것과 같습니다. 재활용 선별장은 파일입니다. Maze와 Room 말고는 모두 물리를 켭니다. 교실과 분리수거장은 아직 그림이 없습니다.') + '</p>',
         '<div class="wgrid">' + WORLDS.map(w => '<div class="wcard"><img loading="lazy" src="/assets/simulator/world-' + w.img + '.jpg" alt="' + w.img + '"><code>' + w.code + '</code><p>' + t(w.en, w.ko) + '</p></div>').join('') + '</div></section>',
 
         '<section id="objects"><div class="kicker">srf_simulator::</div>',
-        '<h2>' + t('70 kinds of things, none of them identical.', '70 종의 물건, 똑같은 것은 하나도 없게.') + '</h2>',
+        '<h2>' + t('88 kinds of things, none of them identical.', '88 종의 물건, 똑같은 것은 하나도 없게.') + '</h2>',
         '<p class="sub">' + t('Each kind is one folder of the library, built on <code>Solid</code>: parts that collide in MuJoCo, curved display meshes, contact shadows and surfaces from CC0 material maps (ambientCG, with normal and roughness maps) plus our own photos. <b>Every object takes a seed</b>, so two of the same kind differ in <b>structure</b> (a chair gets four legs, a centre pedestal or a ring, a square or round seat, a solid or slatted back, armrests or none), in colour, in small items — and in wear.', '종류마다 라이브러리 폴더 하나이고, <code>Solid</code> 위에 만들어졌습니다: MuJoCo 에서 충돌하는 부품, 곡면 메시, 접촉 그림자, CC0 재질 맵(ambientCG — 노멀 · 거칠기 맵 포함)과 직접 찍은 사진 표면. <b>모든 물건이 시드를 받아서</b> 같은 종류도 구조(의자는 네 다리 · 가운데 기둥 · 링 다리, 네모 · 둥근 앉판, 통판 · 살 등받이, 팔걸이 유무), 색, 작은 소품 — 그리고 닳음이 다릅니다.') + '</p>',
         OBJECTS.map(g => '<h3 class="sh"><i class="fa-solid ' + g.icon + '"></i> ' + t(g.name[0], g.name[1]) + ' <small>' + g.items.length + '</small></h3><p class="sub small">' + t(g.note[0], g.note[1]) + '</p><div class="ogrid">' + g.items.map(k => '<div class="ocard"><img loading="lazy" src="/assets/simulator/obj-' + k + '.jpg" alt="' + k + '"><code>srf_simulator::' + cls(k) + '</code></div>').join('') + '</div>').join(''),
         '<p class="sub small">' + t('Each picture shows the same kind with seeds 1, 2, 3 and 4, left to right.', '그림마다 같은 종류를 시드 1 · 2 · 3 · 4 로, 왼쪽부터 그렸습니다.') + '</p>',
@@ -245,7 +260,7 @@ export default (w: Window) => {
         '</ul></div></section>',
 
         '<section id="textures"><div class="kicker">data/textures</div>',
-        '<h2>' + t('93 textures, three kinds of source.', '텍스처 93 장, 출처는 셋.') + '</h2>',
+        '<h2>' + t('134 textures, three kinds of source.', '텍스처 134 장, 출처는 셋.') + '</h2>',
         '<p class="sub">' + t('Real materials from ambientCG (CC0) with colour, normal and roughness maps at 512 px; photos we took of the real packaging and floor, so training images from the simulator look like the real camera\'s; and a few generated by a script. The packaging and its trademarks belong to their owners and are used only as simulator textures.', 'ambientCG(CC0)의 실제 재질 — 색 · 노멀 · 거칠기 맵, 512 px — 과, 실제 포장과 바닥을 직접 찍은 사진(시뮬레이터에서 뽑은 학습 영상이 실제 카메라 영상과 닮도록), 그리고 스크립트로 만든 몇 장입니다. 포장과 상표는 각 주인의 것이고 시뮬레이터 텍스처로만 씁니다.') + '</p>',
         '<div class="objgrid">' + TEXTURES.map(g => '<div class="obj"><h3><i class="fa-solid ' + g.icon + '"></i>' + t(g.name[0], g.name[1]) + ' <small>' + g.items.length + '</small></h3><p>' + t(g.note[0], g.note[1]) + '</p><div class="chips">' + g.items.map(i => '<span class="chip mono">' + i + '</span>').join('') + '</div></div>').join('') + '</div>',
         '<h3 class="sh">' + t('Same object, different seed', '같은 물건, 다른 시드') + '</h3>',

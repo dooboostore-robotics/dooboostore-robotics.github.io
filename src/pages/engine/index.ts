@@ -120,6 +120,7 @@ const TABS: Tab[] = [
       ['No local server? The call goes to a peer process over the PeerNetwork (matched by request_id, 5 s timeout by default). Node code is the same.', '이 프로세스에 서버가 없으면 PeerNetwork 로 다른 프로세스에 갑니다(request_id 로 짝짓기, 기본 5 초 제한). 노드 코드는 같습니다.'],
       ['Nowhere at all: <code>ServiceNotFoundError</code>. Wrong request/response types: <code>ServiceTypeError</code>.', '어디에도 없으면 <code>ServiceNotFoundError</code>, 요청·응답 타입이 다르면 <code>ServiceTypeError</code>.'],
       ['Long work belongs in an action, not a service.', '오래 걸리는 일은 서비스가 아니라 액션으로.'],
+      ['Listen to <code>&lt;service&gt;/_service_event</code> to see who called it, when, and what came back. Nothing is sent while nobody listens. A service that handles a secret can be declared to show only the caller and the time.', '<code>&lt;서비스&gt;/_service_event</code>를 들으면 누가 언제 불렀고 무엇이 돌아왔는지 보입니다. 듣는 쪽이 없으면 아무것도 보내지 않습니다. 비밀을 다루는 서비스는 부른 쪽과 시각만 보이게 선언할 수 있습니다.'],
     ],
     controls: '<div class="row">' + btn('svc-true', 'Call enable(true)', 'enable(true) 호출', 'primary') + btn('svc-false', 'Call enable(false)', 'enable(false) 호출') + btn('svc-missing', 'Call a missing service', '없는 서비스 호출') + btn('svc-remote', 'Server in another process', '서버를 다른 프로세스로') + '</div>',
     code: code([

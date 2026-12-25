@@ -36,8 +36,8 @@ export const REPO_GROUPS: RepoGroup[] = [
         en: 'One command out of several: <code>twist_mux</code> for velocity commands and <code>joint_state_mux</code> for arm joint commands pass on only the highest-priority live input, and a lock blocks every input at or below its priority.',
         ko: '여럿 중 명령 하나: 속도 명령용 <code>twist_mux</code> 와 팔 관절 명령용 <code>joint_state_mux</code> 가 살아 있는 입력 중 우선순위가 가장 높은 것만 내보내고, 잠금은 자기 우선순위 이하의 입력을 막습니다.' },
       { id: 'srf-teleop', icon: 'fa-gamepad', public: true,
-        en: 'Driving by hand: the keyboard and buttons of the viewers (web, Qt, terminal; also for a drone), and <code>leader_follower</code> — a robot moved by hand drives another one. Topics and services only, no hardware driver.',
-        ko: '손으로 몰기: 뷰어(웹·Qt·터미널, 드론도)의 키보드와 버튼, 그리고 <code>leader_follower</code> — 손으로 움직인 로봇이 다른 로봇을 움직입니다. 토픽과 서비스만 쓰고 하드웨어 드라이버는 없습니다.' },
+        en: 'Driving by hand: the keyboard and buttons of the viewers (web, Qt, terminal; also for a drone), and <code>leader_follower</code> — a robot moved by hand drives another one. Commands go out 20 times a second; if the link blocks for a moment, old commands are dropped instead of sent in a burst. Topics and services only, no hardware driver.',
+        ko: '손으로 몰기: 뷰어(웹·Qt·터미널, 드론도)의 키보드와 버튼, 그리고 <code>leader_follower</code> — 손으로 움직인 로봇이 다른 로봇을 움직입니다. 조종 명령은 1초에 20번 나가고, 통신이 잠깐 막혔다 풀려도 밀린 옛 명령을 몰아 보내지 않습니다. 토픽과 서비스만 쓰고 하드웨어 드라이버는 없습니다.' },
       { id: 'srf-tf', icon: 'fa-diagram-project', public: true,
         en: 'Coordinate transforms (TF): the frame tree buffer, listener and broadcasters, robot_state_publisher (URDF → TF), tf_echo, and the TF axes / robot model display for the web viewer (frames at their real height in 3D).',
         ko: '좌표 변환(TF): 프레임 트리 버퍼·리스너·브로드캐스터, robot_state_publisher(URDF → TF), tf_echo, 웹 뷰어의 TF 축 · 로봇 모델 표시(3D 에서는 프레임을 실제 높이에).' },
@@ -197,8 +197,8 @@ export const TOOLS_META: PageMeta = {
 
 export const SIMULATOR_META: PageMeta = {
   path: '/simulator',
-  title: 'srf-simulator — a MuJoCo world for the real robot stack: several robots, plugins, 70 kinds of objects',
-  description: 'srf-simulator runs the same robot stack as the real robot in a MuJoCo world: several robots at once (one App each), hardware as plugins, robots by maker, and 70 kinds of seeded, worn-looking objects — furniture, cans, cartons, bins, acrylic walls.',
+  title: 'srf-simulator — a MuJoCo world for the real robot stack: several robots, plugins, 88 kinds of objects',
+  description: 'srf-simulator runs the same robot stack as the real robot in a MuJoCo world: several robots at once (one App each), hardware as plugins, robots by maker, and 88 kinds of seeded, worn-looking objects — furniture, cans, cartons, bins, acrylic walls.',
 };
 
 export const VIZ_META: PageMeta = {
