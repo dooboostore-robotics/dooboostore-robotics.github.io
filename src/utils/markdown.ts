@@ -27,7 +27,10 @@ export const createMarked = (base?: RepoBase) => {
   );
   marked.use({
     walkTokens(token: any) {
-      if (!base || !isRelative(token.href)) return;
+      if (!base) return;
+      // README 가 HTML 로 직접 쓴 그림과 링크 (<img src="docs/…" width=…>)
+      if (token.type === 'html') token.text = token.text.replace(/\b(src|href)="([^"]+)"/g, (all: string, attr: string, href: string) => isRelative(href) ? `${attr}="${join(attr === 'src' ? base.raw : base.blob, href)}"` : all);
+      if (!isRelative(token.href)) return;
       if (token.type === 'link') token.href = join(base.blob, token.href);
       if (token.type === 'image') token.href = join(base.raw, token.href);
     },
