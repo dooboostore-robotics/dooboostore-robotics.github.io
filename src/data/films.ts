@@ -41,4 +41,16 @@ export const FILMS: Record<string, Film> = {
     note: ['A simulated robot. Both commands keep arriving; the higher priority drives. Half a second after the hand lets go, the robot goes back to its own goal.', '시뮬레이터 속 로봇입니다. 두 명령이 함께 들어오고, 우선순위가 높은 쪽이 몹니다. 손을 떼면 0.5초 뒤 원래 목표로 돌아갑니다.'],
     alt: 'A robot drives toward a goal, a person steers it aside for a moment, then it returns to the goal; the path color shows who was driving',
   },
+  'srf-nav': {
+    title: ['Blocked? It goes around.', '길이 막히면, 돌아갑니다.'],
+    keys: [['#6fd6c2', 'Path now', '지금 가는 길'], ['#ff8f78', 'Path given up', '막혀서 버린 길']],
+    note: ['A simulated robot, played 3× faster. Only the boxes are scripted: twice, one slides into the door the robot chose. The path, the cost map on the floor and the driving come from the srf-nav nodes.', '시뮬레이터 속 로봇, 3배속입니다. 정해 둔 것은 상자뿐입니다. 로봇이 고른 문을 두 번 막습니다. 길과 바닥의 비용 지도, 운전은 srf-nav 노드가 한 것입니다.'],
+    alt: 'A robot heads for a door, a box blocks it, and the robot takes the other door; it happens again at the second wall before it reaches the goal',
+  },
+  'srf-viz': {
+    title: ['One robot. Three windows.', '로봇은 하나, 창은 셋.'],
+    keys: [],
+    note: ['A simulated robot, played 3× faster. Web, Qt and terminal viewers connected to the same robot and were recorded together; menus are cropped out.', '시뮬레이터 속 로봇, 3배속입니다. 웹·Qt·터미널 뷰어를 같은 로봇에 붙여 함께 녹화했고, 메뉴는 잘라 냈습니다.'],
+    alt: 'The same robot driving through a room, seen at once in the web viewer, the Qt viewer and the terminal viewer while the map fills in',
+  },
 };

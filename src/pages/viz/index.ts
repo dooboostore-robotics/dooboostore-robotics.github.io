@@ -1,3 +1,4 @@
+import { FILMS } from '@/data/films';
 import { basePage } from '@/pages/BasePage';
 import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
@@ -99,6 +100,8 @@ export default (w: Window) => {
         '<h1>' + t('Walk for two minutes. See the whole room.', '2분 걸었더니, 방이 통째로.') + '</h1>',
         '<p class="lead">' + t('Drawing floor plans by hand? Just carry a camera and walk. The 3D map fills in as you go.', '도면 그리느라 고생하셨죠. 카메라를 들고 걷기만 하세요. 3D 지도가 따라 채워집니다.') + '</p>',
         '<p class="note">' + t('A real room, not a simulator: 128 s and 45 m on foot with a RealSense camera and a phone strapped to it, 23 December 2026. Played 14× faster. The surface was built from the recording afterwards, and gaps the camera missed (60% of the triangles) were filled from their surroundings.', '시뮬레이터가 아니라 진짜 방입니다. 휴대폰을 묶은 RealSense 카메라를 들고 128초 동안 45m를 걸었습니다(2026년 12월 23일). 14배속. 면은 녹화를 나중에 돌려 만들었고, 카메라가 못 본 틈(삼각형의 60%)은 주변을 보고 메웠습니다.') + '</p>',
+        '<section><h2>' + t(FILMS['srf-viz'].title[0], FILMS['srf-viz'].title[1]) + '</h2><p class="sub">' + t('Open it in a browser, on a desktop or over SSH. Every screen follows the same robot.', '브라우저로도, 데스크톱으로도, SSH로도. 어디서 열든 같은 로봇을 봅니다.') + '</p><srf-replay kind="srf-viz"></srf-replay></section>',
+        '<p class="note film">' + t(FILMS['srf-viz'].note[0], FILMS['srf-viz'].note[1]) + '</p>',
         '<div class="jump">' + jump + '</div>' + sections,
         '<p class="note">' + t('Screens: simulated robots. srf_viz_web on its own shows an empty grid with driving, diagnostics and apps; maps and the robot model are plugins that your project\'s viewer adds.', '화면 속 로봇은 시뮬레이터입니다. srf_viz_web만 띄우면 빈 격자와 운전·진단·앱만 보입니다. 지도와 로봇 모델은 프로젝트의 뷰어가 플러그인으로 더합니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-viz') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-viz</a>' +
@@ -116,7 +119,7 @@ const STYLE = [
   ':host { display: block; background: var(--bg); color: var(--text); font-family: "Pretendard", sans-serif; word-break: keep-all; }',
   'b { color: var(--text-strong); }',
   'code { background: var(--accent-soft); color: var(--accent-text); padding: 1px 5px; border-radius: 4px; font-size: 0.9em; font-family: "JetBrains Mono", monospace; word-break: break-word; }',
-  '.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 40px 100px; } .note { max-width: 760px; margin: -20px auto 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; text-wrap: balance; } section { scroll-margin-top: 60px; } section h2, section .sub, .name { text-align: center; margin-left: auto; margin-right: auto; } .name { font-size: 17px; font-weight: 600; color: var(--accent-text); margin-top: 0; margin-bottom: 8px; } section ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; margin: 36px 0 24px; } section + .note { margin-top: 56px; } .wrap > .note + .jump { margin-top: 36px; }',
+  '.wrap { max-width: 1200px; margin: 0 auto; padding: 24px 40px 100px; } .note { max-width: 760px; margin: -20px auto 0; font-size: 12px; line-height: 1.6; color: var(--muted); text-align: center; text-wrap: balance; } section { scroll-margin-top: 60px; } section h2, section .sub, .name { text-align: center; margin-left: auto; margin-right: auto; } .name { font-size: 17px; font-weight: 600; color: var(--accent-text); margin-top: 0; margin-bottom: 8px; } section ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; margin: 36px 0 24px; } section + .note { margin-top: 56px; } section + .note.film { margin-top: 16px; } .wrap > .note + .jump { margin-top: 36px; }',
   '.kicker { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-bottom: 8px; }',
   'h1 { font-size: clamp(34px, 4.45vw, 64px); font-weight: 600; letter-spacing: -0.03em; color: var(--text-strong); margin: 0 0 18px; line-height: 1.05; }',
   'h2 { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin: 0 0 16px; line-height: 1.15; }',

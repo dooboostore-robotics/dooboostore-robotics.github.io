@@ -129,7 +129,7 @@ export const rootRouterFactory = (w: Window) => {
           main { flex: 1; display: flex; flex-direction: column; width: 100%; overflow-y: auto; }
           footer { padding: 48px 0; background: var(--surface); border-top: 1px solid var(--line); color: var(--muted); }
           .footer-text { max-width: 1200px; margin: 0 auto; padding: 0 40px; font-size: 14px; font-weight: 500;
-            display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; word-break: keep-all; text-wrap: balance; }
           .footer-text a { color: var(--accent-text); }
           .hits { display: inline-flex; opacity: 0.9; }
           .gh { display: none; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text-strong); font-weight: 600; text-decoration: none; }
@@ -145,7 +145,7 @@ export const rootRouterFactory = (w: Window) => {
           <div class="footer-text">
             <a class="gh" href="${ORG_URL}" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>GitHub</a>
             © ${new Date().getFullYear()} dooboostore.
-            <span lang="en">Built and pre-rendered with <a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>.</span><span lang="ko"><a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>로 빌드·사전 렌더.</span>
+            <span lang="en">Built and pre-rendered with <a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>.</span><span lang="ko"><a href="${DEVELOP_SITE_URL}/package/simple-web-component" target="_blank" rel="noopener">@dooboostore/simple-web-component</a>로 만들었습니다.</span>
             <!-- 페이지 조회 수 (hits.sh 배지: 이미지가 불릴 때마다 1 증가 — 새로고침·이동·CI 스모크도 셈). 키는 이 사이트 전용 -->
             <a class="hits" href="https://hits.sh/dooboostore-robotics.github.io/" target="_blank" rel="noopener"><img alt="page views" height="20" src="https://hits.sh/dooboostore-robotics.github.io.svg?style=flat-square&amp;label=views&amp;color=2f9e8f&amp;labelColor=1a1a1a"></a>
           </div>

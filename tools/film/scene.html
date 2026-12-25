@@ -81,6 +81,29 @@ if(kind==='rooms'||kind==='one'){
   const X=new T.Vector3(p[4],p[5],p[6]).normalize(),Y=new T.Vector3(p[7],p[8],p[9]).normalize();eye.matrixAutoUpdate=false;eye.matrix.makeBasis(X,Y,new T.Vector3().crossVectors(X,Y)).setPosition(p[1],p[2],p[3]);eye.visible=f<GO+WALK+.25;
   const cx=mix(s[0],-1.9,u),cy=mix(s[1],tall?-3.6:-3.75,u),cz=mix(.6,-.9,u),dist=Math.exp(mix(Math.log(mix(6.2,8.5,v)),Math.log(tall?28:22),u)),el=mix(.62,tall?.92:.72,u),az=2.75-.62*(f/14);
   cam.fov=32;cam.near=dist*.05;cam.far=dist*5;cam.position.set(cx+Math.cos(az)*Math.cos(el)*dist,cy+Math.sin(az)*Math.cos(el)*dist,cz+Math.sin(el)*dist);cam.lookAt(cx,cy,cz);return{s:Math.round(t)}};
+}else if(kind==='nav'){
+ // nav_dump 의 결과 (3 배속): 바닥 = 전역 비용 지도, 띠 = 지금 가려는 길, 붉은 띠 = 막혀서 버린 길, 점 = 라이다
+ const d=await json('nav.json'),C=await bin('nav.costs',Int8Array),hi=await robot('hi'),F=d.f,N=d.w*d.h,SPD=3,T0=1.5,END=(F.length-1)/10/SPD-T0/SPD,CP='#6fd6c2',CX='#ff7a5e';window.END=END;
+ const X=d.w*d.res,Y=d.h*d.res,base=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshLambertMaterial({color:0x101113}));base.position.z=-.012;S.add(base);
+ const tx=new Uint8Array(N*4).fill(255),tex=new T.DataTexture(tx,d.w,d.h);tex.magFilter=tex.minFilter=T.LinearFilter;
+ const fl=new T.Mesh(new T.PlaneGeometry(X,Y),new T.MeshLambertMaterial({color:0x1d1f22}));fl.position.set(X/2,Y/2,-.002);fl.receiveShadow=true;S.add(fl);
+ const cm=new T.Mesh(new T.PlaneGeometry(X,Y),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{value:tex}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D m;varying vec2 u;void main(){float k=texture2D(m,u).r;vec3 a=vec3(.0,.07,.1),b=vec3(.16,.02,.13),c=vec3(.33,.05,.03);gl_FragColor=vec4(k<.55?mix(a,b,k/.55):mix(b,c,(k-.55)/.45),smoothstep(0.,.5,k)*.92);\n#include <colorspace_fragment>\n}'}));cm.position.set(X/2,Y/2,.002);cm.renderOrder=1;S.add(cm);
+ const WH=.34,wm=new T.MeshStandardMaterial({color:0x9a9ea6,roughness:.85});d.walls.forEach(([x,y,a,b])=>{const m=new T.Mesh(new T.BoxGeometry(a*2,b*2,WH),wm);m.position.set(x,y,WH/2);m.castShadow=m.receiveShadow=true;S.add(m)});
+ const bx=[2.72,5.02].map(x=>{const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(d.box[0]*2,d.box[1]*2,.4),new T.MeshStandardMaterial({color:0xd79a5a,roughness:.75})),t=new T.Mesh(new T.BoxGeometry(d.box[0]*.34,d.box[1]*2.004,.403),new T.MeshStandardMaterial({color:0xb87a3d,roughness:.6}));m.castShadow=m.receiveShadow=true;g.add(m,t);g.position.set(x,0,.2);S.add(g);return g});
+ const bot=new T.Mesh(hi,new T.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.35}));bot.castShadow=bot.receiveShadow=true;S.add(bot);
+ const goal=new T.Mesh(new T.RingGeometry(.2,.235,64),new T.MeshBasicMaterial({color:CP}));goal.position.set(...d.goal,.006);goal.renderOrder=3;S.add(goal);
+ const band=(c,w,z,ro)=>{const m=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,side:T.DoubleSide}));m.frustumCulled=false;m.renderOrder=ro;S.add(m);return(p,o)=>{m.visible=o>.01&&p.length>3;if(!m.visible)return;m.material.opacity=o;const pos=[],ix=[],n=p.length/2;for(let k=0;k<n;k++){const a=Math.max(0,k-1)*2,b=Math.min(n-1,k+1)*2;let dx=p[b]-p[a],dy=p[b+1]-p[a+1],l=Math.hypot(dx,dy)||1;dx*=w/l;dy*=w/l;pos.push(p[2*k]-dy,p[2*k+1]+dx,z,p[2*k]+dy,p[2*k+1]-dx,z);if(k)ix.push(2*k-2,2*k-1,2*k,2*k-1,2*k+1,2*k)}m.geometry.dispose();m.geometry=new T.BufferGeometry();m.geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3));m.geometry.setIndex(ix)}};
+ const now=band(CP,.034,.012,4),old=band(CX,.026,.01,3),been=band('#ffffff',.012,.008,2);
+ const len=p=>{let s=0;for(let i=2;i<p.length;i+=2)s+=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]);return s},cut=[];F.forEach((f,i)=>{if(i&&F[i-1].plan.length>3&&len(f.plan)-len(F[i-1].plan)>.4)cut.push(i)});console.log('reroute',cut.map(i=>F[i].t));
+ const ahead=(p,x,y)=>{let b=0,m=9;for(let i=0;i<p.length;i+=2){const l=Math.hypot(p[i]-x,p[i+1]-y);if(l<m){m=l;b=i}}return[x,y,...p.slice(Math.min(p.length-2,b+4))]};
+ const hg=new T.BufferGeometry(),hits=new T.Points(hg,new T.PointsMaterial({color:0xffffff,size:tall?.045:.042,transparent:true,opacity:.95}));hits.frustumCulled=false;S.add(hits);
+ const P=F.map(f=>f.p);draw=f=>{const k=Math.min(F.length-1.001,(T0+f*SPD)*10),i=Math.floor(k),u=k-i,r=F[i],p=at(P,k);bot.position.set(p[0],p[1],0);bot.rotation.z=p[2];
+  for(let j=0;j<N;j++){const a=Math.max(0,C[i*N+j]),b=Math.max(0,C[(i+1)*N+j]);tx[j*4]=(a+(b-a)*u)*2.55}tex.needsUpdate=true;
+  bx.forEach((g,j)=>g.position.y=mix(r.b[j],F[i+1].b[j],u));now(r.plan.length>3?ahead(r.plan,p[0],p[1]):[],1);
+  const c=cut.filter(q=>q<=k).pop();if(c===undefined)old([],0);else old(F[c-1].plan,.95*(1-ss(14,45,k-c)));
+  const tr=[];for(let j=0;j<=i;j+=2)tr.push(P[j][0],P[j][1]);tr.push(p[0],p[1]);been(tr,.55);
+  const h=new Float32Array(r.hits.length*1.5);for(let j=0;j<r.hits.length/2;j++)h.set([r.hits[2*j],r.hits[2*j+1],.19],j*3);hg.setAttribute('position',new T.BufferAttribute(h,3));
+  const e=ss(0,END,f),cx=tall?mix(2.3,4.8,ss(.1,.9,f/END)):mix(3.4,3.6,e),cy=tall?2.1:1.95,az=(tall?-1.7:-1.68)+.22*e,el=tall?.98:.9,D=tall?8.2:8.6;cam.fov=tall?36:33;cam.position.set(cx+Math.cos(az)*Math.cos(el)*D,cy+Math.sin(az)*Math.cos(el)*D,Math.sin(el)*D);cam.lookAt(cx,cy,0);light(3.5,2.2,5);S.fog.near=20;S.fog.far=30;return{}};
 }else if(kind==='mux'){
  // mux_dump 의 결과: 자율주행과 사람이 함께 명령을 내고 twist_mux 가 고른 것으로 로봇이 달린다. 길 색 = 그때 고른 쪽
  const d=await json('mux.json'),hi=await robot('hi'),END=14.6,CN='#6fd6c2',CT='#ffb44d';window.END=END;

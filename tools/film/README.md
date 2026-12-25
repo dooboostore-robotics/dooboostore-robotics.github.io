@@ -47,6 +47,13 @@ node $R/run.cjs scan 1920 960 /tmp/scan.mp4
 ./mux_dump > $R/data/mux.json       # srf-mux: 자율주행 + 사람 → kind mux   (URDF 경고가 앞에 나오면 [[ 로 시작하는 줄만)
 ```
 
+주행 영상 (`srf-nav`): `nav_dump.cpp` 가 srf-nav 의 노드들을 srf-simulator 방에서 돌려 `data/nav.json` · `nav.costs` 를 쓴다 → kind nav.
+
+뷰어 셋 영상 (`srf-viz`): 같은 로봇에 붙은 세 뷰어를 함께 녹화하고 (파일 이름이 시각) 합친다. 쓰는 법은 각 파일 머리에 있다.
+
+- 웹 `web_grab.cjs` → wb/ · Qt `qt_grab.cpp` (LD_PRELOAD) → qt/ · 터미널 `tui_grab.py` → tu/. 터미널은 웹이 로봇을 고른 뒤에 켠다 (먼저 붙으면 웹이 터미널 뷰어를 기준으로 잡는다)
+- `CRF=31 node $R/viewers.cjs <녹화 폴더> 1920 960 out.mp4`, 폰은 900 1080
+
 시작 페이지 영상 (`start`): `start_track.py` 가 미션 기록과 URDF 에서 프레임마다의 자세 (`data/start.txt`) 를 만들고 (팔은 손끝 · 손목 카메라에서 IK), `start_film.cpp` 가 시뮬레이터 렌더러로 그린다: `./start_film data/start.txt <recycling urdf> 1920 960 video | ffmpeg …` (폰은 900 1080). 묶는 것은 `sim_film.cpp` 와 같다.
 
 시뮬레이터 영상은 `sim_film.cpp` (srf-simulator 의 robots · assets · render · core 와 MuJoCo, Qt6Gui, EGL 로 묶는다). 세 월드를 이어 붙인다: `(for n in coworking recycling town; do ./sim_film $n 1920 960 video; done) | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 30 -pix_fmt yuv420p out.mp4`
