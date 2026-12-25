@@ -17,8 +17,8 @@ const hl = (s: string) => hljs.highlight(s, { language: 'bash' }).value;
 const li = (en: string, ko: string) => '<li><i class="fa-solid fa-check"></i>' + t(en, ko) + '</li>';
 const file = (head: string, body: string) => withCopy('<pre><code class="hljs language-bash">' + hl(body) + '</code></pre>', head, 'cp-dark file');
 
-const PREREQ_MAC = 'xcode-select --install\nbrew install cmake pkgconf zstd qt jpeg-turbo';
-const PREREQ_UBUNTU = 'sudo apt update && sudo apt install -y build-essential cmake pkg-config git zlib1g-dev libzstd-dev libjpeg-dev qt6-base-dev';
+const PREREQ_MAC = 'xcode-select --install\nbrew install cmake pkgconf zstd libsodium qt jpeg-turbo';
+const PREREQ_UBUNTU = 'sudo apt update && sudo apt install -y build-essential cmake pkg-config git zlib1g-dev libzstd-dev libsodium-dev libjpeg-dev qt6-base-dev';
 
 type Step = { title: [string, string]; note: [string, string]; head: string; code: string; see?: [string, string] };
 const STEPS: Step[] = [
@@ -40,7 +40,7 @@ const STEPS: Step[] = [
   {
     title: ['Drive it', '몰아 보기'],
     note: ['Open <code>http://localhost:8080/</code>. Click the map and the robot plans a path and drives there, or drive it yourself with W/A/S/D. The recycling mission in the film also needs a detection server and its model: set them up with <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/documents/setup.md" target="_blank" rel="noopener">setup.md</a>, start <code>./run-simulator-vizweb-ai.sh</code> instead, and send <code>분리수거해</code> ("sort the recycling") in the <b>분리수거</b> panel.', '<code>http://localhost:8080/</code> 을 엽니다. 지도를 누르면 로봇이 길을 짜서 그리로 가고, W/A/S/D 로 직접 몰 수도 있습니다. 영상 속 분리수거에는 물체를 찾는 검출 서버와 모델이 더 필요합니다. <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/documents/setup.md" target="_blank" rel="noopener">setup.md</a> 대로 준비해 <code>./run-simulator-vizweb-ai.sh</code> 로 띄운 뒤, <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내세요.'],
-    head: 'second terminal', code: 'cd srf-examples/examples/recycling-ws\n../../libs/srf/build/srf topic list --robot 127.0.0.1:9000     # every topic the robot has\n../../libs/srf/build/srf topic hz scan --robot 127.0.0.1:9000  # scan: 10.00 Hz …',
+    head: 'second terminal', code: 'cd srf-examples/examples/recycling-ws\n../../libs/srf/build/srf topic list --server 127.0.0.1:9000     # every topic the robot has\n../../libs/srf/build/srf topic hz scan --server 127.0.0.1:9000  # scan: 10.00 Hz …',
     see: ['The binary path is Linux; on macOS the build folder is <code>build-mac</code>.', '경로는 Linux 기준입니다. macOS 는 빌드 폴더가 <code>build-mac</code> 입니다.'],
   },
 ];
@@ -54,7 +54,7 @@ const OWN = 'mkdir my-robot && cd my-robot && git init\n' +
   'cp ../srf-examples/templates/my-robot/CMakeLists.txt ../srf-examples/templates/my-robot/main.cpp .\n' +
   'cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4\n' +
   './build/my_robot            # my_robot: listening on port 9000 — Ctrl-C to stop';
-const OWN_VIEW = './build/libs/srf/srf topic list\n./build/libs/srf-viz/web/srf_viz_web --robot 127.0.0.1:9000 --port 8080   # → http://localhost:8080/';
+const OWN_VIEW = './build/libs/srf/srf topic list\n./build/libs/srf-viz/web/srf_viz_web --server 127.0.0.1:9000 --port 8080   # → http://localhost:8080/';
 
 export default (w: Window) => {
   const tagName = 'app-start-page';
@@ -76,7 +76,7 @@ export default (w: Window) => {
         '<p class="filmnote">' + t(FILMS.start.note[0], FILMS.start.note[1]) + '</p>',
 
         '<section><h2 class="st">' + t('0. Before you start', '0. 시작 전에') + '</h2>',
-        '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, zstd, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on macOS (Apple Clang 21), Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15).', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, zstd, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. macOS(Apple Clang 21), Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다.') + '</p>',
+        '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, zstd, libsodium, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on macOS (Apple Clang 21), Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15).', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, zstd, libsodium, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. macOS(Apple Clang 21), Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다.') + '</p>',
         '<div class="two">' + file('macOS', PREREQ_MAC) + file('Ubuntu 24.04 / 26.04', PREREQ_UBUNTU) + '</div>',
         '</section>',
 

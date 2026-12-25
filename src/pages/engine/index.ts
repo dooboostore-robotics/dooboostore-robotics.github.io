@@ -5,7 +5,7 @@ import { PageStyle } from '@/styles/PageStyle';
 import { ENGINE_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
-import { NET_STYLE, netHtml } from './net';
+import { NET_STYLE, netHtml, securityHtml } from './net';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import yaml from 'highlight.js/lib/languages/yaml';
@@ -462,7 +462,7 @@ const PEER =
   lbl(242, 100, 'TCP') + lbl(518, 100, 'TCP') + lbl(518, 238, 'loop link') +
   box('pn-r1', 30, 140, 150, 54, 'robot1', 'Raspberry Pi') + box('pn-r2', 305, 24, 150, 54, 'robot2', 'Jetson') +
   box('pn-r3', 305, 252, 150, 54, 'robot3', 'Raspberry Pi') + box('pn-lap', 580, 140, 150, 54, 'laptop', 'viewer · srf CLI') +
-  box('pn-str', 580, 262, 150, 44, 'stranger', 'wrong token', 'dash') +
+  box('pn-str', 580, 262, 150, 44, 'stranger', 'not on the list', 'dash') +
   '<text class="lb cnt" data-cnt="r1" x="105" y="214">—</text><text class="lb cnt" data-cnt="r2" x="380" y="98">—</text>' +
   '<text class="lb cnt" data-cnt="r3" x="380" y="326">—</text><text class="lb cnt" data-cnt="lap" x="655" y="214">—</text>' +
   '<text class="lb ctx-l" data-cnt="dup" x="20" y="28">duplicates dropped: 0</text>' +
@@ -472,8 +472,10 @@ const PEER_CODE = code([
   'network.name = "robot1";',
   'network.host = "0.0.0.0";                    // listen on 9000 …',
   'network.port = 9000;',
-  'network.add_server("192.168.0.12", 9000);    // … and connect to robot2',
-  'network.token = token;                       // optional, 32+ characters: HMAC challenge, never sent',
+  'network.add_server("192.168.0.12", 9000, "srf-key:…");  // … and connect to robot2, with its public key',
+  'network.security = true;                     // off by default. Then only listed Apps attach, encrypted',
+  'network.secret_key = net::read_key_file("secrets/robot1.key");  // srf key new',
+  'network.add_client("laptop", "srf-key:…");  // who may attach, by public key',
   'network.relay = true;                        // off by default: set it on the App in the middle',
   'srf_engine::App app(create_nodes, network);  // topics, services, actions now cross machines',
   '',
@@ -484,7 +486,7 @@ const PEER_CODE = code([
 ]);
 const PEER_CARDS: Card[] = [
   { title: ['One address, no middleware', '주소 하나, 미들웨어 없음'], body: ['Set <code>host</code> to listen, <code>add_server</code> to connect. No DDS, no domain IDs, no XML. Once connected both sides are equal peers.', '<code>host</code> 로 듣고 <code>add_server</code> 로 붙습니다. DDS·도메인 ID·XML 없음. 붙고 나면 양쪽은 똑같은 피어입니다.'] },
-  { title: ['Find each other', '서로 찾기'], body: ['Listening apps announce themselves on UDP 9099 every second. <code>srf app list</code> lists them; <code>--robot auto</code> attaches to the only one.', '듣고 있는 앱은 1 초마다 UDP 9099 로 자신을 알립니다. <code>srf app list</code> 가 목록을 보여 주고, <code>--robot auto</code> 는 하나뿐이면 붙습니다.'] },
+  { title: ['Find each other', '서로 찾기'], body: ['Listening apps announce themselves on UDP 9099 every second. <code>srf app list</code> lists them; <code>--server auto</code> attaches to the only one.', '듣고 있는 앱은 1 초마다 UDP 9099 로 자신을 알립니다. <code>srf app list</code> 가 목록을 보여 주고, <code>--server auto</code> 는 하나뿐이면 붙습니다.'] },
   { title: ['Services, actions, parameters too', '서비스·액션·파라미터도'], body: ['They cross relays too. Services are advertised with their distance; a call goes once, to the nearest owner, and the reply comes back the same way.', '이것들도 중계를 건넙니다. 서비스는 거리와 함께 알려지고, 호출은 가장 가까운 주인에게 한 번만 가며, 응답은 온 길로 돌아옵니다.'] },
   { title: ['Pick the sender', '보낸 앱 고르기'], body: ['Two detectors on one topic? <code>subscribe(…, net::app_named("object_detector"))</code> takes only that app\'s messages, and <code>call(…, net::app_id(id))</code> reaches one owner. A guard against mistakes, not authentication.', '한 토픽에 검출기가 둘? <code>subscribe(…, net::app_named("object_detector"))</code> 는 그 앱의 메시지만 받고, <code>call(…, net::app_id(id))</code> 는 주인 하나에게만 갑니다. 실수 방지용이지 인증이 아닙니다.'] },
   { title: ['Every app introduces itself', '앱마다 자기소개'], body: ['Each App publishes <code>srf/apps</code> every 2 s: its name, id and links with round-trip time and rates, so anyone can see who is alive. For the rest, call <code>srf/apps/&lt;id&gt;</code>: the full card with queue, drops, the topics it publishes and subscribes, and its services, as JSON. The id tells apart two apps with the same name.', '앱마다 2 초마다 <code>srf/apps</code> 를 냅니다: 이름, id, 연결마다 왕복 지연과 속도. 그래서 누가 살아 있는지 누구나 봅니다. 자세한 건 <code>srf/apps/&lt;id&gt;</code> 를 부르면 큐, 버림, 내는·받는 토픽, 서비스까지 담긴 전체 카드가 JSON 으로 옵니다. 이름이 같은 앱 둘은 id 로 가립니다.'] },
@@ -787,7 +789,7 @@ export default (w: Window) => {
         await this.fly('peer', [580, 284], [455, 284], 'err', 520);
         this.flash('pn-r3', 'err');
         this.q('[data-line="pn-str"]')?.classList.add('off');
-        this.log('peer', 'stranger → robot3: hello (nonce) → HMAC mismatch → disconnected. The token itself never crossed the wire.', 'stranger → robot3: hello (nonce) → HMAC 불일치 → 연결 끊김. 토큰 자체는 선을 타지 않았습니다.', 'warn');
+        this.log('peer', 'With security on: stranger → robot3: name and key are not in clients → closed. The reason is only in the log of robot3.', '보안을 켰을 때: stranger → robot3: 이름과 열쇠가 clients 에 없음 → 연결 끊음. 까닭은 robot3 의 로그에만 남습니다.', 'warn');
       }
     }
 
@@ -1286,10 +1288,11 @@ export default (w: Window) => {
         show({ id: 'peer', kicker: ['PeerNetwork · robot to robot', 'PeerNetwork · 로봇과 로봇'], h2: ['Robots talk to robots. Write one address.', '로봇끼리 말합니다. 주소 하나만 적으세요.'],
           sub: ['The feature srf is built around: the same topics, services, actions and parameters cross processes, machines and whole fleets over plain TCP — no DDS, no config. Press the buttons.', 'srf 가 중심에 둔 기능: 같은 토픽·서비스·액션·파라미터가 평범한 TCP 로 프로세스·머신·로봇 무리 전체를 건넙니다 — DDS 도 설정도 없이. 버튼을 눌러 보세요.'],
           svg: PEER, buttons: [[btn('pn-pub', 'robot1 publishes scan', 'robot1 이 scan 발행', 'primary'), btn('pn-cmd', 'laptop sends cmd_vel', '노트북이 cmd_vel 보냄'), btn('pn-svc', 'laptop calls robot1', '노트북이 robot1 호출'), btn('pn-apps', 'Who is there? (srf/apps)', '누가 있나? (srf/apps)')],
-            [btn('pn-loop', 'Add the loop link', '고리 연결 켜기'), btn('pn-sub', 'laptop unsubscribes', '노트북 구독 끊기'), btn('pn-disc', 'Discover', '찾기'), btn('pn-bad', 'Wrong token', '틀린 토큰')]],
+            [btn('pn-loop', 'Add the loop link', '고리 연결 켜기'), btn('pn-sub', 'laptop unsubscribes', '노트북 구독 끊기'), btn('pn-disc', 'Discover', '찾기'), btn('pn-bad', 'A stranger tries', '모르는 App 이 시도')]],
           cards: PEER_CARDS, code: PEER_CODE, ros: 'DDS: vendor, domain ID, QoS XML, multicast; every participant to every other (N²). srf: one TCP link per pair, relayed, once-only.',
           more: ['docs/peer-network.md', repoUrl('srf-engine') + '/blob/main/docs/peer-network.md'] }),
         netHtml(),
+        securityHtml(),
 
         show({ id: 'hardware', kicker: ['Hardware · Sensor · Control', 'Hardware · Sensor · Control'], h2: ['From a serial port to a topic.', '시리얼 포트에서 토픽까지.'],
           sub: ['Three small layers sit between a device and the nodes. One cycle, drive, move the arm, switch controllers, unplug the lidar.', '장치와 노드 사이에 작은 층 셋이 있습니다. 한 주기, 주행, 팔 움직이기, 컨트롤러 바꾸기, 라이다 뽑기.'],

@@ -272,7 +272,7 @@ export default (w: Window) => {
         '<div class="cols"><div>' + code(WORLD_CODE, 'C++') + '</div><div>',
         code('git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-simulator\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build -j 4\n./build/srf_simulator --duration 20', 'terminal'),
         '<ul class="gap">',
-        li('Needs CMake 3.25, a C++20 compiler, git, zlib, zstd and libjpeg; Qt 6.4 for the window. MuJoCo and srf-engine are fetched for you.', 'CMake 3.25, C++20 컴파일러, git, zlib, zstd, libjpeg 이 필요하고, 창에는 Qt 6.4 가 필요합니다. MuJoCo 와 srf-engine 은 받아 옵니다.'),
+        li('Needs CMake 3.25, a C++20 compiler, git, zlib, zstd, libsodium and libjpeg; Qt 6.4 for the window. MuJoCo and srf-engine are fetched for you.', 'CMake 3.25, C++20 컴파일러, git, zlib, zstd, libsodium, libjpeg 이 필요하고, 창에는 Qt 6.4 가 필요합니다. MuJoCo 와 srf-engine 은 받아 옵니다.'),
         li('Tested on macOS and on Ubuntu 24.04 and 26.04.', 'macOS 와 Ubuntu 24.04 · 26.04 에서 시험했습니다.'),
         '</ul></div></div></section>',
 

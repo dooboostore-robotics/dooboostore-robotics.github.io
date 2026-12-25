@@ -1,3 +1,4 @@
+import { withCopy } from '@/utils/copy';
 import { t } from '@/utils/lang';
 
 // 흐름 그림 조각 (n 상자 · a 화살표 · flow 한 줄 · col 세로 묶음) 은 시뮬레이터 페이지도 쓴다.
@@ -11,9 +12,6 @@ export const col = (...x: string[]) => '<div class="fcol">' + x.join('') + '</di
 export const grid = (...x: string[]) => '<div class="fcol fgrid">' + x.join('') + '</div>';
 const part = (h: L, p: L, art: string, note: L) =>
   '<div class="np"><h3>' + t(h[0], h[1]) + '</h3><p>' + t(p[0], p[1]) + '</p><div class="na">' + art + '</div><small>' + t(note[0], note[1]) + '</small></div>';
-
-const seq = (rows: Array<[string, string, L]>) => '<div class="seq"><b>' + t('laptop', '노트북') + '</b><i></i><b>' + t('robot', '로봇') + '</b>' +
-  rows.map(([dir, name, what]) => '<div class="sm ' + dir + '"><code>' + name + '</code><span>' + t(what[0], what[1]) + '</span></div>').join('') + '</div>';
 
 const bar = (name: L, ms: number, shown: string, hz: string, cls = '') =>
   '<div class="br ' + cls + '"><span>' + t(name[0], name[1]) + '</span><div><i style="width:' + (ms / 789 * 100).toFixed(1) + '%"></i></div><b>' + shown + ' ms</b><em>' + hz + ' Hz</em></div>';
@@ -49,21 +47,53 @@ export const netHtml = () => '<section id="network"><div class="kicker">' + t('I
     ['Top: median time from publish to callback for a 3.7 MB cloud over a 200 Mbit/s link. Bottom: size after compression. Real D435 data tiled to 640 × 360, one busy PC. On a link faster than about 700 Mbit/s it costs some 20 ms per cloud instead; <code>compression_level = 0</code> turns it off.', '위: 3.7 MB 점구름이 200 Mbit/s 회선에서 발행부터 콜백까지 걸린 시간의 중앙값. 아래: 압축 뒤 크기. 실제 D435 데이터를 640 × 360 으로 이어 붙여, 바쁜 PC 한 대에서 쟀습니다. 약 700 Mbit/s 보다 빠른 회선에서는 오히려 점구름마다 20 ms 쯤 더 걸리며, <code>compression_level = 0</code> 으로 끕니다.']) +
 
   part(['On Wi-Fi, commands go before pictures', 'Wi-Fi 에서는 명령을 영상보다 먼저'],
-    ['Turn on <code>fragment_threshold</code> and large frames are cut into pieces and wait in a queue of their own. Everything small goes first, then one piece, then the small ones again.', '<code>fragment_threshold</code> 를 켜면 큰 프레임은 조각나서 따로 줄을 섭니다. 작은 것을 모두 보낸 뒤 한 조각만 보내고, 다시 작은 것부터 봅니다.'],
+    ['Frames over 128 KiB are cut into pieces and wait in a queue of their own. Everything small goes first, then one piece, then the small ones again.', '128 KiB 보다 큰 프레임은 조각나서 따로 줄을 섭니다. 작은 것을 모두 보낸 뒤 한 조각만 보내고, 다시 작은 것부터 봅니다.'],
     '<div class="qs"><div><b>' + t('small', '작은 것') + '</b><p><i class="c">cmd_vel</i><i class="c">odom</i><i class="c">tf</i></p></div><div><b>' + t('large', '큰 것') + '</b><p>' + '<i>64 KiB</i>'.repeat(5) + '</p></div>' +
     '<div class="ql"><b>' + t('on the wire', '회선 위') + '</b><p><i class="c">cmd_vel</i><i class="c">odom</i><i class="c">tf</i><i>64 KiB</i><i class="c">cmd_vel</i><i>64 KiB</i><i class="c">cmd_vel</i><i>64 KiB</i></p></div></div>',
-    ['With a camera at 10 fps on a 100 Mbit/s link, the slowest 1% of command round trips went from 87 to 30 ms, while the median rose from 0.15 to 19 ms. So it is off by default; turn it on for a robot on Wi-Fi. Old velocity commands never pile up, only the latest waits.', '100 Mbit/s 회선에 카메라 10 fps 를 함께 보낼 때, 명령 왕복의 가장 느린 1% 는 87 → 30 ms 로 줄고 중앙값은 0.15 → 19 ms 로 늘었습니다. 그래서 기본은 꺼져 있고, Wi-Fi 로 쓰는 로봇에서 켭니다. 속도 명령은 쌓이지 않고 마지막 것만 기다립니다.']) +
-
-  part(['The token never leaves the robot', '토큰은 회선에 나오지 않습니다'],
-    ['Each side sends a fresh random number and proves it knows the token. An App in the middle cannot change or forge a command.', '양쪽이 새 난수를 보내고, 토큰을 안다는 것만 증명합니다. 가운데 낀 App 은 명령을 바꾸거나 지어낼 수 없습니다.'],
-    seq([['both', '__hello', ['version, a fresh random number', '버전, 새 난수']], ['r', '__auth', ['proof made from the token', '토큰으로 만든 증명']], ['l', '__auth', ['its proof back, only if yours was right', '맞았을 때만 자기 증명을 돌려줌']],
-      ['both', '__subscribe', ['what I want, what I offer', '받고 싶은 것, 줄 수 있는 것']], ['l', 'map · robot_description', ['the latest values, at once', '마지막 값을 바로']]]),
-    ['Tokens are optional. Not covered: nothing is encrypted, and camera images and point clouds carry no tag, so on a shared network run it over WireGuard, Tailscale or SSH.', '토큰은 선택입니다. 막지 못하는 것: 내용은 암호화하지 않고, 카메라 영상과 점구름에는 위조 방지 표시가 없습니다. 공용 망에서는 WireGuard·Tailscale·SSH 위에서 쓰세요.']) +
+    ['With a camera at 10 fps on a 100 Mbit/s link, the slowest 1% of command round trips went from 87 to 30 ms, while the median rose from 0.15 to 19 ms. That was with a small socket buffer as well. <code>fragment_threshold = 0</code> turns it off. Old velocity commands never pile up, only the latest waits.', '100 Mbit/s 회선에 카메라 10 fps 를 함께 보낼 때, 명령 왕복의 가장 느린 1% 는 87 → 30 ms 로 줄고 중앙값은 0.15 → 19 ms 로 늘었습니다. 소켓 버퍼도 작게 잡고 잰 값입니다. <code>fragment_threshold = 0</code> 으로 끕니다. 속도 명령은 쌓이지 않고 마지막 것만 기다립니다.']) +
 
   part(['It knows when two clocks disagree', '시계가 어긋나면 알려 줍니다'],
     ['Every 2 seconds each link measures how far apart the two clocks are, so a late command is late on any PC.', '연결마다 2 초에 한 번 두 시계의 차이를 잽니다. 그래서 늦은 명령은 어느 PC 에서나 늦은 명령입니다.'],
     flow(n(['laptop', '노트북'], ['sends t0 · gets it back t3', '보냄 t0 · 돌려받음 t3']), a(['ping / pong', 'ping / pong'], 'two'), n(['robot', '로봇'], ['arrives t1 · answers t2', '도착 t1 · 답함 t2']), a(), n(['+1.23 s (±4 ms)', '+1.23 s (±4 ms)'], ['shown in every viewer', '모든 뷰어에 표시'], 'on')),
     ['Median error on one PC with a shifted clock and an emulated link: 0.5 ms on an idle 3–8 ms link, about 100 ms when the link is overloaded, and the viewer shows that uncertainty. SRF only tells you; chrony sets the clock.', '시계를 일부러 옮기고 회선을 흉내 낸 PC 한 대에서 잰 오차의 중앙값: 한가한 3~8 ms 회선에서 0.5 ms, 회선이 넘치면 100 ms 쯤이고 그 불확실도도 함께 보여 줍니다. SRF 는 알려 주기만 하고, 시계는 chrony 가 맞춥니다.']) +
+  '</section>';
+
+const ROBOT_YAML = `network:
+  security: true                  # off when not written
+  key_file: ../secrets/robot.key
+  clients:                        # who may attach
+    - {name: laptop, public_key: "srf-key:…"}`;
+const LAPTOP_YAML = `network:
+  security: true                  # on both sides
+  key_file: ../secrets/laptop.key
+  servers:
+    - {host: 192.168.0.12, port: 9100, public_key: "srf-key:…"}`;
+const yaml = (title: string, body: string) => withCopy('<pre><code>' + body + '</code></pre>', title);
+
+// 근거: srf-engine main 의 docs/peer-network.md 5 절 (규격 17)
+export const securityHtml = () => '<section id="security"><div class="kicker">' + t('Security', '보안') + '</div>' +
+  '<h2>' + t('Only the Apps you listed get in.', '적어 둔 App 만 들어옵니다.') + '</h2>' +
+  '<p class="sub">' + t('Every App gets a key pair, as with SSH. The robot keeps a list of who may attach, and everything after that is encrypted. <b>It is off by default</b>: until you turn it on, anyone on the same network can attach and send commands.', 'SSH 처럼 App 마다 열쇠 한 쌍을 갖습니다. 로봇은 붙어도 되는 App 의 목록을 갖고, 붙은 뒤의 내용은 암호화합니다. <b>기본은 꺼져 있습니다.</b> 켜기 전에는 같은 네트워크의 누구나 붙어서 명령할 수 있습니다.') + '</p>' +
+
+  part(['A stranger cannot drive your robot', '모르는 App 은 로봇을 몰 수 없습니다'],
+    ['The robot checks the name and the key against its list. No match, no connection, and its log says why.', '로봇은 이름과 열쇠를 목록과 맞춰 봅니다. 맞지 않으면 연결을 끊고, 까닭은 로봇의 로그에 남깁니다.'],
+    flow(col(n(['laptop', '노트북'], ['on the list, own key', '목록에 있음, 제 열쇠'], 'on')), a(['encrypted', '암호화'], 'two'), n(['robot', '로봇'], ['clients: laptop', 'clients: laptop'], 'on'), '<div class="ar no"><span>' + t('closed', '끊음') + '</span></div>', col(n(['stranger', '모르는 App'], ['unknown name, or another key', '모르는 이름, 또는 다른 열쇠'], 'dim'))),
+    ['A fake robot gets nowhere either: it cannot prove the robot\'s key, so the laptop sends it nothing.', '가짜 로봇도 통하지 않습니다. 로봇의 열쇠를 증명하지 못하므로 노트북이 아무것도 보내지 않습니다.']) +
+
+  part(['The secret key never travels', '비밀키는 밖으로 나가지 않습니다'],
+    ['Make a key on each machine and swap only the public halves. There is no shared password to leak.', '기계마다 열쇠를 만들고 공개키만 서로 적어 줍니다. 새어 나갈 공용 암호가 없습니다.'],
+    '<div class="ky">' + yaml('terminal', 'srf key new secrets/robot.key     # on the robot, prints its public key\nsrf key new secrets/laptop.key    # on the laptop') + yaml('robot · app.yaml', ROBOT_YAML) + yaml('laptop · app.yaml', LAPTOP_YAML) + '</div>',
+    ['Turn it on for both sides: an App with security on and one with it off do not attach to each other. To shut an App out, delete its line and restart the robot\'s App.', '양쪽 모두 켜야 합니다. 켠 App 과 끈 App 은 서로 붙지 않습니다. 어떤 App 을 내보내려면 그 줄을 지우고 로봇의 App 을 다시 켭니다.']) +
+
+  part(['What it does not do', '막지 못하는 것'],
+    ['Know these before you rely on it.', '믿고 쓰기 전에 알아 두세요.'],
+    '<ul class="kl">' + ([
+      ['A listed App may do everything. There are no permissions per topic.', '목록에 든 App 은 무엇이든 할 수 있습니다. 토픽마다 권한을 나누지 않습니다.'],
+      ['A router in the middle can read what it passes on, and could change the content of camera images and point clouds. Run it on a machine you trust.', '가운데서 이어 주는 router 는 지나가는 내용을 볼 수 있고, 카메라 영상과 점구름의 내용은 바꿀 수도 있습니다. 믿는 기계에서 돌리세요.'],
+      ['Whoever has the key file is that App. Keep it out of git.', '열쇠 파일을 가진 사람이 곧 그 App 입니다. git 에 올리지 마세요.'],
+      ['Messages can still be dropped or delayed on the way.', '가는 길에 메시지가 버려지거나 늦어지는 것은 막지 못합니다.'],
+    ] as L[]).map(([en, ko]) => '<li>' + t(en, ko) + '</li>').join('') + '</ul>',
+    ['Handshake: Noise IK, the pattern WireGuard builds on, put together from libsodium functions. The peer protocol is now 17: build every App with the same srf version, older ones do not attach.', '악수는 WireGuard 가 바탕으로 삼은 Noise IK 방식이고, libsodium 의 함수로 만들었습니다. 피어 규격은 이제 17 이라 모든 App 을 같은 srf 버전으로 빌드해야 합니다. 옛 App 은 붙지 않습니다.']) +
   '</section>';
 
 export const FLOW_STYLE = [
@@ -81,7 +111,7 @@ export const NET_STYLE = FLOW_STYLE + [
   '.brs, .qs { display: grid; gap: 14px; } .br { display: grid; grid-template-columns: 120px 1fr 90px 64px; align-items: center; gap: 14px; font-size: 14px; font-variant-numeric: tabular-nums; } .br b { text-align: right; font-weight: 600; } .br em { font-style: normal; color: var(--muted); text-align: right; } .br i, .sz i { display: block; height: 14px; border-radius: 4px; background: var(--line); } .br.on i { background: var(--accent-text); } .br.on b, .br.on em { color: var(--accent-text); }',
   '.szs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); } .sz b { font-size: 32px; font-weight: 600; letter-spacing: -.02em; } .sz div { margin: 8px 0; border-radius: 4px; background: var(--surface-2); } .sz i { background: var(--accent-text); } .sz span { font-size: 14px; color: var(--muted); }',
   '.qs > div { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; } .qs b { font-size: 14px; font-weight: 600; } .qs p { display: flex; flex-wrap: wrap; gap: 6px; max-width: none; } .qs i { padding: 8px 14px; border-radius: 8px; background: var(--surface-2); font: 500 12px/1.4 "JetBrains Mono", monospace; color: var(--muted); } .qs i.c { padding: 8px 10px; background: var(--accent-soft); color: var(--accent-text); } .ql { padding-top: 14px; border-top: 1px solid var(--line); }',
-  '.seq { display: grid; grid-template-columns: 1fr 1fr; max-width: 640px; margin: 0 auto; } .seq > b { font-size: 16px; font-weight: 600; } .seq > b:nth-of-type(2) { text-align: right; } .seq > i { display: none; } .sm { grid-column: 1 / -1; position: relative; padding: 16px 12px 10px; border: solid var(--line); border-width: 0 2px; text-align: center; } .sm code { background: none; padding: 0; font-size: 13px; } .sm > span { display: block; font-size: 13px; color: var(--muted); }',
-  '.sm::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; border-top: 2px solid var(--accent-text); } .sm.r::after, .sm.both::after, .sm.l > code::after, .sm.both > code::after { content: ""; position: absolute; bottom: -4px; width: 8px; height: 8px; border: solid var(--accent-text); border-width: 2px 2px 0 0; } .sm.r::after, .sm.both::after { right: 6px; transform: rotate(45deg); } .sm.l > code::after, .sm.both > code::after { left: 6px; transform: rotate(225deg); }',
-  '@media (max-width: 768px) { .np { padding-top: 48px; } .np h3 { font-size: 24px; } .np p { font-size: 16px; } .br { grid-template-columns: 1fr auto auto; gap: 4px 12px; } .br > div { grid-column: 1 / -1; grid-row: 2; } .szs { gap: 14px; } .sz b { font-size: 24px; } .sz span { font-size: 12px; } .qs > div { grid-template-columns: 1fr; gap: 8px; } }',
+  '.ar.no::before { border-top-style: dashed; border-color: var(--muted); } .ar.no::after { content: "✕"; right: auto; left: 50%; width: auto; height: auto; border: 0; transform: translate(-50%, -50%); padding: 0 6px; background: var(--surface); font-size: 15px; line-height: 1; color: #ff7a5e; }',
+  '.ky { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .ky > :first-child { grid-column: 1 / -1; } .ky > * { min-width: 0; margin: 0; } .kl { margin: 0; padding-left: 20px; display: grid; gap: 12px; font-size: 16px; line-height: 1.55; }',
+  '@media (max-width: 768px) { .ky { grid-template-columns: minmax(0, 1fr); } .ar.no::before { border-left-style: dashed; } .ar.no::after { top: 50%; bottom: auto; transform: translate(-50%, -50%); padding: 4px 0; } .np { padding-top: 48px; } .np h3 { font-size: 24px; } .np p { font-size: 16px; } .br { grid-template-columns: 1fr auto auto; gap: 4px 12px; } .br > div { grid-column: 1 / -1; grid-row: 2; } .szs { gap: 14px; } .sz b { font-size: 24px; } .sz span { font-size: 12px; } .qs > div { grid-template-columns: 1fr; gap: 8px; } }',
 ].join('\n');

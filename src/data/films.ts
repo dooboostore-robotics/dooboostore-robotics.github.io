@@ -53,4 +53,22 @@ export const FILMS: Record<string, Film> = {
     note: ['A simulated robot, played 3× faster. Web, Qt and terminal viewers connected to the same robot and were recorded together; menus are cropped out.', '시뮬레이터 속 로봇, 3배속입니다. 웹·Qt·터미널 뷰어를 같은 로봇에 붙여 함께 녹화했고, 메뉴는 잘라 냈습니다.'],
     alt: 'The same robot driving through a room, seen at once in the web viewer, the Qt viewer and the terminal viewer while the map fills in',
   },
+  'srf-manipulation': {
+    title: ['Pull the hand. The arm follows.', '손끝을 끌면, 팔이 따라옵니다.'],
+    keys: [['#6fd6c2', 'Path of the hand', '손끝이 가는 길'], ['#ff7a5e', 'Straight line, hits the block', '상자에 부딪히는 곧은 길']],
+    note: ['Simulation, not measured on a real robot yet. First the arm servo node follows a target that keeps moving. Then two planners go between the same two poses: the straight line hits the block, TrajOptPlanner goes over it. The planner is told where the blocks are; no camera is used here. TrajOptPlanner is new in the library, and no app has it switched on yet.', '시뮬레이션이고, 실물 로봇에서는 아직 재지 않았습니다. 앞부분은 arm servo 노드가 계속 움직이는 목표를 따라가는 모습입니다. 뒷부분은 같은 두 자세 사이를 두 계획기가 가는 모습입니다. 곧은 길은 상자에 닿고, TrajOptPlanner 는 넘어갑니다. 상자 자리는 계획기에 알려 준 것이고 카메라는 쓰지 않았습니다. TrajOptPlanner 는 라이브러리에 새로 들어온 것으로, 아직 켜 둔 앱은 없습니다.'],
+    alt: 'A robot arm follows a white ball that is pulled through the air; then three blocks appear, the straight path hits the middle one, and a second path goes over it',
+  },
+  'iphone-srf': {
+    title: ['Your iPhone is a robot sensor.', '아이폰이 로봇의 센서가 됩니다.'],
+    keys: [['#6fd6c2', 'Tilt', '앞뒤로 기울기'], ['#ffb44d', 'Roll', '옆으로 기울기'], ['#ff7a5e', 'Turn', '돌리기']],
+    note: ['A real iPhone held in a hand and connected to a laptop by USB: 15 seconds of its motion as recorded, 50 times a second. The model on the screen turns with the recorded orientation and the lines are the turning speed about each axis. The camera is not shown here.', '손에 든 진짜 아이폰을 USB 로 노트북에 이어 녹화한 15초입니다. 움직임은 1초에 50번 들어왔습니다. 화면 속 폰은 녹화된 자세대로 돌고, 선은 축마다의 도는 빠르기입니다. 카메라는 이 영상에 없습니다.'],
+    alt: 'A phone model turning in the air exactly as the recorded phone did, with three lines showing the turning speed about each axis',
+  },
+  'srf-point-cloud-reconstruction': {
+    title: ['One place. Six ways to see it.', '같은 곳, 여섯 가지 모습.'],
+    keys: [],
+    note: ['A real maze on a floor, scanned in one walk with a hand-held depth camera. Everything comes from that one recording; only the maze is shown and its surroundings are cut off. The 2D map is by srf-cartographer. Boxes and voxels are the mesh surface drawn as 10 cm and 3 cm cubes. Points have no color of their own and take it from the mesh. Gaussian splats learn from the camera photos. Places the camera did not see are filled in for the mesh and the splats, and cracks remain there.', '바닥에 세운 진짜 미로를, 깊이 카메라를 손에 들고 한 번 걸으며 찍었습니다. 모두 그 녹화 하나에서 나왔고, 미로만 남기고 둘레는 잘라 냈습니다. 2D 지도는 srf-cartographer 가 그렸습니다. 박스와 복셀은 메시의 표면을 10 cm 와 3 cm 칸으로 그린 것입니다. 점에는 색이 없어 메시의 색을 입혔습니다. 가우시안 스플랫은 카메라 사진으로 학습합니다. 카메라가 못 본 자리는 메시와 스플랫에서 메워 넣었고, 그 둘레에 갈라진 틈이 남아 있습니다.'],
+    alt: 'A real maze seen from above; a bar sweeps across the picture and each time turns it into the next kind: 2D map, points, boxes, voxels, mesh and Gaussian splats',
+  },
 };

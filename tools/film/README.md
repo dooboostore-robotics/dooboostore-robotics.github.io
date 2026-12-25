@@ -67,3 +67,16 @@ python3 $R/boxes_film.py $R/data/boxes.json 1920 960 video | ffmpeg -f rawvideo 
 ```
 
 다시 뽑으면 `src/components/Replay.ts` 의 `ARRIVED` · `OFF` 를 새 cues 값으로, 페이지 각주의 숫자도 같이 바꾼다.
+
+팔 영상 (`srf-manipulation`): `arm_film.cpp` 가 ArmServoNode 와 계획기 둘을 돌려 나온 관절값을 시뮬레이터 렌더러로 그린다. srf-manipulation 과 `sim_film.cpp` 의 라이브러리로 묶는다. 쓰는 법은 파일 머리에 있다 (두 길이 정말 닿는지 · 안 닿는지 재서, 어긋나면 그리지 않고 끝난다).
+
+아이폰 영상 (`iphone-srf`): 진짜 폰 녹화의 `imu/data` 15초만 `data/iphone.json` 에 줄마다 [초, 자세 xyzw, 각속도 xyz] 로 넣는다 → kind iphone. 녹화의 카메라 · 위치는 쓰지 않는다.
+
+여섯 모습 비교 (`srf-point-cloud-reconstruction`): 진짜 미로의 저장된 지도에서 미로만 오려 낸다 (둘레 사무실은 파일에도 안 들어간다) → kind looks. 영상과, 페이지에서 끌어 보는 그림 여섯 장.
+
+```bash
+A=$X/tests/rgbd-slam/artifacts
+python3 $R/looks_real.py $A/maps/maze_1223_1245_v1 $A/work-splat/out/real1 $A/work-splat/out/real1/full.ply
+node $R/run.cjs looks 1920 960 /tmp/looks.mp4     # 폰은 900 1080
+node $R/run.cjs looks 1500 1000 - each            # → assets/looks/*.webp
+```
