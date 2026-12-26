@@ -1,0 +1,12 @@
+# editor_film 의 tune 장면이 여는 월드: 널빤지를 기울여 비탈을 만들고, 상자의 마찰을 바꿔 본다
+objects:
+  support: {extends: package://srf_simulator/objects/box.yaml, friction: 1.0, size: [0.62, 0.24, 0.34], color: [0.2, 0.42, 0.4], pose: {y: -0.58}}
+  stop: {extends: package://srf_simulator/objects/box.yaml, size: [0.62, 0.05, 0.03], color: [0.2, 0.42, 0.4], pose: {y: 0.77}}
+  board: {extends: package://srf_simulator/objects/box.yaml, body_type: dynamic, mass: 30, friction: 0.05, size: [0.56, 1.5, 0.04], color: [0.86, 0.84, 0.8], pose: {z: 0.35}}
+  crate: {extends: package://srf_simulator/objects/crate.yaml, mass: 12, friction: 0.6, pose: {x: -0.85, y: -0.35}}
+  box_1: {extends: package://srf_simulator/objects/box.yaml, body_type: dynamic, mass: 0.12, friction: 0.4, size: [0.25, 0.25, 0.2], color: [1, 0.95, 0.85], texture: package://srf_simulator/textures/cardboard_plain.jpg, pose: {x: -0.27, y: 1.2, z: 0}}
+  box_2: {extends: package://srf_simulator/objects/box.yaml, body_type: dynamic, mass: 0.12, friction: 0.4, size: [0.25, 0.25, 0.2], color: [1, 0.95, 0.85], texture: package://srf_simulator/textures/cardboard_plain.jpg, pose: {x: 0, y: 1.2, z: 0}}
+  box_3: {extends: package://srf_simulator/objects/box.yaml, body_type: dynamic, mass: 0.12, friction: 0.4, size: [0.25, 0.25, 0.2], color: [1, 0.95, 0.85], texture: package://srf_simulator/textures/cardboard_plain.jpg, pose: {x: 0.27, y: 1.2, z: 0}}
+  box_4: {extends: package://srf_simulator/objects/box.yaml, body_type: dynamic, mass: 0.12, friction: 0.4, size: [0.25, 0.25, 0.2], color: [1, 0.95, 0.85], texture: package://srf_simulator/textures/cardboard_plain.jpg, pose: {x: -0.135, y: 1.2, z: 0.2}}
+  box_5: {extends: package://srf_simulator/objects/box.yaml, body_type: dynamic, mass: 0.12, friction: 0.4, size: [0.25, 0.25, 0.2], color: [1, 0.95, 0.85], texture: package://srf_simulator/textures/cardboard_plain.jpg, pose: {x: 0.135, y: 1.2, z: 0.2}}
+  box_6: {extends: package://srf_simulator/objects/box.yaml, body_type: dynamic, mass: 0.12, friction: 0.4, size: [0.25, 0.25, 0.2], color: [1, 0.95, 0.85], texture: package://srf_simulator/textures/cardboard_plain.jpg, pose: {x: 0, y: 1.2, z: 0.4}}

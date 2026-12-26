@@ -36,12 +36,36 @@ export const FILMS: Record<string, Film> = {
     note: ['The editor\'s own window, recorded frame by frame. A script moves the mouse and presses W to drive, and the pointer is drawn in. The boxes fall by the simulator\'s physics.', '편집기 창을 한 장면씩 그대로 녹화했습니다. 마우스를 움직이고 W 키로 모는 것은 스크립트이고, 화살표는 그려 넣었습니다. 상자는 시뮬레이터의 물리로 무너집니다.'],
     alt: 'A desk, a chair, a bookshelf, stacked cardboard boxes and a robot are placed one by one in the editor; after Play the robot drives into the boxes and they collapse',
   },
+  // tools/film/editor_film.cpp (FILM_SCENE=tune)
+  'simulator-tune': {
+    title: ['Tilt it. Change one number. Play again.', '기울이고, 숫자 하나 바꾸고, 다시 재생.'],
+    keys: [],
+    note: ['The editor\'s own window, recorded frame by frame; a script moves the mouse and types. Everything stays the same between the two runs except the friction of the crate: 0.6, then 0.05. The plank keeps its own friction of 0.05, because the larger of the two counts.', '편집기 창을 한 장면씩 그대로 녹화했고, 마우스와 글자는 스크립트가 넣었습니다. 두 번의 재생에서 다른 것은 나무 상자의 마찰뿐입니다. 0.6, 그다음 0.05. 닿는 둘 가운데 큰 마찰이 쓰여서 널빤지는 처음부터 0.05로 두었습니다.'],
+    alt: 'In the editor a plank is tilted by its ring and a wooden crate is lifted, tilted and placed on it. With friction 0.6 the crate stays; after the number is changed to 0.05 it slides down and scatters a stack of cardboard boxes',
+  },
+  // 데이터 페이지 (tools/film/labeler.cjs)
+  'data-studio-labeler': {
+    title: ['Draft them all. Fix three. Export.', '모두 초안, 셋만 고치고, 내보내기.'],
+    keys: [],
+    note: ['The real page in a browser with twelve simulator pictures. The boxes come from the detector of the recycling robot in srf-examples, and so do its three mistakes: a bottle it missed, a carton it took for a can, a crushed can it took for a whole one. A script moves the pointer and presses the keys.', '브라우저에 띄운 실제 화면이고, 사진 열두 장은 시뮬레이터에서 찍었습니다. 상자는 srf-examples 재활용 로봇의 검출기가 그린 것입니다. 틀린 셋도 검출기가 낸 그대로입니다. 병 하나를 놓쳤고, 종이팩을 캔으로, 찌그러진 캔을 멀쩡한 캔으로 보았습니다. 화살표와 키는 스크립트가 움직입니다.'],
+    alt: 'The labeler drafts boxes on twelve pictures one after another; then a missed bottle gets a box by hand, two wrong classes are changed with a number key, every dot turns green and the export window lists the training set',
+  },
   // 데이터 페이지 (tools/film/episodes.cjs)
   'data-studio-episodes': {
     title: ['Scrub. Check. Next.', '훑고, 확인하고, 다음.'],
     keys: [],
     note: ['The real page in a browser, with four recordings of a simulated arm robot that picks up a carton. A script moves the arm, the pointer and the keys. Waiting for a recording to open is left out.', '브라우저에 띄운 실제 화면입니다. 녹화 네 개는 시뮬레이터 속 팔 로봇이 상자를 집는 장면이고, 팔과 화살표와 키는 스크립트가 움직입니다. 녹화가 열리기를 기다리는 시간은 뺐습니다.'],
     alt: 'The editor with three camera pictures and a time line; the playhead moves through a recording, the arm grips a carton, the piece turns green as a success, and the next recording opens',
+  },
+  // 학습 페이지 (tools/film/demos_film.py)
+  'learn-demos': {
+    title: ['Show it. It copies.', '보여 주면, 따라 합니다.'], keys: [], note: ['', ''],
+    alt: 'A small arm robot picks a can off the carpet while its wrist camera and five recorded arm values run beside it; then twelve such demonstrations play at once',
+  },
+  // 학습 페이지 (tools/film/truth_film.py)
+  'learn-pictures': {
+    title: ['Learned in a simulator. Works on real photos.', '시뮬레이터에서 배워, 진짜 사진에서 맞힙니다.'], keys: [['#6fd6c2', 'Can', '캔'], ['#7fb2ff', 'Bottle', '페트병'], ['#ffb44d', 'Carton', '종이팩'], ['#ff7a5e', 'Cardboard box', '골판지 상자'], ['#f5f5f7', 'Bin', '분리수거통']], note: ['', ''],
+    alt: 'Labeled boxes appear on a wrist camera picture made by the simulator; the view pulls back to a wall of such pictures, each with its boxes',
   },
   // 트윈 페이지 (tools/film/measure_film.cpp)
   'twin-meter': {

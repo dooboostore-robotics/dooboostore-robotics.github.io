@@ -2,7 +2,7 @@
 // 페이지 에러나 console.error 가 하나라도 나면 실패 (exit 1).
 //   pnpm run build && pnpm run load-html && pnpm run smoke
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
@@ -38,6 +38,11 @@ page.on('console', m => {
 // 이 사이트의 파일(로고 · 그림 · 번들)이 404 면 실패 — 서브경로(/package/…)에서 상대 경로가 깨지는 것 같은
 page.on('response', r => { if (r.url().startsWith(origin) && r.status() >= 400) failures.push(`${where} — ${r.status()} ${r.url().slice(origin.length)}`); });
 const step = async (label, fn) => { where = label; try { await fn(); } catch (e) { failures.push(`${label} — ${e.message.split('\n')[0]}`); } };
+
+// 0) 구운 HTML 이 가리키는 그림 · 영상이 모두 있는지 — loading="lazy" 라 화면에 들어와야 부르는 것은 아래의 404 검사에 걸리지 않는다
+for (const f of readdirSync(DIST, { recursive: true }).filter(f => f.endsWith('.html')))
+  for (const u of new Set([...readFileSync(path.join(DIST, f), 'utf8').matchAll(/(?:src|poster|href)="(\/assets\/[^"?#]+)/g)].map(m => m[1])))
+    if (!existsSync(path.join(DIST, decodeURIComponent(u)))) failures.push(`${f} — missing file ${u}`);
 
 // 1) 사이트맵의 모든 페이지 직접 진입
 for (const r of routes) await step(`visit ${r}`, async () => { await page.goto(origin + r); await page.waitForTimeout(1500); });

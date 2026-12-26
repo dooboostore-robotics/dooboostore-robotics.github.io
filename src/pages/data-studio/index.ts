@@ -32,6 +32,14 @@ const DRAFTERS: Array<[string, [string, string]]> = [
   ['SAM2 / SAM', ['Refines a selected box into a mask (R): a tighter box, an outline and an orientation.', '고른 상자를 마스크로 다듬습니다(R): 더 꼭 맞는 상자, 윤곽, 방향.']],
 ];
 
+// 라벨러의 기능 넷 (assets/tools/labeler-*.jpg: 실제 화면)
+const LABELER: Array<[string, [string, string], [string, string]]> = [
+  ['filter', ['Left out, not lost', '빼도, 사라지지 않습니다'], ['Boxes on your exclude list stay in grey. Right-click one to use it after all. Near-duplicates and boxes around boxes go the same way.', '제외 목록에 걸린 상자는 회색으로 남습니다. 우클릭하면 다시 씁니다. 거의 같은 상자, 다른 상자를 감싼 상자도 이렇게 걸러집니다.']],
+  ['axis', ['Which way it lies', '누운 방향까지'], ['Press <code>L</code> for a thing lying down and turn the pink line along it. A gripper needs that angle. SAM can fill it in from the outline.', '누운 물건은 <code>L</code>을 누르고 분홍 선을 몸에 맞춥니다. 집게에게 필요한 각도입니다. SAM을 쓰면 윤곽에서 채워 줍니다.']],
+  ['truth', ['Exact labels from the simulator', '시뮬레이터가 주는 정답'], ['The simulator knows where everything is, so its pictures arrive already labeled: the outline, and which side is front, back or top.', '시뮬레이터는 물건이 어디 있는지 압니다. 그래서 윤곽과 앞 · 뒤 · 위까지 적힌 채로 들어옵니다.']],
+  ['export', ['A training set in one click', '한 번에 학습 데이터로'], ['Only pictures you checked go in. It splits them into train, val and test and counts the boxes of each class.', '사람이 확인한 사진만 들어갑니다. 학습, 검증, 시험으로 나누고 종류마다 상자를 셉니다.']],
+];
+
 const SESSION_CODE = [
   '<session>/',
   '├── session.json      optional   steps, settings',
@@ -57,7 +65,7 @@ export default (w: Window) => {
     @onConnectedBodyShadow
     render() {
       const jump: Array<[string, string, string, string]> = [
-        ['episodes', 'fa-film', 'Episodes', '에피소드'], ['flow', 'fa-list-check', 'Labeling', '라벨링'], ['drafters', 'fa-wand-magic-sparkles', 'Drafters', '초안 모델'], ['session', 'fa-folder-tree', 'Sessions', '세션'],
+        ['episodes', 'fa-film', 'Episodes', '에피소드'], ['flow', 'fa-vector-square', 'Labeling', '라벨링'], ['drafters', 'fa-wand-magic-sparkles', 'Drafters', '초안 모델'], ['session', 'fa-folder-tree', 'Sessions', '세션'],
         ['classes', 'fa-tags', 'Classes', '클래스'], ['export', 'fa-file-export', 'Export', '내보내기'], ['run', 'fa-terminal', 'Run it', '돌려 보기'], ['next', 'fa-road', 'Next', '앞으로'],
       ];
       const stats: Array<[string, string, string]> = [
@@ -90,8 +98,12 @@ export default (w: Window) => {
         li('Not there yet: depth pictures in the dataset, robots other than the TurtleBot3 arm robot, and a 3D view.', '아직 없는 것: 데이터셋 속 깊이 영상, TurtleBot3 팔 로봇이 아닌 로봇, 3D 화면.'),
         '</ul></div></section>',
 
-        '<section id="flow"><div class="kicker">' + t('Workflow', '작업 순서') + '</div>',
-        '<h2>' + t('Label once, copy forward, review fast.', '한 번 라벨링하고, 다음 장으로 복사하고, 빠르게 검토.') + '</h2>',
+        '<section id="flow"><div class="kicker">' + t('Labeling', '라벨링') + '</div>',
+        '<h2>' + t(FILMS['data-studio-labeler'].title[0], FILMS['data-studio-labeler'].title[1]) + '</h2>',
+        '<p class="sub">' + t('The model draws first. Pictures it got right take one key: Enter. You only touch the ones it got wrong.', '먼저 모델이 그립니다. 맞은 사진은 Enter 한 번이면 끝. 손이 가는 것은 틀린 사진뿐입니다.') + '</p>',
+        '<srf-replay kind="data-studio-labeler"></srf-replay><p class="sub small">' + t(FILMS['data-studio-labeler'].note[0], FILMS['data-studio-labeler'].note[1]) + '</p>',
+        '<div class="wgrid">' + LABELER.map(([img, [en, ko], [ten, tko]]) => '<div class="wcard"><img src="/assets/tools/labeler-' + img + '.jpg" alt="' + esc(en) + '" width="1120" height="630" loading="lazy"><h3>' + t(en, ko) + '</h3><p>' + t(ten, tko) + '</p></div>').join('') + '</div>',
+        '<h3 class="sh">' + t('A run of pictures from one drive', '이어서 찍은 사진이라면') + '</h3>',
         '<div class="cols"><ul>',
         li('Pick the session, camera, step and view (all / unlabeled / unreviewed / reviewed). Set <i>new image</i> to <b>Copy previous (else auto)</b>.', '세션 · 카메라 · 스텝 · 보기(전체 / 라벨 없음 / 검토 전 / 검토 끝)를 고르고, <i>새 이미지</i> 를 <b>이전 복사 (없으면 자동)</b> 로 둡니다.'),
         li('First image: <b>Auto label (A)</b>, fix boxes and classes, <b>Enter</b> — saved as reviewed, on to the next unreviewed image.', '첫 이미지: <b>자동 라벨 (A)</b> → 상자와 클래스를 고치고 → <b>Enter</b>. 검토 끝으로 저장하고 다음 검토 전 이미지로 갑니다.'),
@@ -101,11 +113,7 @@ export default (w: Window) => {
         li('Drafts, copies and edits are saved at once without changing the review state. List dots: green reviewed, orange draft, grey no labels.', '초안 · 복사 · 수정은 검토 상태를 바꾸지 않고 바로 저장됩니다. 목록의 점: 초록 검토 끝, 주황 초안, 회색 라벨 없음.'),
         li('Keys for everything: <code>1</code>–<code>9</code> class, <code>Tab</code> next box, <code>Ctrl+Z</code> undo, <code>R</code> SAM, wheel zoom, <code>F</code> original size.', '키로 다 됩니다: <code>1</code>–<code>9</code> 클래스, <code>Tab</code> 다음 상자, <code>Ctrl+Z</code> 되돌리기, <code>R</code> SAM, 휠 확대, <code>F</code> 원래 크기.'),
         '</ul></div>',
-        '<div class="cols"><ul class="gap">',
-        li('<b>Orientation</b>: lying objects carry <code>lying</code> and <code>axis_deg</code> (the pink line), from the SAM mask shape or by hand (<code>L</code>, <code>[</code> <code>]</code>).', '<b>방향</b>: 누운 물체는 <code>lying</code> 과 <code>axis_deg</code>(분홍 선)를 가집니다. SAM 마스크 모양에서, 또는 손으로(<code>L</code>, <code>[</code> <code>]</code>).'),
-        '</ul><ul class="gap">',
-        li('<b>Faces</b>: labels with a camera and 3D object poses — from a simulator — show each object\'s front, back, top… in colour.', '<b>면</b>: 카메라와 3D 물체 자세가 있는 라벨(시뮬레이터에서 온 것)은 물체의 앞 · 뒤 · 위… 면을 색으로 보여 줍니다.'),
-        '</ul></div></section>',
+        '</section>',
 
         '<section id="drafters"><div class="kicker">drafters/</div>',
         '<h2>' + t('Let a model draw the first boxes.', '첫 상자는 모델이 그리게.') + '</h2>',
@@ -211,10 +219,10 @@ const STYLE = [
   '.row p { margin: 0; font-size: 14.5px; line-height: 1.65; }',
   '.urdf { margin-top: 10px !important; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .urdf i { color: var(--accent-text); font-size: 15px; width: 18px; text-align: center; } .urdf b { color: var(--accent-text); letter-spacing: .04em; margin-right: 2px; } .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; }',
   '.objgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }',
-  '.wgrid .wcard:first-child { grid-column: 1 / -1; }',
+  '.wgrid { margin: 36px 0 12px; } .wcard h3 { margin: 16px 18px 0; } .wcard p code { display: inline; margin: 0; }',
   '.rcards, .wgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }',
   '.rcard, .wcard, .ocard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }',
-  '.rcard img, .wcard img, .ocard img { width: 100%; display: block; background: #eef1ef; }',
+  '.rcard img, .wcard img, .ocard img { width: 100%; height: auto; display: block; background: #eef1ef; }',
   '.rcard .rb, .wcard { padding: 0; } .rcard .rb { padding: 12px 16px 14px; } .wcard code, .wcard p { margin: 10px 16px 0; display: block; } .wcard p { margin-bottom: 14px; font-size: 14px; color: var(--muted); } .wcard code { width: fit-content; }',
   '.rcard .rb p { margin: 8px 0 0; font-size: 14px; }',
   '.ogrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 8px; }',

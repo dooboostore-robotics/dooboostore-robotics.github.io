@@ -138,6 +138,15 @@ const WORLD_CODE = [
   'sim.add_plugin(camera);',
 ].join('\n');
 
+// 편집기로 바꿀 수 있는 것. srf-simulator src/editor (fields · inspector · stage · windows) 에서 옮긴 것
+const EDIT: Array<[[string, string], [string, string]]> = [
+  [['Move, turn, tilt', '옮기고, 돌리고, 기울이기'], ['Drag the arrows for x, y and z, and the rings for roll, pitch and yaw. Fixed things such as walls turn only left and right. Snap holds to 5 cm and 15°.', '화살표를 끌면 x · y · z로 움직이고, 고리를 끌면 roll · pitch · yaw로 돕니다. 벽처럼 고정된 것은 좌우로만 돕니다. 눈금 맞춤은 5 cm, 15° 단위입니다.']],
+  [['Size and look', '크기와 겉모습'], ['Shape, size in metres, color and texture. The white square scales the whole thing.', '모양, 미터 단위 크기, 색, 텍스처. 흰 네모를 끌면 통째로 커지고 작아집니다.']],
+  [['Weight and friction', '무게와 마찰'], ['Fixed or movable, weight or density, and friction for sliding, spinning, rolling and gripping. Also bounce, contact stiffness and gravity.', '고정인지 움직이는지, 무게 또는 밀도, 그리고 미끄럼 · 비틀림 · 구름 · 집기 마찰. 튕김, 접촉의 단단함, 중력도 바꿉니다.']],
+  [['One or all', '하나만, 또는 전부'], ['A change in the world touches that one thing. “Edit the original” opens the object file, and every copy follows.', '월드에서 바꾸면 그 물건 하나만 바뀝니다. “원본 고치기”로 물건 파일을 열면 같은 물건이 모두 바뀝니다.']],
+  [['Try, undo, try again', '해 보고, 되돌리고, 다시'], ['Drag things around while the physics runs. Stop brings every thing back to its place in the file, and Undo covers every edit.', '물리가 도는 동안 물건을 끌어 볼 수 있습니다. 멈추면 파일에 적힌 자리로 돌아오고, 고친 것은 모두 실행 취소됩니다.']],
+];
+
 export default (w: Window) => {
   const tagName = 'app-simulator-page';
   if (w.customElements.get(tagName)) return tagName;
@@ -176,7 +185,12 @@ export default (w: Window) => {
         li('<b>Drag from the shelf</b>: 147 objects, 5 robots and 13 worlds, each with a picture. Arrows move, rings turn, the square resizes.', '<b>목록에서 끌어다 놓기</b>: 물건 147개, 로봇 5대, 월드 13개가 그림과 함께 있습니다. 화살표로 옮기고, 고리로 돌리고, 네모로 크기를 바꿉니다.'),
         li('<b>▶ Play</b> starts the physics, <code>W A S D</code> drives the robot, from 0.25× to 10×. Stop puts everything back where it was.', '<b>▶ 재생</b>을 누르면 물리가 켜지고 <code>W A S D</code>로 로봇을 몹니다. 0.25배속부터 10배속까지. 멈추면 모두 제자리로 돌아갑니다.'),
         '</ul><div>' + code('./build/srf_simulator_editor                  # empty floor\n./build/srf_simulator_editor my-world.yaml', 'terminal') +
-        '<ul class="gap">' + li('What you save is the same YAML file you would write by hand. The YAML tab shows it.', '저장하면 손으로 쓰는 것과 같은 YAML 파일이 됩니다. YAML 탭에서 바로 볼 수 있습니다.') + '</ul></div></div></section>',
+        '<ul class="gap">' + li('<b>What you save</b> is the same YAML file you would write by hand. The YAML tab shows it.', '<b>저장하면</b> 손으로 쓰는 것과 같은 YAML 파일이 됩니다. YAML 탭에서 바로 볼 수 있습니다.') + '</ul></div></div>',
+
+        '<h2 class="again">' + t(FILMS['simulator-tune'].title[0], FILMS['simulator-tune'].title[1]) + '</h2>',
+        '<p class="sub">' + t('Same crate, same slope. At friction 0.6 it stays put. At 0.05 it slides down and takes the boxes with it.', '같은 상자, 같은 비탈입니다. 마찰이 0.6이면 버티고, 0.05면 미끄러져 상자 더미를 무너뜨립니다.') + '</p>',
+        '<srf-replay kind="simulator-tune"></srf-replay><p class="sub small">' + t(FILMS['simulator-tune'].note[0], FILMS['simulator-tune'].note[1]) + '</p>',
+        '<div class="rows edit">' + EDIT.map(([k, [en, ko]]) => '<div class="row"><b>' + t(k[0], k[1]) + '</b><p>' + t(en, ko) + '</p></div>').join('') + '</div></section>',
 
         '<section id="physics"><div class="kicker">MuJoCo</div>',
         '<h2>' + t('Real contacts, not a drawing.', '그림이 아니라 진짜 접촉.') + '</h2>',
@@ -340,7 +354,7 @@ const STYLE = [
   'ul.gap { margin-top: 18px; }',
   '.rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }',
   '.row { display: grid; grid-template-columns: 500px 1fr; gap: 20px; padding: 14px 18px; border-top: 1px solid var(--line); align-items: baseline; }',
-  '.row:first-child { border-top: 0; }',
+  '.row:first-child { border-top: 0; } .again { margin-top: 72px; } .rows.edit { margin-top: 28px; } @media (min-width: 961px) { .rows.edit .row { grid-template-columns: 220px 1fr; } }',
   '.row p { margin: 0; font-size: 14.5px; line-height: 1.65; }',
   '.urdf { margin-top: 10px !important; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .urdf i { color: var(--accent-text); font-size: 15px; width: 18px; text-align: center; } .urdf b { color: var(--accent-text); letter-spacing: .04em; margin-right: 2px; } .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; }',
   '.objgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }',

@@ -106,3 +106,24 @@ node episodes.cjs 1920 960 1.3333333 | ffmpeg -f mjpeg -r 30 -i - -crf 26 -pix_f
 ./calib_film <tests/twin/configs/app.yaml> <…/worlds/room.yaml> <true.log> 1920 960 video                    # 폰은 900 1080
 ./load_film <tests/twin/artifacts/twin-meter/날짜_시각> <…/configs/app.yaml> <body.log> 1920 960 video
 ```
+
+편집기에서 기울이고 마찰을 바꾸는 영상 (`simulator-tune`): 위의 `editor_film.cpp` 그대로이고 장면만 다르다. `tune_world.yaml` 을 연다. 닿는 둘 가운데 큰 마찰이 쓰이므로 널빤지의 마찰을 처음부터 낮게 둔다.
+
+```bash
+FILM_SCENE=tune FILM_WORLD=$PWD/tune_world.yaml ./editor_film 1920 960 1.2 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 26 -pix_fmt yuv420p out.mp4   # 폰은 900 1080 1.5
+```
+
+라벨러 영상 (`data-studio-labeler`): recycling-ws 의 검출기 (`tools/detect_server.py --port 8768`) 와 라벨러를 켜고 `labeler.cjs` 가 찍는다. 클래스는 검출기 폴더의 classes.json 과 같아야 한다 (다르면 상자가 버려진다). 한 번 찍으면 라벨이 저장되므로 세션을 새로 복사해 다시 찍는다. 라벨러에는 폰 배치가 없어, 폰은 같은 영상에서 사진 · 목록 · 상자 칸을 잘라 엮고 내보내기 창 앞에서 끝낸다.
+
+```bash
+data-studio serve --sessions lab --classes classes.json --detect-url http://127.0.0.1:8768 --port 7898
+node labeler.cjs 1920 960 1.2 | ffmpeg -f mjpeg -r 30 -i - -crf 25 -pix_fmt yuv420p out.mp4
+ffmpeg -i out.mp4 -filter_complex "[0]split=3[a][b][c];[a]crop=1030:578:451:336,scale=900:504[p];[b]crop=310:500:0:206,scale=356:576[l];[c]crop=300:317:1620:62,scale=544:576[r];[l][r]hstack[d];[p][d]vstack" -frames:v 478 -crf 26 -pix_fmt yuv420p out-m.mp4
+```
+
+학습 페이지의 시범 (`learn-demos`): recycling-ws 의 `vla_demos.cpp` 사본에 카메라를 하나 더 달아 (`film/NNNN.jpg`, 1280x960, 시뮬레이션 1/30 초마다 — 원본에는 없는 기능) `--episodes 34 --seed 21 --pick-only --dart 0` 으로 남기고, 성공한 열둘을 `demos_film.py` 로 합친다. 이미지 학습 (`learn-pictures`): `srf_recycling_ws_dataset --count 28 --seed 101` (202 · 303 · 404 도) 이 낸 그림과 정답을 `truth_film.py` 로 그린다.
+
+```bash
+python demos_film.py <data>/episodes 1920 960 000007,000001,000002,000003,000005,000009,000011,000012,000018,000019,000021,000029 | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 28 -pix_fmt yuv420p out.mp4
+python truth_film.py 1920 960 <data1> <data2> … | ffmpeg …                                                              # 폰은 둘 다 900 1080
+```
