@@ -39,6 +39,15 @@ page.on('console', m => {
 page.on('response', r => { if (r.url().startsWith(origin) && r.status() >= 400) failures.push(`${where} — ${r.status()} ${r.url().slice(origin.length)}`); });
 const step = async (label, fn) => { where = label; try { await fn(); } catch (e) { failures.push(`${label} — ${e.message.split('\n')[0]}`); } };
 
+// 0) 메인의 버튼은 있는 페이지로 가고, 그 페이지의 첫 영상은 메인에 없는 것이다 (눌렀는데 같은 영상이 또 나오지 않게)
+const baked = r => readFileSync(resolveFile(r)[0], 'utf8'), films = r => [...baked(r).matchAll(/<srf-replay[^>]*kind="([^"]+)/g)].map(m => m[1]);
+const home = films('/');
+if (!home.length) failures.push('/ — no film found in the home page');
+for (const r of new Set([...baked('/').matchAll(/data-path="([^"]+)/g)].map(m => m[1]))) {
+  if (resolveFile(r)[1] !== 200) failures.push(`/ — button to a missing page ${r}`);
+  else if (r !== '/' && home.includes(films(r)[0])) failures.push(`/ — ${r} opens with the film ${films(r)[0]} that home already shows`);
+}
+
 // 0) 구운 HTML 이 가리키는 그림 · 영상이 모두 있는지 — loading="lazy" 라 화면에 들어와야 부르는 것은 아래의 404 검사에 걸리지 않는다
 for (const f of readdirSync(DIST, { recursive: true }).filter(f => f.endsWith('.html')))
   for (const u of new Set([...readFileSync(path.join(DIST, f), 'utf8').matchAll(/(?:src|poster|href)="(\/assets\/[^"?#]+)/g)].map(m => m[1])))
