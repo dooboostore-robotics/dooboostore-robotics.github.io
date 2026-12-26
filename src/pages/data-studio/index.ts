@@ -57,7 +57,7 @@ export default (w: Window) => {
     @onConnectedBodyShadow
     render() {
       const jump: Array<[string, string, string, string]> = [
-        ['flow', 'fa-list-check', 'Workflow', '작업 순서'], ['drafters', 'fa-wand-magic-sparkles', 'Drafters', '초안 모델'], ['session', 'fa-folder-tree', 'Sessions', '세션'],
+        ['episodes', 'fa-film', 'Episodes', '에피소드'], ['flow', 'fa-list-check', 'Labeling', '라벨링'], ['drafters', 'fa-wand-magic-sparkles', 'Drafters', '초안 모델'], ['session', 'fa-folder-tree', 'Sessions', '세션'],
         ['classes', 'fa-tags', 'Classes', '클래스'], ['export', 'fa-file-export', 'Export', '내보내기'], ['run', 'fa-terminal', 'Run it', '돌려 보기'], ['next', 'fa-road', 'Next', '앞으로'],
       ];
       const stats: Array<[string, string, string]> = [
@@ -75,6 +75,20 @@ export default (w: Window) => {
         SHOTS.map((s, k) => '<div class="shot' + (k === 0 ? ' on' : '') + '" data-show="' + s.id + '"><img src="' + s.img + '" alt="' + esc(s.alt) + '" loading="lazy"></div>').join('') + '</div>',
         '<div class="stats">' + stats.map(([n, en, ko]) => '<div class="stat"><b>' + n + '</b><span>' + t(en, ko) + '</span></div>').join('') + '</div>',
         '<div class="jump">' + jump.map(([id, ic, en, ko]) => '<button class="chip big" data-jump="' + id + '"><i class="fa-solid ' + ic + '"></i>' + t(en, ko) + '</button>').join('') + '</div>',
+
+        '<section id="episodes"><div class="kicker">' + t('Imitation learning', '모방 학습') + '</div>',
+        '<h2>' + t(FILMS['data-studio-episodes'].title[0], FILMS['data-studio-episodes'].title[1]) + '</h2>',
+        '<p class="sub">' + t('Show the robot a job by hand and record it. Open the recording like a video, keep the good tries, and a training set for imitation learning comes out.', '사람이 로봇을 움직여 시범을 보이고 녹화합니다. 그 녹화를 동영상처럼 열어 잘된 것만 남기면, 모방 학습 데이터가 나옵니다.') + '</p>',
+        '<srf-replay kind="data-studio-episodes"></srf-replay><p class="sub small">' + t(FILMS['data-studio-episodes'].note[0], FILMS['data-studio-episodes'].note[1]) + '</p>',
+        '<div class="cols"><ul>',
+        li('<b>It cuts first.</b> When the gripper closes and opens again, that part becomes a piece. Move its ends, split it or drop it.', '<b>먼저 잘라 둡니다.</b> 그리퍼가 닫혔다 다시 열리는 곳을 한 토막으로 잡습니다. 끝을 옮기거나, 나누거나, 버리면 됩니다.'),
+        li('<b>One key per try</b>: <code>Enter</code> for success, <code>N</code> for failure. Only pieces you judged are exported.', '<b>한 번에 키 하나</b>: 성공은 <code>Enter</code>, 실패는 <code>N</code>. 사람이 판단한 토막만 내보냅니다.'),
+        li('Cameras, joints, gripper and wheels lie on one time line. <code>T</code> trims the time the robot stands still.', '카메라, 관절, 그리퍼, 바퀴가 시간 막대 하나에 있습니다. <code>T</code>는 가만히 서 있는 시간을 잘라 냅니다.'),
+        '</ul><ul>',
+        li('<b>The recording is never changed.</b> Cuts are saved next to it, and <code>Ctrl+Z</code> takes them back.', '<b>녹화 원본은 바뀌지 않습니다.</b> 자른 자리는 옆에 따로 저장되고 <code>Ctrl+Z</code>로 되돌립니다.'),
+        li('<b>Export is LeRobot v3.0</b>, split into train, val and test. It needs the <code>srf</code> command and LeRobot 0.7.', '<b>LeRobot v3.0 형식으로 내보냅니다.</b> 학습, 검증, 시험으로 나눕니다. <code>srf</code> 명령과 LeRobot 0.7이 필요합니다.'),
+        li('Not there yet: depth pictures in the dataset, robots other than the TurtleBot3 arm robot, and a 3D view.', '아직 없는 것: 데이터셋 속 깊이 영상, TurtleBot3 팔 로봇이 아닌 로봇, 3D 화면.'),
+        '</ul></div></section>',
 
         '<section id="flow"><div class="kicker">' + t('Workflow', '작업 순서') + '</div>',
         '<h2>' + t('Label once, copy forward, review fast.', '한 번 라벨링하고, 다음 장으로 복사하고, 빠르게 검토.') + '</h2>',
@@ -112,7 +126,7 @@ export default (w: Window) => {
         li('<code>labels.jsonl</code> is written by data-studio (the old copy stays as <code>.bak</code>). A simulator may write it itself with <code>"source": "auto"</code>; the labeler then shows those images as drafts.', '<code>labels.jsonl</code> 은 data-studio 가 씁니다(이전 것은 <code>.bak</code> 으로 남음). 시뮬레이터가 <code>"source": "auto"</code> 로 직접 써 두면 라벨러가 그 이미지를 초안으로 보여 줍니다.'),
         '</ul></div></div>',
         '<h3 class="sh">' + t('One line of <code>labels.jsonl</code>', '<code>labels.jsonl</code> 의 한 줄') + '</h3>' + code(LABEL_CODE, 'labels.jsonl', 'json'),
-        '<p class="sub small">' + t('Import and restore: with <code>--import-from</code>, <b>Import</b> copies an original session into <code>--root</code> without overwriting, and <b>Restore original</b> puts the original labels back. Originals are never opened for editing — re-running a collector cannot destroy reviewed labels.', '가져오기와 복원: <code>--import-from</code> 이 있으면 <b>Import</b> 가 원본 세션을 덮어쓰지 않고 <code>--root</code> 로 복사하고, <b>Restore original</b> 이 원본 라벨을 되돌립니다. 원본은 편집용으로 열지 않으므로, 수집기를 다시 돌려도 검토한 라벨이 사라지지 않습니다.') + '</p></section>',
+        '<p class="sub small">' + t('Import and restore: with <code>--import-from</code>, <b>Import</b> copies an original session into <code>--sessions</code> without overwriting, and <b>Restore original</b> puts the original labels back. Originals are never opened for editing — re-running a collector cannot destroy reviewed labels.', '가져오기와 복원: <code>--import-from</code> 이 있으면 <b>Import</b> 가 원본 세션을 덮어쓰지 않고 <code>--sessions</code> 로 복사하고, <b>Restore original</b> 이 원본 라벨을 되돌립니다. 원본은 편집용으로 열지 않으므로, 수집기를 다시 돌려도 검토한 라벨이 사라지지 않습니다.') + '</p></section>',
 
         '<section id="classes"><div class="kicker">--classes</div>',
         '<h2>' + t('Your classes, nothing built in.', '내 클래스, 내장된 것은 없습니다.') + '</h2>',
@@ -133,16 +147,16 @@ export default (w: Window) => {
 
         '<section id="run"><div class="kicker">run.sh</div>',
         '<h2>' + t('One command.', '명령 하나.') + '</h2>',
-        '<div class="cols"><div>' + code('git clone https://github.com/dooboostore-robotics/data-studio.git && cd data-studio\n./run.sh --root examples --classes examples/classes.json\n# → http://127.0.0.1:7860/\n\n# or with pip\npip install "data-studio[yolo,groundingdino] @ git+https://github.com/dooboostore-robotics/data-studio.git"\ndata-studio label --root ./sessions --classes ./classes.json', 'terminal') + '</div><div><ul>',
+        '<div class="cols"><div>' + code('git clone https://github.com/dooboostore-robotics/data-studio.git && cd data-studio\n./run.sh --sessions examples --classes examples/classes.json\n# → http://127.0.0.1:7860/\n\n# or with pip\npip install "data-studio[yolo,groundingdino] @ git+https://github.com/dooboostore-robotics/data-studio.git"\ndata-studio serve --sessions ./sessions --classes ./classes.json --recordings ./recordings', 'terminal') + '</div><div><ul>',
         li('<code>run.sh</code> makes <code>.venv</code> on the first run (with uv if present, else <code>python -m venv</code>), installs the YOLO and Grounding DINO drafters with torch picked for your machine — CUDA when <code>nvidia-smi</code> works, else CPU — and starts the labeler. <code>./stop.sh</code> stops it.', '<code>run.sh</code> 는 처음에 <code>.venv</code> 를 만들고(uv 가 있으면 uv, 없으면 <code>python -m venv</code>), YOLO 와 Grounding DINO 초안 모델을 이 컴퓨터에 맞는 torch 와 함께 설치한 뒤(<code>nvidia-smi</code> 가 되면 CUDA, 아니면 CPU) 라벨러를 띄웁니다. 끄는 것은 <code>./stop.sh</code>.'),
-        li('It listens on <code>127.0.0.1</code>. <code>--host 0.0.0.0</code> opens it to the network, and there is no login.', '<code>127.0.0.1</code> 에서만 듣습니다. <code>--host 0.0.0.0</code> 은 네트워크에 열고, 로그인은 없습니다.'),
+        li('It listens on <code>127.0.0.1</code>. <code>--host 0.0.0.0</code> opens it to the network: other devices type a 6-digit PIN. It is plain HTTP, so only on a network you trust.', '<code>127.0.0.1</code> 에서만 듣습니다. <code>--host 0.0.0.0</code> 은 네트워크에 열고, 다른 기기는 PIN 6자리를 넣습니다. 암호화하지 않는 HTTP라 믿는 망에서만 쓰세요.'),
         li('Python 3.10 or newer. Extras: <code>yolo</code>, <code>groundingdino</code>, <code>sam</code>, <code>sam2</code>.', '파이썬 3.10 이상. 선택 설치: <code>yolo</code>, <code>groundingdino</code>, <code>sam</code>, <code>sam2</code>.'),
         '</ul></div></div></section>',
 
         '<section id="next"><div class="kicker">' + t('Roadmap', '앞으로') + '</div>',
-        '<h2>' + t('Today boxes, next demonstrations.', '지금은 상자, 다음은 시연.') + '</h2>',
+        '<h2>' + t('Boxes and demonstrations today. More next.', '상자와 시연까지 왔습니다. 다음은.') + '</h2>',
         '<div class="cols"><ul>',
-        li('Imitation-learning episodes: review, trim and annotate demonstrations, and export them in LeRobot format (for example for SmolVLA).', '모방 학습 에피소드: 시연을 검토 · 자르기 · 주석 달고 LeRobot 형식으로 내보냅니다(예: SmolVLA).'),
+        li('Box labels straight from a recording; depth pictures and 3D views in the editor.', '녹화에서 바로 상자 라벨 만들기, 편집기의 깊이 영상과 3D 화면.'),
         '</ul><ul>',
         li('Other supervised-learning datasets built from the same sessions.', '같은 세션으로 만드는 다른 지도 학습 데이터셋.'),
         '</ul></div>',

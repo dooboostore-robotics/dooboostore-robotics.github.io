@@ -197,8 +197,8 @@ export const TOOLS_META: PageMeta = {
 
 export const SIMULATOR_META: PageMeta = {
   path: '/simulator',
-  title: 'srf-simulator — a MuJoCo world for the real robot stack: several robots, plugins, 88 kinds of objects',
-  description: 'srf-simulator runs the same robot stack as the real robot in a MuJoCo world: several robots at once (one App each), hardware as plugins, robots by maker, and 88 kinds of seeded, worn-looking objects — furniture, cans, cartons, bins, acrylic walls.',
+  title: 'srf-simulator — a MuJoCo world for the real robot stack: several robots, plugins, 147 objects, an editor',
+  description: 'srf-simulator runs the same robot stack as the real robot in a MuJoCo world: several robots at once (one App each), hardware as plugins, robots by maker, 147 ready-made objects and an editor to build worlds by mouse — furniture, cans, cartons, bins, acrylic walls.',
 };
 
 export const VIZ_META: PageMeta = {
@@ -210,7 +210,7 @@ export const VIZ_META: PageMeta = {
 export const DATA_STUDIO_META: PageMeta = {
   path: '/data-studio',
   title: 'data-studio — a model drafts the boxes, you review them, the robot learns from them',
-  description: 'data-studio is a local web labeler for robot learning data: Grounding DINO, YOLO, an HTTP detector or SAM2 draft the boxes, a person corrects them, and reviewed images are exported as a train / val / test dataset split by step. Any robot, any camera.',
+  description: 'data-studio is a local web app for robot learning data. It cuts recordings into imitation-learning episodes and labels pictures: Grounding DINO, YOLO, an HTTP detector or SAM2 draft the boxes, a person corrects them, and reviewed images are exported as a train / val / test dataset split by step. Any robot, any camera.',
 };
 
 export const LEARN_META: PageMeta = {
@@ -222,7 +222,7 @@ export const LEARN_META: PageMeta = {
 export const TWIN_META: PageMeta = {
   path: '/twin',
   title: 'Twin — a simulator that drives like your robot',
-  description: 'srf-twin records two motions of a robot, finds its weights, friction and motor habits, and makes a simulated copy that moves like it. Measured so far with a second simulator in the role of the real robot.',
+  description: 'srf-twin records two motions of a robot, finds its weights, friction and motor habits, and makes a simulated copy that moves like it. twin-meter turns a room the robot drove through into a simulator world. Measured so far with a second simulator in the role of the real robot.',
 };
 
 export const DEMO_META: PageMeta = {

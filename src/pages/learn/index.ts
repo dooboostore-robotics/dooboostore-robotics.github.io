@@ -9,9 +9,8 @@ import { withCopy } from '@/utils/copy';
 // 학습 (srf-gym). 숫자는 srf-examples tests/rl_recycling/ml/rl_nav 의 run 20261224-055335 와 그 정책 셋을 시험 장면 500 개에서 다시 돌린 것 (2026-12-24).
 // 17 일 = 610 번 × 1,024 대 × 24 걸음 × 0.1 초. 다시 배우면 assets/learn 의 영상 · components/Replay.ts 의 숫자 · 여기를 같이 바꾼다.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
-const RUN = 'git clone --recursive -b physical-ai-ws https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/tests/rl_recycling/ml\n./run-training.sh rl_nav\n./run-evaluate.sh rl_nav <model.pt>\n./run-make-onnx.sh <model.pt> <folder>';
-const ML = // main 에 합쳐지면 브랜치를 바꾼다
-  '/tree/physical-ai-ws/tests/rl_recycling/ml';
+const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/tests/rl_recycling/ml\n./run-training.sh rl_nav\n./run-evaluate.sh rl_nav <model.pt>\n./run-make-onnx.sh <model.pt> <folder>';
+const ML = '/tree/main/tests/rl_recycling/ml';
 
 export default (w: Window) => {
   const tagName = 'app-learn-page';

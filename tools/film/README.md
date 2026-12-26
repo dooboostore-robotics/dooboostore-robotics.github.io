@@ -80,3 +80,22 @@ python3 $R/looks_real.py $A/maps/maze_1223_1245_v1 $A/work-splat/out/real1 $A/wo
 node $R/run.cjs looks 1920 960 /tmp/looks.mp4     # 폰은 900 1080
 node $R/run.cjs looks 1500 1000 - each            # → assets/looks/*.webp
 ```
+
+시뮬레이터 편집기 영상 (`simulator-editor`): `editor_film.cpp` 가 srf_simulator_editor 의 진짜 창을 띄워 마우스 · 키를 넣고 한 장씩 찍는다. 편집기의 오브젝트 파일들 (main.cpp 빼고) 과 묶는다. 폰은 3D 화면만 담는다.
+
+```bash
+./editor_film 1920 960 1 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 25 -pix_fmt yuv420p out.mp4   # 폰은 900 1080 1.5, 미리 보기는 FILM_EVERY=12
+```
+
+방 재기 영상 (`twin-meter`): `tests/twin` 의 twin-meter 를 시뮬레이터에 붙여 돌리며 1초마다 표면을 남기고 (`film/s_NNNN.ply`, 자취 body.log · surfaces.log — 원본에는 없는 기능이라 사본에 넣어 썼다), `measure_film.cpp` 가 그 표면과 원래 방을 시뮬레이터 렌더러로 그린다. 견주는 그림 두 장도 여기서 나온다.
+
+```bash
+./measure_film <기록 폴더> room.yaml <waffle_pi urdf> 1920 960 video        # 폰은 900 1080
+./measure_film <기록 폴더> room.yaml <waffle_pi urdf> 1920 960 9.9 twin     # → assets/lib/measure-twin.jpg, real 이면 measure-real.jpg
+```
+
+에피소드 편집기 영상 (`data-studio-episodes`): `data-studio serve --recordings <폴더> --port 7899` 를 띄우고 (아직 자르지 않은 녹화 pick-can-1..4), `episodes.cjs` 가 브라우저로 찍는다. 한 번 찍으면 자른 자리가 저장되므로, 다시 찍을 때는 녹화를 새 폴더에 둔다.
+
+```bash
+node episodes.cjs 1920 960 1.3333333 | ffmpeg -f mjpeg -r 30 -i - -crf 26 -pix_fmt yuv420p out.mp4   # 폰은 900 1080 1.25
+```

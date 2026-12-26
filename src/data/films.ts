@@ -26,8 +26,29 @@ export const FILMS: Record<string, Film> = {
   'srf-simulator': {
     title: ['An office. A town. On your laptop.', '사무실도 마을도, 노트북 안에.'],
     keys: [],
-    note: ['Drawn by the simulator itself: CoworkingWorld, RecyclingFacilityWorld and TownWorld, with TurtleBot3 arm robots and two drones driven by simple speed commands.', '시뮬레이터가 그린 그대로입니다. 코워킹 사무실, 분리수거장, 마을 월드에서 팔 달린 TurtleBot3 로봇들과 드론 두 대가 정해 둔 속도 명령으로 움직입니다.'],
+    note: ['Drawn by the simulator itself: the coworking, recycling-facility and town worlds, with TurtleBot3 arm robots and two drones driven by simple speed commands.', '시뮬레이터가 그린 그대로입니다. 코워킹 사무실, 분리수거장, 마을 월드에서 팔 달린 TurtleBot3 로봇들과 드론 두 대가 정해 둔 속도 명령으로 움직입니다.'],
     alt: 'The camera starts just behind a small robot and rises to show an office, a recycling arena and a town with robots and drones moving in them',
+  },
+  // 시뮬레이터 페이지 (tools/film/editor_film.cpp)
+  'simulator-editor': {
+    title: ['Drag it in. Press Play.', '끌어다 놓고, 재생.'],
+    keys: [],
+    note: ['The editor\'s own window, recorded frame by frame. A script moves the mouse and presses W to drive, and the pointer is drawn in. The boxes fall by the simulator\'s physics.', '편집기 창을 한 장면씩 그대로 녹화했습니다. 마우스를 움직이고 W 키로 모는 것은 스크립트이고, 화살표는 그려 넣었습니다. 상자는 시뮬레이터의 물리로 무너집니다.'],
+    alt: 'A desk, a chair, a bookshelf, stacked cardboard boxes and a robot are placed one by one in the editor; after Play the robot drives into the boxes and they collapse',
+  },
+  // 데이터 페이지 (tools/film/episodes.cjs)
+  'data-studio-episodes': {
+    title: ['Scrub. Check. Next.', '훑고, 확인하고, 다음.'],
+    keys: [],
+    note: ['The real page in a browser, with four recordings of a simulated arm robot that picks up a carton. A script moves the arm, the pointer and the keys. Waiting for a recording to open is left out.', '브라우저에 띄운 실제 화면입니다. 녹화 네 개는 시뮬레이터 속 팔 로봇이 상자를 집는 장면이고, 팔과 화살표와 키는 스크립트가 움직입니다. 녹화가 열리기를 기다리는 시간은 뺐습니다.'],
+    alt: 'The editor with three camera pictures and a time line; the playhead moves through a recording, the arm grips a carton, the piece turns green as a success, and the next recording opens',
+  },
+  // 트윈 페이지 (tools/film/measure_film.cpp)
+  'twin-meter': {
+    title: ['It drives around. The room appears.', '한 바퀴 돌면, 방이 생깁니다.'],
+    keys: [],
+    note: ['Three minutes of driving in about 9 seconds, then the measured room and the original side by side.', '3분 동안 돌아다닌 것을 9초쯤으로 줄였고, 이어서 잰 방과 원래 방을 견줍니다.'],
+    alt: 'A robot drives through a dark room and the walls, floor and furniture appear where its camera looks; then a bar sweeps across to compare it with the original room',
   },
   'srf-imu': {
     title: ['One drops out. The motion does not.', '하나가 끊겨도, 움직임은 이어집니다.'],
