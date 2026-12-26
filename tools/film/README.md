@@ -99,3 +99,10 @@ node $R/run.cjs looks 1500 1000 - each            # → assets/looks/*.webp
 ```bash
 node episodes.cjs 1920 960 1.3333333 | ffmpeg -f mjpeg -r 30 -i - -crf 26 -pix_fmt yuv420p out.mp4   # 폰은 900 1080 1.25
 ```
+
+트윈 페이지의 앞뒤 영상: `calib_film.cpp` (`twin-body`, 로봇을 재는 단계) 와 `load_film.cpp` (`twin-load`, 저장한 월드와 잰 몸을 열어 달리기). tests/twin 의 simulator 와 같은 라이브러리로 묶고 `tests/twin` 을 include 경로에 넣는다. 경로는 모두 절대 경로로 준다.
+
+```bash
+./calib_film <tests/twin/configs/app.yaml> <…/worlds/room.yaml> <true.log> 1920 960 video                    # 폰은 900 1080
+./load_film <tests/twin/artifacts/twin-meter/날짜_시각> <…/configs/app.yaml> <body.log> 1920 960 video
+```

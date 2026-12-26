@@ -50,6 +50,15 @@ export const FILMS: Record<string, Film> = {
     note: ['Three minutes of driving in about 9 seconds, then the measured room and the original side by side.', '3분 동안 돌아다닌 것을 9초쯤으로 줄였고, 이어서 잰 방과 원래 방을 견줍니다.'],
     alt: 'A robot drives through a dark room and the walls, floor and furniture appear where its camera looks; then a bar sweeps across to compare it with the original room',
   },
+  // tools/film/calib_film.cpp · load_film.cpp
+  'twin-body': {
+    title: ['First, it gets to know your robot.', '먼저, 내 로봇을 잽니다.'], keys: [], note: ['', ''],
+    alt: 'A robot looks at a sheet of paper on a box at three distances, drives forward and back, turns on the spot, is tilted in four directions and spins fast',
+  },
+  'twin-load': {
+    title: ['Save it. Open it. Drive in it.', '저장하고, 불러와서, 달립니다.'], keys: [], note: ['', ''],
+    alt: 'A robot drives through the measured copy of a room in the simulator; the camera follows it and then rises to show the whole room',
+  },
   'srf-imu': {
     title: ['One drops out. The motion does not.', '하나가 끊겨도, 움직임은 이어집니다.'],
     keys: [['#6fd6c2', 'Phone', '폰'], ['#ffb44d', 'Board', '보드'], ['#ff7a5e', 'Second phone', '다른 폰'], ['#ffffff', 'Merged', '합친 값']],

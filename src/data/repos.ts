@@ -222,7 +222,7 @@ export const LEARN_META: PageMeta = {
 export const TWIN_META: PageMeta = {
   path: '/twin',
   title: 'Twin — a simulator that drives like your robot',
-  description: 'srf-twin records two motions of a robot, finds its weights, friction and motor habits, and makes a simulated copy that moves like it. twin-meter turns a room the robot drove through into a simulator world. Measured so far with a second simulator in the role of the real robot.',
+  description: 'Real-to-sim and sim-to-real for robots: srf-twin records two motions of a robot, finds its weights, friction and motor habits, and makes a simulated copy that moves like it. twin-meter turns a room the robot drove through into a simulator world. Measured so far with a second simulator in the role of the real robot.',
 };
 
 export const DEMO_META: PageMeta = {
