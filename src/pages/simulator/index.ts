@@ -188,7 +188,7 @@ export default (w: Window) => {
         li('<b>Drag from the shelf</b>: 150 objects, 5 robots and 13 worlds, each with a picture. Arrows move, rings turn, the square resizes.', '<b>목록에서 끌어다 놓기</b>: 물건 150개, 로봇 5대, 월드 13개가 그림과 함께 있습니다. 화살표로 옮기고, 고리로 돌리고, 네모로 크기를 바꿉니다.'),
         li('<b>▶ Play</b> starts the physics, <code>W A S D</code> drives the robot, from 0.25× to 10×. Stop puts everything back where it was.', '<b>▶ 재생</b>을 누르면 물리가 켜지고 <code>W A S D</code>로 로봇을 몹니다. 0.25배속부터 10배속까지. 멈추면 모두 제자리로 돌아갑니다.'),
         '</ul><div>' + code('./build/srf_simulator_editor                  # empty floor\n./build/srf_simulator_editor my-world.yaml', 'terminal') +
-        '<ul class="gap">' + li('<b>What you save</b> is the same YAML file you would write by hand. The YAML tab shows it.', '<b>저장하면</b> 손으로 쓰는 것과 같은 YAML 파일이 됩니다. YAML 탭에서 바로 볼 수 있습니다.') + '</ul></div></div>',
+        '<ul class="gap">' + li('<b>What you save</b> is the same YAML file you would write by hand. The YAML tab shows it.', '<b>저장하면</b> 손으로 쓰는 것과 같은 YAML 파일이 됩니다. YAML 탭에서 바로 볼 수 있습니다.') + li('<b>Korean or English</b>: switch in the Language menu while it runs.', '<b>한국어와 영어</b>: 켜 둔 채로 언어 메뉴에서 바꿉니다.') + '</ul></div></div>',
 
         '<h2 class="again">' + t(FILMS['editor-joints'].title[0], FILMS['editor-joints'].title[1]) + '</h2>',
         '<p class="sub">' + t('Move the time, drag the arm, and that moment is recorded. This diverter sends the brown boxes to the side belt.', '시간을 옮기고 팔을 끌면, 그 순간이 기록됩니다. 이 디버터는 갈색 상자를 옆 벨트로 보냅니다.') + '</p>',
