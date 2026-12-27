@@ -37,6 +37,7 @@ async function renderPage(route: string, template: string): Promise<string> {
       routeType: 'path',
       container,
       window: w,
+      ssr: !route.startsWith('/package/'), // 구운 화면을 브라우저가 다시 그리지 않고 이어받는다: 먼저 돌던 영상이 끊기지 않는다. 패키지 페이지는 README 를 새로 받아 그린다
       onStartedLazyDefineComponent: [...pageFactories, ...componentFactories],
       onChildrenConnectedDone: tick,
       onChildrenRouteChanged: tick,

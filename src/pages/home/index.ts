@@ -1,5 +1,5 @@
 import { basePage } from '@/pages/BasePage';
-import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
+import { elementDefine, onConnectedAfter, onConnectedBodyShadow, queryShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { SceneStyle } from '@/styles/SceneStyle';
 import { ALL_REPOS, HOME_META, repoUrl } from '@/data/repos';
@@ -16,7 +16,7 @@ const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-e
 type Pair = [string, string];
 // 영상 · 제목 · 한 문장 · 버튼 · 갈 곳
 const SCENES: Array<[string, Pair, Pair, Pair, string]> = [
-  ['editor-joints', FILMS['editor-joints'].title, ['Build the line with the mouse, then run your real robot code in it.', '마우스로 현장을 만들고, 진짜 로봇 코드를 그 안에서 돌리세요.'], ['Simulator', '시뮬레이터 보기'], '/simulator'],
+  ['editor-roll', FILMS['editor-roll'].title, ['Build one site with the mouse. Test your robot code in as many as you like.', '현장은 마우스로 하나만 만드세요. 로봇 코드는 얼마든지 다른 현장에서 시험합니다.'], ['Simulator', '시뮬레이터 보기'], '/simulator'],
   ['twin-meter', FILMS['twin-meter'].title, ['Your real room and your real robot, measured and brought into the simulator. So that what works in there works out here.', '진짜 방과 진짜 로봇을 재서 시뮬레이터로 옮깁니다. 시뮬레이터에서 된 것이 실물에서도 되도록.'], ['Twin', '트윈 보기'], '/twin'],
   ['one', ['One hour of practice. It goes around.', '한 시간 연습하면, 돌아서 갑니다.'], ['Say what good looks like. A thousand robots practise at once on one laptop.', '무엇이 잘한 것인지만 정하세요. 로봇 천 대가 노트북 한 대에서 한꺼번에 연습합니다.'], ['Learning', '학습 보기'], '/learn'],
   ['motion-arm', FILMS['motion-arm'].title, ['Arm or wheels, just say where. If something is in the way, it goes around.', '팔이든 바퀴든 갈 곳만 정하세요. 막히면 돌아갑니다.'], ['Motion', '움직임 보기'], '/motion'],
@@ -37,6 +37,12 @@ export default (w: Window) => {
   @elementDefine(tagName, { window: w })
   class HomePage extends basePage(w) {
     get meta() { return HOME_META; }
+    @queryShadow('.hero video') private film?: HTMLVideoElement;
+
+    @onConnectedAfter
+    ready() {  // 미리 구운 HTML 은 움직임을 줄이라는 설정을 모른다
+      if (this.film && w.matchMedia?.('(prefers-reduced-motion: reduce)').matches) this.film.autoplay = false, this.film.controls = true, this.film.pause();
+    }
 
     @onConnectedBodyShadow
     render() {

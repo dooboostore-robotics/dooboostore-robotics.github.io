@@ -45,7 +45,13 @@ export default (w: Window) => {
     @onConnectedAfter
     ready() {
       this.show(99); // 영상이 돌기 전에는 포스터 (끝 장면) 의 숫자
-      if (this.video) this.video.muted = true; // HTML 로 넣은 muted 는 iOS 자동 재생에 안 통한다
+      const video = this.video;
+      if (!video) return;
+      video.muted = true; // HTML 로 넣은 muted 는 iOS 자동 재생에 안 통한다
+      // 미리 구운 HTML 은 화면 크기와 설정을 모른다
+      if (w.matchMedia?.('(max-width: 740px)').matches) video.poster = video.poster.replace(/(-m)?\.jpg$/, '-m.jpg');
+      if (this.still) video.autoplay = false, video.controls = true, video.pause();
+      else if (video.paused === false) this.onPlaying(); // (HTML 을 구울 때는 paused 가 없다) 스크립트보다 먼저 돌기 시작한 영상은 'playing' 이 이미 지나갔다
     }
 
     // 화면에 들어오면 돌고, 나가면 멈춘다

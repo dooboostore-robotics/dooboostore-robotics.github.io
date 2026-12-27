@@ -50,6 +50,13 @@ export const FILMS: Record<string, Film> = {
     note: ['', ''],
     alt: 'A pallet load gets two more shapes in the object window; back in the warehouse every roll of the seed changes the loads, the forklift and where everything stands',
   },
+  // editor-seed 의 뒷부분 (7.5 초부터): 메인 페이지
+  'editor-roll': {
+    title: ['One click. A different warehouse.', '한 번 누르면, 다른 창고.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'Every roll of the seed in the editor changes the pallet loads, the forklift and where everything stands in the warehouse',
+  },
   // tools/film/editor_film.cpp (FILM_SCENE=god)
   'editor-god': {
     title: ['Step in while it runs.', '도는 현장에 끼어드세요.'],
