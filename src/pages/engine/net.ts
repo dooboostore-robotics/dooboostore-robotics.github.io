@@ -31,13 +31,13 @@ export const netHtml = () => '<section id="network"><div class="kicker">' + t('I
 
   part(['The robot\'s Wi-Fi carries it once', '로봇의 Wi-Fi 는 한 번만 씁니다'],
     ['Connect one PC to the robot and the rest to that PC. It passes frames on as they came, and drops a copy that arrives by a second road.', 'PC 한 대만 로봇에 붙이고 나머지는 그 PC 에 붙이세요. 받은 프레임을 그대로 넘기고, 다른 길로 또 온 사본은 버립니다.'],
-    flow(n(['robot', '로봇'], ['origin 7f3a · seq 7', 'origin 7f3a · seq 7'], 'on'), a(['Wi-Fi, once', 'Wi-Fi, 한 번']), n('PC', ['relay = true', 'relay = true'], 'on'), a(['wired', '유선']),
+    flow(n(['robot', '로봇'], ['origin 7f3a · seq 7', 'origin 7f3a · seq 7'], 'on'), a(['Wi-Fi, once', 'Wi-Fi, 한 번']), n('PC', ['relay: on', 'relay: on'], 'on'), a(['wired', '유선']),
       col(n(['viewer', '뷰어']), n(['recorder', '녹화']), n(['AI server', 'AI 서버']))),
     ['Services and actions take the same road, up to 8 hops, to the nearest owner. <code>relay</code> is off until you turn it on.', '서비스와 액션도 같은 길로 가장 가까운 주인까지, 최대 8 홉을 갑니다. <code>relay</code> 는 켜야 동작합니다.']) +
 
   part(['One hub, robots kept apart', '허브 하나, 로봇끼리는 따로'],
     ['With several robots on one hub, one robot\'s <code>cmd_vel</code> must not drive another. Name who may talk to everyone; the rest stay separate.', '로봇 여럿이 허브 하나에 붙으면, 한 로봇의 <code>cmd_vel</code> 이 다른 로봇을 몰면 안 됩니다. 모두와 말할 App 만 적으면 나머지는 갈라집니다.'],
-    flow(col(n(['robot 1', '로봇 1']), n(['robot 2', '로봇 2'])), a(['robot ↔ robot blocked', '로봇 ↔ 로봇 막음'], 'two'), n('router', ['relay_filter = {"viz"}', 'relay_filter = {"viz"}'], 'on'), a(['passes', '통과'], 'two'), n('viz', ['sees and drives all of them', '모두 보고 모두 조종'])),
+    flow(col(n(['robot 1', '로봇 1']), n(['robot 2', '로봇 2'])), a(['robot ↔ robot blocked', '로봇 ↔ 로봇 막음'], 'two'), n('router', ['relay filter: viz', 'relay filter: viz'], 'on'), a(['passes', '통과'], 'two'), n('viz', ['sees and drives all of them', '모두 보고 모두 조종'])),
     ['One line runs it: <code>srf app run router --relay-filter viz</code>. It picks routes; it is not a security feature.', '한 줄이면 됩니다: <code>srf app run router --relay-filter viz</code>. 길을 고르는 기능이지 보안 기능은 아닙니다.']) +
 
   part(['Point clouds at 10 Hz on a slow link', '느린 회선에서도 점구름 10 Hz'],

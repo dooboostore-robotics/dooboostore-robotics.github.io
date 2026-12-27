@@ -51,11 +51,29 @@ const OBJECTS: Array<{ icon: string; name: [string, string]; note: [string, stri
     items: ['conveyor', 'hopper', 'baler', 'bale', 'jumbo_bag', 'mesh_cage', 'sorting_basket', 'wheelie_bin', 'workbench', 'worker', 'forklift', 'pallet', 'box_stack', 'roller_shutter', 'steel_column', 'bollard', 'fire_extinguisher', 'sign'] },
 ];
 
-const ROBOTS: Array<[string, [string, string], string]> = [
-  ['turtlebot3_waffle_pi', ['Two driven wheels, LDS lidar, IMU, wheel encoders and a place for a camera. In a physics world its body comes from its URDF and wheel motors drive it.', '바퀴 두 개로 구르고, LDS 라이다, IMU, 바퀴 엔코더, 카메라 자리가 있습니다. 물리 월드에서는 URDF로 몸을 만들고 바퀴 모터로 굴립니다.'], 'WheeledRobot'],
-  ['turtlebot3_manipulation', ['The same robot with an OpenMANIPULATOR-X arm: four joints, a two-finger gripper with limited force, a check against hitting itself, and it knows when it holds something.', '같은 로봇에 OpenMANIPULATOR-X 팔을 얹었습니다. 관절 넷, 힘이 제한된 두 손가락 집게, 자기 몸에 부딪히는지 검사, 물건을 쥐었는지 판정까지 합니다.'], 'ArmRobot'],
-  ['ur5e · ur3e', ['Six-joint arms fixed to the floor, without a tool. The motor gains of the UR3e are estimates.', '바닥에 고정된 6축 팔입니다. 손은 달려 있지 않습니다. UR3e의 모터 값은 추정치입니다.'], 'ArmRobot'],
-  ['drone', ['Follows a speed command with a 0.3 s lag, climbs to a hover height and flies over what is lower than itself, 0 to 10 m. Its odometry drifts when noise is on.', '속도 명령을 0.3초 늦게 따라가고, 떠 있을 높이까지 올라 자기보다 낮은 것 위를 납니다(0~10m). 잡음을 켜면 오도메트리가 흘러갑니다.'], 'FlyingRobot'],
+// srf-simulator data/robots/<이름>.yaml. 그림은 assets/simulator/robot-<이름>.jpg. Microduck 은 모양 파일이 비상업용이라 그림을 싣지 않는다
+const ROBOTS: Array<[string, string, [string, string]]> = [
+  ['spot', 'Spot', ["Boston Dynamics' four legs, 50 kg.", 'Boston Dynamics 의 네 다리 로봇, 50 kg.']],
+  ['spot_arm', 'Spot + arm', ['The same Spot with its arm on top.', '같은 Spot 에 팔을 얹은 것.']],
+  ['atlas', 'Atlas look-alike', ['1.9 m, 90 kg, 56 joints with fingers. We built it from the public spec sheet.', '1.9 m, 90 kg, 손가락까지 관절 56개. 공개된 제원표를 보고 우리가 만든 닮은꼴입니다.']],
+  ['g1', 'Unitree G1', ['A humanoid the size of a child.', '아이만 한 휴머노이드.']],
+  ['h1', 'Unitree H1', ['A full-size humanoid.', '어른만 한 휴머노이드.']],
+  ['go2', 'Unitree Go2', ['Four legs, small enough to carry.', '들고 다닐 만한 네 다리 로봇.']],
+  ['panda', 'Franka Panda', ['Seven joints and a hand.', '관절 일곱에 손까지.']],
+  ['ur5e', 'UR5e', ['Six joints, arm only.', '관절 여섯, 팔만.']],
+  ['ur3e', 'UR3e', ['The smaller one for a bench.', '작업대에 놓는 작은 팔.']],
+  ['openarm', 'OpenArm', ['Two arms with hands on a stand.', '받침대에 선 두 팔과 두 손.']],
+  ['so101', 'SO-101', ['The desk arm of LeRobot.', 'LeRobot 의 책상용 팔.']],
+  ['turtlebot3_waffle_pi', 'TurtleBot3 Waffle Pi', ['Two wheels, lidar and IMU.', '바퀴 둘, 라이다, IMU.']],
+  ['turtlebot3_manipulation', 'TurtleBot3 + arm', ['With an OpenMANIPULATOR-X. It knows when it holds something.', 'OpenMANIPULATOR-X 를 얹었습니다. 물건을 쥐었는지 압니다.']],
+  ['drone', 'Drone', ['With a camera or a 3D lidar.', '카메라나 3D 라이다를 답니다.']],
+  ['skydio_x2', 'Skydio X2', ['A foldable outdoor drone.', '바깥에서 쓰는 드론.']],
+  ['crazyflie', 'Crazyflie 2', ['It fits in a palm.', '손바닥만 한 드론.']],
+];
+
+const BODIES: Array<[[string, string], [string, string]]> = [
+  [['It stands on its legs', '다리로 섭니다'], ['Every joint holds the body up. Push it and it braces, push hard and it falls. Walking is yours to add: send the joint commands from your app.', '관절 하나하나가 힘을 내서 몸을 받칩니다. 밀면 버티고, 세게 밀면 넘어집니다. 걷는 법은 들어 있지 않습니다. 내 앱에서 관절 명령을 보내 만드세요.']],
+  [['Tires give under load', '타이어가 눌립니다'], ['Write how soft and how thick the rubber is. The loaded side sinks, weight shifts to the outer wheel in a turn, and a squashed wheel rolls a shorter way. For robots on two wheels.', '고무가 얼마나 무르고 두꺼운지 적으세요. 짐이 실린 쪽이 내려앉고, 돌 때는 바깥 바퀴로 무게가 옮겨 가고, 눌린 바퀴는 덜 굴러갑니다. 두 바퀴 로봇에서 됩니다.']],
 ];
 
 // multi-control-ws 시뮬레이터가 --robots 로 고르는 종류 (examples/multi-control-ws/simulator/robots/)
@@ -83,7 +101,6 @@ const TEXTURES: Array<{ icon: string; name: [string, string]; note: [string, str
     items: ['apriltag_36h11_30', 'apriltag_36h11_31', 'apriltag_36h11_32'] },
 ];
 
-const ROBOT_IMG = ['turtlebot3_waffle_pi', 'turtlebot3_manipulation', 'ur5e', 'drone'];
 const IMG: Record<string, string> = { emong_carton_choco: 'emong_carton', maze_pillar_connector: 'maze_pillar', box: 'obstacle' };
 
 // 월드 = srf-simulator data/worlds/<이름>.yaml
@@ -256,7 +273,7 @@ export default (w: Window) => {
         '<div class="na">' + flow(n('my_robot.urdf', ['the kind of file ROS uses', 'ROS 가 쓰는 그 형식'], 'on'), a(),
           grid(n(['Body', '몸'], ['collision shapes, weights, joints and limits, in MuJoCo', '충돌 형상 · 무게 · 관절 · 한계, MuJoCo 에서']), n(['Sensors', '센서'], ['the lidar and cameras sit where the URDF puts them', '라이다와 카메라가 URDF 의 그 자리에']),
           n(['Looks', '모습'], ['its meshes, on screen and in camera images', '메시, 화면과 카메라 영상에']), n(['Frames', '좌표'], ['tf for navigation and the viewers', '주행과 뷰어가 쓰는 tf']))) + '</div>',
-        '<p class="sub small">' + t('Copy the URDF of the robot you start from, move the camera or add a bracket, and pass its path: <code>ArmRobot(config, "my_robot.urdf")</code>. Wheel size, motors, sensors and joint names are in its <code>_robot.yaml</code>.', '시작할 로봇의 URDF 를 복사해 카메라를 옮기거나 브래킷을 더하고 경로를 넘기세요: <code>ArmRobot(config, "my_robot.urdf")</code>. 바퀴 크기, 모터, 센서, 관절 이름은 <code>_robot.yaml</code>에 적습니다.') + '</p></section>',
+        '<p class="sub small">' + t('Copy the URDF of the robot you start from and move the camera or add a bracket. Then write <code>urdf: ./my_robot.urdf</code> in your robot’s <code>.yaml</code>. Wheel size, motors, sensors and joint names are in that file too.', '시작할 로봇의 URDF 를 복사해 카메라를 옮기거나 브래킷을 더하세요. 그리고 내 로봇의 <code>.yaml</code>에 <code>urdf: ./my_robot.urdf</code> 라고 적습니다. 바퀴 크기, 모터, 센서, 관절 이름도 그 파일에 있습니다.') + '</p></section>',
 
         '<section id="plugins"><div class="kicker">ISimPlugin</div>',
         '<h2>' + t('Hardware is a plugin.', '하드웨어는 플러그인입니다.') + '</h2>',
@@ -270,9 +287,12 @@ export default (w: Window) => {
         '</ul></div></div></section>',
 
         '<section id="robots"><div class="kicker">data/robots</div>',
-        '<h2>' + t('A robot is two files.', '로봇은 파일 둘입니다.') + '</h2>',
-        '<p class="sub">' + t('<code>&lt;name&gt;.yaml</code> is the body: a URDF, weights, friction. <code>&lt;name&gt;_robot.yaml</code> is how it moves: wheels, motors, sensors, arm. Five come with it. Copy one and change it into yours.', '<code>&lt;이름&gt;.yaml</code>은 몸입니다. URDF, 무게, 마찰을 적습니다. <code>&lt;이름&gt;_robot.yaml</code>은 움직이는 법입니다. 바퀴, 모터, 센서, 팔을 적습니다. 다섯 대가 들어 있고, 하나를 복사해 내 로봇으로 고치면 됩니다.') + '</p>',
-        '<div class="rcards">' + ROBOTS.map(([name, [en, ko], urdf], n) => '<div class="rcard"><img loading="lazy" src="/assets/simulator/robot-' + ROBOT_IMG[n] + '.jpg" alt="' + esc(name) + '"><div class="rb"><code>' + esc(name) + '</code><p>' + t(en, ko) + '</p><p class="urdf"><i class="fa-solid fa-gears"></i><span class="mono">robots::' + esc(urdf) + '</span></p></div></div>').join('') + '</div>',
+        '<h2>' + t('A robot is one file.', '로봇은 파일 하나입니다.') + '</h2>',
+        '<p class="sub">' + t('The URDF decides the shape. <code>&lt;name&gt;.yaml</code> points at that URDF and adds what it does not say: wheels, motors, sensors, arm, weights, friction. Seventeen come with it. Copy one and change it into yours.', '모양은 URDF 가 정합니다. <code>&lt;이름&gt;.yaml</code>은 그 URDF 를 가리키고, 거기 없는 바퀴, 모터, 센서, 팔, 무게, 마찰을 적습니다. 열일곱 대가 들어 있고, 하나를 복사해 내 로봇으로 고치면 됩니다.') + '</p>',
+        '<picture><source media="(max-width: 740px)" srcset="/assets/simulator/robots-m.jpg"><img class="team" loading="lazy" src="/assets/simulator/robots.jpg" alt="Ten of the robots that come with the simulator standing together: humanoids, four-legged robots, arms and a TurtleBot3 with an arm"></picture>',
+        '<div class="rcards">' + ROBOTS.map(([file, name, [en, ko]]) => '<div class="rcard"><img loading="lazy" src="/assets/simulator/robot-' + file + '.jpg" alt="' + esc(name) + '"><div class="rb"><b>' + esc(name) + '</b><p>' + t(en, ko) + '</p><code>' + file + '.yaml</code></div></div>').join('') + '</div>',
+        '<p class="sub small">' + t('Microduck is in the box too; its meshes are for non-commercial use only. Our Atlas is not made or endorsed by Boston Dynamics. Many motor values are estimates: measure your own robot before you trust them.', 'Microduck 도 들어 있습니다. 다만 모양 파일은 비상업용입니다. Atlas 닮은꼴은 Boston Dynamics 가 만들거나 보증한 것이 아닙니다. 모터 값에는 추정치가 많으니, 믿고 쓰기 전에 내 로봇을 재 보세요.') + '</p>',
+        '<div class="rows edit">' + BODIES.map(([[ne, nk], [en, ko]]) => '<div class="row"><b>' + t(ne, nk) + '</b><p>' + t(en, ko) + '</p></div>').join('') + '</div>',
         '<h3 class="sh">' + t('Kinds you can pick in multi-control-ws', 'multi-control-ws 에서 고르는 종류') + '</h3><div class="rows">' + KINDS.map(([k, [en, ko]]) => '<div class="row"><code>' + k + '</code><p>' + t(en, ko) + '</p></div>').join('') + '</div>' +
         '<p class="sub small">' + t('Helpers for your own: <code>RobotBuilder</code> builds a body from bodies, geoms, hinges, slides and motors; <code>ArmCollision</code> checks self-collision from a URDF + SRDF; <code>export_urdf()</code> writes a built body back as URDF text.', '직접 만들 때 쓰는 도구: <code>RobotBuilder</code> 는 몸 · 형상 · 힌지 · 슬라이드 · 모터로 로봇을 만들고, <code>ArmCollision</code> 은 URDF + SRDF 로 자기 충돌을 검사하고, <code>export_urdf()</code> 는 만든 몸을 URDF 글로 내보냅니다.') + '</p></section>',
 
@@ -318,7 +338,7 @@ export default (w: Window) => {
 
         '<section id="yours"><div class="kicker">C++20</div>',
         '<h2>' + t('Your own world, your own robot.', '내 월드, 내 로봇.') + '</h2>',
-        '<p class="sub">' + t('A world is a file. A robot is two files, or a class of your own with a <code>tick</code> that moves it and reads its sensors. Bind it to an App and the simulator does the rest. Link only the core for a run without a screen, add the Qt window when you want to look.', '월드는 파일 하나입니다. 로봇은 파일 둘이거나, 움직이고 센서를 읽는 <code>tick</code>을 가진 내 클래스입니다. App에 묶으면 나머지는 시뮬레이터가 합니다. 화면 없이 돌릴 땐 코어만, 보고 싶을 땐 Qt 창을 더 링크합니다.') + '</p>',
+        '<p class="sub">' + t('A world is a file. A robot is one file, or a class of your own with a <code>tick</code> that moves it and reads its sensors. Bind it to an App and the simulator does the rest. Link only the core for a run without a screen, add the Qt window when you want to look.', '월드는 파일 하나입니다. 로봇도 파일 하나이거나, 움직이고 센서를 읽는 <code>tick</code>을 가진 내 클래스입니다. App에 묶으면 나머지는 시뮬레이터가 합니다. 화면 없이 돌릴 땐 코어만, 보고 싶을 땐 Qt 창을 더 링크합니다.') + '</p>',
         '<div class="cols"><div>' + code(WORLD_CODE, 'C++') + '</div><div>',
         code('git clone https://github.com/dooboostore-robotics/srf-simulator.git && cd srf-simulator\ncmake -S . -B build -DCMAKE_BUILD_TYPE=Release\ncmake --build build -j 4\n./build/srf_simulator --duration 20', 'terminal'),
         '<ul class="gap">',
@@ -374,6 +394,7 @@ const STYLE = [
   '.rows { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }',
   '.row { display: grid; grid-template-columns: 500px 1fr; gap: 20px; padding: 14px 18px; border-top: 1px solid var(--line); align-items: baseline; }',
   '.row:first-child { border-top: 0; } .again { margin-top: 72px; } .rows.edit { margin-top: 28px; } @media (min-width: 961px) { .rows.edit .row { grid-template-columns: 220px 1fr; } }',
+  '.row > code { justify-self: start; }',
   '.row p { margin: 0; font-size: 14.5px; line-height: 1.65; }',
   '.urdf { margin-top: 10px !important; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .urdf i { color: var(--accent-text); font-size: 15px; width: 18px; text-align: center; } .urdf b { color: var(--accent-text); letter-spacing: .04em; margin-right: 2px; } .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; }',
   '.objgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }',
@@ -382,7 +403,8 @@ const STYLE = [
   '.rcard, .wcard, .ocard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }',
   '.rcard img, .wcard img, .ocard img { width: 100%; display: block; background: #eef1ef; }',
   '.rcard .rb, .wcard { padding: 0; } .rcard .rb { padding: 12px 16px 14px; } .wcard code, .wcard p { margin: 10px 16px 0; display: block; } .wcard p { margin-bottom: 14px; font-size: 14px; color: var(--muted); } .wcard code { width: fit-content; }',
-  '.rcard .rb p { margin: 8px 0 0; font-size: 14px; }',
+  '.rcards { grid-template-columns: repeat(4, 1fr); } .rcard .rb b { font-size: 16px; color: var(--text-strong); } .rcard .rb p { margin: 4px 0 10px; font-size: 14px; } .rcard .rb code { font-size: 11.5px; overflow-wrap: anywhere; }',
+  '.team { display: block; width: 100%; border-radius: 18px; margin: 28px 0 16px; }',
   '.ogrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 8px; }',
   '.ocard code { display: block; margin: 8px 12px 10px; font-size: 12px; width: fit-content; }',
   '.obj { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }',
@@ -398,6 +420,6 @@ const STYLE = [
   '.cta { display: flex; flex-wrap: wrap; gap: 10px; }',
   '.btn { padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }',
   '.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
-  '@media (max-width: 960px) { .rcards, .wgrid, .ogrid { grid-template-columns: 1fr; } .cols, .objgrid { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .row { grid-template-columns: 1fr; gap: 6px; } }',
+  '@media (max-width: 960px) { .rcards { grid-template-columns: repeat(2, 1fr); gap: 10px; } .wgrid, .ogrid { grid-template-columns: 1fr; } .cols, .objgrid { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(2, 1fr); } .row { grid-template-columns: 1fr; gap: 6px; } }',
   '@media (max-width: 768px) { .wrap { padding: 48px 20px 70px; } h1 { font-size: 36px; } h2 { font-size: 28px; } section { padding-top: 56px; } }',
 ].join('\n');

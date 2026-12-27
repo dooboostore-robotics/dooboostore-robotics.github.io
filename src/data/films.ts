@@ -57,6 +57,25 @@ export const FILMS: Record<string, Film> = {
     note: ['', ''],
     alt: 'Every roll of the seed in the editor changes the pallet loads, the forklift and where everything stands in the warehouse',
   },
+  // 드론 떼: srf-examples tests/swarm 의 관제 화면을 찍은 것 (tools/film/swarm_film.cjs)
+  'swarm-show': {
+    title: ['48 drones. One show.', '드론 48대가, 하나의 쇼로.'],
+    keys: [],
+    note: ['', ''],
+    alt: '48 drones rise from a grid, write SRF in lights, then turn into a globe and a double helix before landing back in the grid',
+  },
+  'swarm-command': {
+    title: ['One operator is enough.', '한 사람이면 됩니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'The control screen: a drag selects 24 drones, a second drag lines them up elsewhere, then a logo dropped on the page is flown by all 48',
+  },
+  'swarm-failover': {
+    title: ['One leader dies. The show goes on.', '조장이 죽어도, 쇼는 이어집니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'Leader 1 stops answering and its 24 drones lose their lights; leader 2 takes them, the show goes on, and they return once leader 1 is back',
+  },
   // tools/film/editor_film.cpp (FILM_SCENE=god)
   'editor-god': {
     title: ['Step in while it runs.', '도는 현장에 끼어드세요.'],

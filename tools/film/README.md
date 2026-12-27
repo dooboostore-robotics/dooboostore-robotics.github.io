@@ -180,3 +180,13 @@ python truth_film.py 1920 960 <data1> <data2> … | ffmpeg …                  
 ./bench_film look <기록> <manipulator.urdf> - 2 1920 960 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 30 -pix_fmt yuv420p -movflags +faststart motion-arm.mp4   # 폰은 900 1080
 ./drive_film fly <기록> <drone.urdf> multi_control_description=<폴더> 1920 960 video | ffmpeg …
 ```
+
+시뮬레이터 페이지의 로봇 사진 (`assets/simulator/robot-*.jpg` · `robots.jpg`): `robot_photos.py` 가 로봇마다 월드를 써서 `srf_simulator_world --picture` 로 두 번 찍어 자리를 맞추고, `robot_group.py` 가 단체 사진의 월드를 쓴다 (그 사진은 `tools/world.cpp` 의 그림 크기를 2560x1280 으로 바꾼 사본으로 찍었다). Microduck 의 모양 파일은 비상업용이라 사진을 싣지 않는다.
+
+움직임 페이지의 드론 떼 (`swarm-*`): srf-examples 의 사본에서 `tests/swarm` 을 짓고 (포트는 다른 것과 겹치지 않게) 조장 둘 · `swarm_simulator --headless` · 웹 화면 (8195) 을 띄운 뒤 `swarm_film.cjs` 를 `tests/swarm` 에 두고 찍는다. 그 폴더의 `up.sh` 에 조장 1 을 켜는 함수 `l1` 과 `l1.pid` 가 있어야 한다. 배터리가 닳으니 한 편마다 새로 띄운다. 컴퓨터가 바쁘면 조장이 살아난 뒤 돌아오는 것이 늦어진다: 48/48 로 끝났는지, "Too close" 가 뜨지 않았는지 보고 쓴다.
+
+```bash
+ZOOM=-120 SEC=36 node swarm_film.cjs show 1920 960 show && python3 swarm_join.py show 3 swarm-show.mp4              # 폰은 900 1080, ZOOM=-60
+PICTURE=<그림.png> node swarm_film.cjs command 1920 960 cmd && python3 swarm_join.py cmd 2 swarm-command.mp4
+ZOOM=-120 BACK=20 node swarm_film.cjs failover 1920 960 fail && python3 swarm_join.py fail 2 swarm-failover.mp4 0 25   # 폰은 0 26.5, ZOOM=-100
+```
