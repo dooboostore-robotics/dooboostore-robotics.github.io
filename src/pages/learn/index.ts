@@ -117,7 +117,7 @@ export default (w: Window) => {
     render() {
       return [
         '<style>', GlobalStyle, SceneStyle, STYLE, '</style>',
-        '<header class="hero"><srf-replay kind="rooms"></srf-replay>',
+        '<header class="hero"><srf-replay kind="rooms" autoplay></srf-replay>',
         '<h1>' + t('17 days of practice in 66 minutes.', '17일치 연습을 66분 만에.') + '</h1>',
         '<p>' + t('Tuning by hand all night? Let the robot practise instead.', '손으로 튜닝하느라 밤새우셨죠. 이제 로봇이 직접 연습합니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-gym') + '" target="_blank" rel="noopener">' + t('Get srf-gym', 'srf-gym 받기') + '</a><span class="btn" data-path="/twin">' + t('See the twin', '트윈 보기') + '</span></div>',

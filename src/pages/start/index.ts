@@ -69,7 +69,7 @@ export default (w: Window) => {
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
-        '<srf-replay kind="start" wide></srf-replay><div class="wrap">',
+        '<srf-replay kind="start" autoplay wide></srf-replay><div class="wrap">',
         '<h1>' + t('A robot moving on your screen, in four steps.', '화면 속 로봇이 움직이기까지, 네 단계.') + '</h1>',
         '<p class="lead">' + t('No robot needed. Build the recycling robot from srf-examples and run it in the simulator — the same code that runs on the real TurtleBot3. Then make a robot of your own.', '로봇이 없어도 됩니다. srf-examples 의 재활용 로봇을 빌드해서 시뮬레이터에서 돌려 보세요 — 실제 TurtleBot3 에서 도는 것과 같은 코드입니다. 그다음 내 로봇을 만듭니다.') + '</p>',
 

@@ -42,7 +42,7 @@ export default (w: Window) => {
     render() {
       return [
         '<style>', GlobalStyle, SceneStyle, STYLE, '</style>',
-        '<header class="hero"><srf-replay kind="twin"></srf-replay>',
+        '<header class="hero"><srf-replay kind="twin" autoplay></srf-replay>',
         '<h1>' + t('A simulator that drives like your robot.', '내 로봇처럼 움직이는 시뮬레이터.') + '</h1>',
         '<p>' + t('It worked in simulation and failed on the robot? The simulator was guessing. Now it measures the real thing.', '시뮬에선 됐는데 실물은 안 됐죠. 시뮬레이터가 짐작했기 때문입니다. 이제는 진짜를 재서 맞춥니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-twin') + '" target="_blank" rel="noopener">' + t('Get srf-twin', 'srf-twin 받기') + '</a><span class="btn" data-path="/learn">' + t('See the learning', '학습 보기') + '</span></div>',

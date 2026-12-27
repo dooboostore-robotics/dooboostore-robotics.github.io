@@ -32,7 +32,7 @@ export HOME=$OUT CFFIXED_USER_HOME=$OUT FILM_ART=$OUT/art FILM_PICTURE=$OUT/my-p
 FILM_SCENE=text $OUT/editor_film 1920 960 1.5 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 26 -pix_fmt yuv420p -movflags +faststart $OUT/text.mp4   # 폰은 900 1080
 ```
 
-편집기의 장면 (`FILM_SCENE`): 비움 = 방 꾸미기, `tune` = 기울이기 · 마찰, `touch` = 옮기고 돌리고 키우기, `paint` = 내 그림 · 재질 입히기 (`FILM_PICTURE`), `text` = 3D 와 YAML 이 함께 바뀜, `usd` = USD 를 끌어다 놓고 관절 움직이기 (`editor-usd`), `make` = 분류 라인의 디버터를 관절로 만들어 돌리기 (`editor-joints`), `god` = 도는 현장에 끼어들기. `touch` · `text` 는 쓰지 않은 초안이다. 헤더와 부품이 어긋나면 엉뚱한 데서 죽으므로, 누가 고치는 중인 소스 말고 커밋을 따로 떠서 짓는다 (`git clone --shared`).
+편집기의 장면 (`FILM_SCENE`): 비움 = 방 꾸미기, `tune` = 기울이기 · 마찰, `touch` = 옮기고 돌리고 키우기, `paint` = 내 그림 · 재질 입히기 (`FILM_PICTURE`), `text` = 3D 와 YAML 이 함께 바뀜, `usd` = USD 를 끌어다 놓고 관절 움직이기 (`editor-usd`), `make` = 분류 라인의 디버터를 관절로 만들어 돌리기 (`editor-joints`), `god` = 도는 현장에 끼어들기 (`editor-god`, 폰은 배율 1.2), `paint` = `editor-paint` (`FILM_PICTURE` 는 정사각형), `seed` = 모양 · 배치를 더하고 seed 를 다시 뽑기 (`editor-seed`). `touch` · `text` 는 쓰지 않은 초안이다. 헤더와 부품이 어긋나면 엉뚱한 데서 죽으므로, 누가 고치는 중인 소스 말고 커밋을 따로 떠서 짓는다 (`git clone --shared`).
 새 장면은 `editor_scenes.hpp` 에 함수 하나로 쓰고 `editor_film.cpp` 의 `scenes` 에 이름을 단다. 끌기 · 누르기 · 치기는 이미 있는 것을 쓴다: `glide` `click` `pull` `bring` `along` `turn` `grow` `type` `slide` `play`.
 
 **찍을 때**: 사람의 이름 · 집 · 폴더 경로가 화면에 나오지 않게 한다. 예시는 현업에서 쓸 법한 것으로 고른다.

@@ -1,7 +1,7 @@
 // 편집기 영상: 진짜 편집기 창 (srf_simulator_editor) 에 마우스 · 키보드 이벤트를 보내고, 창을 장마다 받아 적는다. 커서와 끌려 오는 그림만 여기서 그린다
 //   editor_film <w> <h> <배율> > raw.rgb        editor_film <w> <h> <배율> still <장> > one.rgb        h > w 면 3D 화면만 (폰)
 //   장면은 FILM_SCENE: 비우면 방 꾸미기 (simulator-editor), tune 이면 기울이기 · 마찰 (simulator-tune, tune_world.yaml 의 절대 경로를 FILM_WORLD 로),
-//   touch · paint · text · usd · make (관절 · 움직임) · god 는 editor_scenes.hpp
+//   touch · paint · text · usd · make (관절 · 움직임) · god · seed (one_of) 는 editor_scenes.hpp
 //   물리는 한 장에 1/30 초만큼 직접 돌린다. 만드는 법: README.md
 #include <QApplication>
 #include <QButtonGroup>
@@ -18,6 +18,8 @@
 #include <QImage>
 #include <QSettings>
 #include <QStatusBar>
+#include <QTabBar>
+#include <QScreen>
 #include <QColorDialog>
 #include <QMenu>
 #include <QPlainTextEdit>
@@ -52,6 +54,7 @@
 #define private public  // 창 안의 화면 · 목록을 바로 잡는다
 #define protected public
 #include "srf_simulator/scene/scene_edit.hpp"
+#include "editor/curve.hpp"
 #include "editor/drawing.hpp"
 #include "editor/inspector.hpp"
 #include "editor/library.hpp"
@@ -328,7 +331,7 @@ int main(int argc, char** argv) {
   }
   if (const auto scene = qEnvironmentVariable("FILM_SCENE"); !scene.isEmpty()) {
     window->statusBar()->hide();  // 저장한 자리 (경로) 가 뜬다
-    const std::map<QString, std::function<void(const Aim&)>> scenes{{"touch", touch}, {"paint", paint}, {"text", text}, {"usd", usd}, {"make", make}, {"god", god}};
+    const std::map<QString, std::function<void(const Aim&)>> scenes{{"touch", touch}, {"paint", paint}, {"text", text}, {"usd", usd}, {"make", make}, {"god", god}, {"seed", seed}};
     scenes.at(scene)([&](Vec3 to, double distance, int n) {
       if (n > 0) return fly(to, distance, n);
       look = to, far = distance, aim(look, far), view->setUpdatesEnabled(true), view->grab(), settle(100), view->setUpdatesEnabled(false);

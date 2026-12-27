@@ -41,7 +41,28 @@ export const FILMS: Record<string, Film> = {
     title: ['Make a machine. Watch it work.', '기계를 만들고, 바로 돌려 봅니다.'],
     keys: [],
     note: ['', ''],
-    alt: 'In the editor the arm of a diverter becomes a joint, its range is dragged, it gets a motion on the timeline, and on the running sorting line it pushes the brown boxes onto the side belt while the blue ones go straight on',
+    alt: 'In the editor the arm of a diverter becomes a joint, its range is dragged, it gets a motion by moving the time and dragging the arm, a speed curve is shaped, and on the running sorting line it pushes the brown boxes onto the side belt while the blue ones go straight on',
+  },
+  // tools/film/editor_film.cpp (FILM_SCENE=seed)
+  'editor-seed': {
+    title: ['Roll the seed. A new site.', '주사위 한 번에, 다른 현장.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'A pallet load gets two more shapes in the object window; back in the warehouse every roll of the seed changes the loads, the forklift and where everything stands',
+  },
+  // tools/film/editor_film.cpp (FILM_SCENE=god)
+  'editor-god': {
+    title: ['Step in while it runs.', '도는 현장에 끼어드세요.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'While a robot drives down a warehouse lane, boxes are dropped in front of it, a hand lifts it and sets it down in a stack of cartons, a hammer hits the stack and an earthquake shakes the floor',
+  },
+  // tools/film/editor_film.cpp (FILM_SCENE=paint)
+  'editor-paint': {
+    title: ['Your picture. Your material.', '내 그림을, 그대로 입힙니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'A sign picture is dropped into the file list and onto a board, then a tank is covered in concrete, rubber, plastic and brushed metal, and turned into shiny metal',
   },
   // tools/film/editor_film.cpp (FILM_SCENE=usd)
   'editor-usd': {

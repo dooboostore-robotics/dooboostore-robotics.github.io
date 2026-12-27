@@ -127,7 +127,7 @@ QImage file_icon(const QString& name, const QImage& inside) {
   QPainter p(&out);
   p.setRenderHint(QPainter::SmoothPixmapTransform), p.setRenderHint(QPainter::Antialiasing);
   if (inside.isNull()) p.setPen(Qt::NoPen), p.setBrush(QColor(238, 240, 244)), p.drawRoundedRect(QRectF(100, 10, 120, 160), 12, 12);
-  else p.drawImage(QRectF(60, 10, 200, 160), inside);
+  else p.drawImage(QRectF(80, 10, 160, 160), inside);
   QFont font = p.font();
   font.setPixelSize(30), font.setWeight(QFont::DemiBold), p.setFont(font), p.setPen(Qt::white);
   p.drawText(QRectF(0, 178, 320, 50), Qt::AlignCenter, name);
@@ -140,10 +140,10 @@ void paint(const Aim& aim) {
   const QString picture = qEnvironmentVariable("FILM_PICTURE");
   const std::string steel = "color: [0.30, 0.34, 0.38], texture: package://srf_simulator/textures/metal_2.jpg, texture_size: 0.8, gloss: 0.5";
   begin("station.yaml", std::string("lighting: {key: 0.8, fill: 0.4}\nobjects:\n") + kFloor +
-    "  sign: {body_type: static, shape: box, size: [0.03, 1.2, 0.6], color: [0.9, 0.9, 0.9], texture_size: 1.2, pose: {x: 0.6, y: 0.65, z: 0.55, yaw: 3.1416}}\n"
-    "  posts: {body_type: static, parts: {left: {shape: box, size: [0.05, 0.05, 1.15], " + steel + ", pose: {x: 0.64, y: 1.1}}, right: {shape: box, size: [0.05, 0.05, 1.15], " + steel + ", pose: {x: 0.64, y: 0.2}}}}\n"
+    "  sign: {body_type: static, shape: box, size: [0.03, 0.8, 0.8], color: [0.9, 0.9, 0.9], texture_size: 0.8, pose: {x: 0.6, y: 0.65, z: 0.35, yaw: 3.1416}}\n"
+    "  posts: {body_type: static, parts: {left: {shape: box, size: [0.05, 0.05, 1.15], " + steel + ", pose: {x: 0.64, y: 0.95}}, right: {shape: box, size: [0.05, 0.05, 1.15], " + steel + ", pose: {x: 0.64, y: 0.35}}}}\n"
     "  tank: {body_type: static, shape: cylinder, radius: 0.36, height: 0.95, color: [0.9, 0.9, 0.9], texture_size: 0.8, roughness: 0.8, metallic: 0.0, pose: {x: 0.3, y: -0.6}}\n"
-    "  plinth: {body_type: static, shape: cylinder, radius: 0.42, height: 0.06, " + steel + ", pose: {x: 0.3, y: -0.6}}\n", aim, {0.4, 0.05, 0.5}, tall ? 4.6 : 3.2);
+    "  plinth: {body_type: static, shape: cylinder, radius: 0.42, height: 0.06, " + steel + ", pose: {x: 0.3, y: -0.6}}\n", aim, {0.4, 0.05, 0.5}, tall ? 2.9 : 3.2);
   shelf("Textures"), hold(4);
   auto* library = window->library_;
   if (!tall) {
@@ -156,7 +156,7 @@ void paint(const Aim& aim) {
   QApplication::sendEvent(library, &enter);
   QDropEvent drop({300, 60}, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
   QApplication::sendEvent(library, &drop), pressed = false, carried = {}, settle(200), library->pool_.waitForDone(), settle(60), hold(6);
-  bring(std::filesystem::path(picture.toStdString()).stem().string(), {0.585, 0.65, 0.85}, 8, 16), hold(2), window->choose({}), settle(60), hold(10);
+  bring(std::filesystem::path(picture.toStdString()).stem().string(), {0.585, 0.65, 0.75}, 8, 16), hold(2), window->choose({}), settle(60), hold(10);
   shelf("Textures");
   for (const char* one : {"concrete_1", "rubber", "plastic_1", "brushed_metal"}) bring(one, {-0.05, -0.55, 0.6}, 8, 11), window->choose({}), settle(60), hold(7);
   window->choose(thing("tank")), settle(60);
@@ -284,6 +284,19 @@ void swing_knob(editor::Knob::Kind kind, double by, int n) {
   }
   std::fprintf(stderr, "no knob\n"), std::exit(1);
 }
+// 창 안의 것에 마우스를 그대로 보낸다
+void on_widget(QWidget* to, QEvent::Type type) {
+  const QPointF p(to->mapFrom(front, cursor));
+  pressed = type != QEvent::MouseButtonRelease;
+  QMouseEvent event(type, p, to->mapToGlobal(p), type == QEvent::MouseMove ? Qt::NoButton : Qt::LeftButton, pressed ? Qt::LeftButton : Qt::NoButton, Qt::NoModifier);
+  QApplication::sendEvent(to, &event);
+}
+void tap_on(QAbstractButton* button, const std::function<void()>& instead = {}) {
+  if (button == nullptr) std::fprintf(stderr, "no button\n"), std::exit(1);
+  if (!tall || whole) glide(QPointF(button->mapTo(front, button->rect().center())), 9), pressed = true, hold(2), pressed = false;
+  instead ? instead() : button->click();
+  settle(100), hold(2);
+}
 // 막대의 단추를 글쇠로 찾아 누른다
 void tap(const char* shortcut) {
   for (auto* one : front->bar_->actions()) {
@@ -335,25 +348,36 @@ void make(const Aim& aim) {
   tap("O"), along(Handle::X, -0.37, 16), tap("O"), hold(3);  // 관절의 자리만 기둥 위로
   swing_knob(editor::Knob::Kind::Upper, -0.66, 20), hold(4);
   tap("C"), hold(12), tap("C");
-  menu_of("Motion", "Back and forth"), hold(5);
+  // 움직임: 빨간 막대를 옮기고, 팔을 끌면 그 순간의 키가 찍힌다
   auto* line = front->timeline_;
-  const auto on_ruler = [&](double u) { return QPointF(line->ruler_->mapTo(front, QPoint(static_cast<int>(line->x_of(u)), 20))); };
-  const auto scrub = [&](double from, double to, int n) {
-    for (int i = 0; i <= n; ++i) { const double u = from + (to - from) * i / n; cursor = on_ruler(u), line->now_ = u, line->ruler_->update(), stage->hold(u), settle(15), frame(); }
+  tap_on(line->findChild<QPushButton*>("make_motion"));
+  const auto on_ruler = [&](double t) { return QPointF(line->sheet_->mapTo(front, QPoint(static_cast<int>(line->x_of(t)), 10))); };
+  const auto head = [&](double from, double to, int n) {
+    glide(on_ruler(from), 8), on_widget(line->sheet_, QEvent::MouseButtonPress);
+    glide(on_ruler(to), n, [&] { on_widget(line->sheet_, QEvent::MouseMove), settle(10); }), on_widget(line->sheet_, QEvent::MouseButtonRelease), hold(2);
   };
-  glide(on_ruler(0), 10), pressed = true, scrub(0, 1, 18), pressed = false, hold(2);
-  // 가운데 키를 넣고 0 으로: 상자가 올 때까지 기다린다
-  glide(on_ruler(0.5), 8), line->add_key(0.5), settle(80), hold(4);
-  if (auto* box = line->values_->findChild<QDoubleSpinBox*>()) {
-    glide(QPointF(box->mapTo(front, box->rect().center())), 7), pressed = true, hold(2), pressed = false;
-    box->setValue(0.0), settle(80), hold(4);
-  }
-  // 키를 끌어 때를 맞춘다
-  const auto on_key = [&](QEvent::Type type, Qt::MouseButton button, Qt::MouseButtons held) { const QPointF p(line->ruler_->mapFrom(front, cursor)); QMouseEvent event(type, p, line->ruler_->mapToGlobal(p), button, held, Qt::NoModifier); QApplication::sendEvent(line->ruler_, &event); };
-  glide(on_ruler(0.5), 7), pressed = true, on_key(QEvent::MouseButtonPress, Qt::LeftButton, Qt::LeftButton);
-  glide(on_ruler(0.3), 12, [&] { on_key(QEvent::MouseMove, Qt::NoButton, Qt::LeftButton), settle(10); });
-  on_key(QEvent::MouseButtonRelease, Qt::LeftButton, Qt::NoButton), pressed = false, hold(4);
-  glide(on_ruler(0), 7), pressed = true, scrub(0, 1, 16), scrub(1, 0, 10), pressed = false, line->stop();
+  head(0, 0.6, 10), line->press(Qt::Key_K, {}), settle(60), hold(4);  // 여기까지는 기다린다
+  head(0.6, 2.0, 14), swing_knob(editor::Knob::Kind::Position, 0.86, 20), hold(4);
+  // 속도 곡선: 준비된 것을 고르고 점을 끌어 다듬는다
+  glide(QPointF(line->sheet_->mapTo(front, QPoint(static_cast<int>(line->x_of(1.3)), 33))), 9);
+  on_widget(line->sheet_, QEvent::MouseButtonPress), on_widget(line->sheet_, QEvent::MouseButtonRelease), settle(60);
+  auto* curve = line->curve_;
+  curve->beat_.stop(), popup = curve, popup_at = QPointF(front->mapFromGlobal(curve->pos()));
+  popup_at.setX(std::clamp<double>(popup_at.x(), 8.0, front->width() - curve->width() - 8.0)), popup_at.setY(std::clamp<double>(popup_at.y(), 8.0, front->height() - curve->height() - 8.0));
+  const auto beat = [&](int n) { for (int i = 0; i < n; ++i) curve->clock_ = std::fmod(curve->clock_ + 1.0 / 40.0, 1.0), frame(); };
+  const auto in_popup = [&](QWidget* w, QPointF p) { return popup_at + QPointF(w->mapTo(curve, QPoint(0, 0))) + p; };
+  beat(8);
+  auto* soft = curve->findChild<QToolButton*>("curve_3");
+  glide(in_popup(soft, QPointF(soft->rect().center())), 9), pressed = true, soft->click(), settle(60), beat(3), pressed = false, beat(22);
+  { const auto points = AnimationConfig::curve(curve->now_).value();
+    const auto send = [&](QEvent::Type type, QPointF p) { QMouseEvent event(type, p, curve->canvas_->mapToGlobal(p), Qt::LeftButton, type == QEvent::MouseButtonRelease ? Qt::NoButton : Qt::LeftButton, Qt::NoModifier); QApplication::sendEvent(curve->canvas_, &event); };
+    const QPointF from = curve->place(points[2], points[3]), to = curve->place(0.35, 1.0);
+    glide(in_popup(curve->canvas_, from), 9), pressed = true, send(QEvent::MouseButtonPress, from);
+    for (int i = 1; i <= 14; ++i) { const QPointF p = from + (to - from) * ease(i / 14.0); cursor = in_popup(curve->canvas_, p), send(QEvent::MouseMove, p), settle(10), beat(1); }
+    send(QEvent::MouseButtonRelease, to), pressed = false, beat(20); }
+  popup = nullptr, curve->hide(), settle(40);
+  { auto* box = line->repeat_; glide(QPointF(box->mapTo(front, box->rect().center())), 9), pressed = true, hold(2), pressed = false, box->setCurrentIndex(2), emit box->activated(2), settle(80), hold(4); }
+  head(0, 2.0, 16), glide(on_ruler(2.0), 1), line->stop(), settle(40), hold(3);
   window->documents_.save(art("diverter.yaml"));
   back(), whole = false, window->choose({}), settle(300);
   aim({5.05, 0.45, 0.7}, tall ? 3.3 : 3.2, 0);
@@ -395,8 +419,8 @@ void god(const Aim& aim) {
   for (int level = 0; level < 4; ++level)  // 차로 끝의 상자 더미
     for (int i = 0; i < 4 - level; ++i)
       world += "  carton_" + std::to_string(++n) + ": {body_type: dynamic, mass: 0.6, friction: 0.5, shape: box, size: [0.2, 0.26, 0.2], color: [1, 1, 1], texture: package://srf_simulator/textures/cardboard_plain.jpg, texture_size: 0.3, pose: {x: 5.75, y: " + QString::number(-0.4 + 0.27 * i + 0.135 * level, 'f', 3).toStdString() + ", z: " + QString::number(0.003 + 0.2 * level, 'f', 3).toStdString() + "}}\n";
-  begin("warehouse.yaml", world, aim, {4.75, 0.15, 0.2}, tall ? 4.4 : 3.1);
-  window->place(with_simulator_package({}).at("srf_simulator") + "/robots/turtlebot3_waffle_pi.yaml", {3.6, 0, 0}), settle(200), window->choose({}), settle(60);
+  begin("warehouse.yaml", world, aim, {4.85, 0.1, 0.2}, tall ? 2.9 : 3.1);
+  window->place(with_simulator_package({}).at("srf_simulator") + "/robots/turtlebot3_waffle_pi.yaml", {4.05, 0, 0}), settle(200), window->choose({}), settle(60);
   hold(6);
   pace = 2.0, play(true);
   key(QEvent::KeyPress, Qt::Key_W), hold(14);
@@ -422,4 +446,53 @@ void god(const Aim& aim) {
   glide(at({5.65, 0.0, 0.5}), 10), strike(20);
   god_tool(5 - 1), stage->god_->set_strength(60);
   glide(at({4.6, 0.35, 0.0}), 8), press_for(36), hold(20);
+}
+
+// ---- seed: 짐 하나에 다른 모양을 더하고, 월드의 seed 를 다시 뽑으면 현장이 통째로 달라진다 ----
+void seed(const Aim& aim) {
+  files(false);
+  for (auto* dock : window->findChildren<QDockWidget*>()) dock->hide();
+  const std::string o = "package://srf_simulator/objects/";
+  std::string load = "body_type: static\nparts:\n";
+  for (int level = 0; level < 3; ++level)
+    for (int i = 0; i < 4; ++i)
+      load += "  carton_" + std::to_string(level * 4 + i + 1) + ": {shape: box, size: [0.5, 0.5, 0.34], color: [1, 1, 1], texture: package://srf_simulator/textures/cardboard_plain.jpg, texture_size: 0.5, pose: {x: " + (i % 2 ? "0.255" : "-0.255") + ", y: " + (i / 2 ? "0.255" : "-0.255") + ", z: " + QString::number(0.151 + 0.342 * level, 'f', 3).toStdString() + "}}\n";
+  std::ofstream(art("load.yaml")) << load << "objects:\n  pallet: {extends: " << o << "pallet.yaml, body_type: static, mass: null}\n";
+  std::string world = std::string("lighting: {key: 0.8, fill: 0.4}\nobjects:\n") + kFloor;
+  int n = 0;
+  for (const double y : {1.0, 2.6}) for (int i = 0; i < 4; ++i) world += "  load_" + std::to_string(++n) + ": {extends: load.yaml, pose: {x: " + QString::number(3.2 + 1.5 * i, 'f', 2).toStdString() + ", y: " + QString::number(y, 'f', 2).toStdString() + "}}\n";
+  world += "  forklift: {extends: " + o + "forklift.yaml, pose: {x: 4.2, y: -1.0, yaw: 0.25}}\n"
+           "  bag_1: {extends: " + o + "jumbo_bag.yaml, pose: {x: 6.7, y: -0.9}}\n  bag_2: {extends: " + o + "jumbo_bag.yaml, pose: {x: 7.9, y: -0.8, yaw: 0.2}}\n"
+           "  column_1: {extends: " + o + "steel_column.yaml, pose: {x: 2.6, y: 3.9}}\n  column_2: {extends: " + o + "steel_column.yaml, pose: {x: 8.4, y: 3.9}}\n"
+           "one_of:\n"
+           "  layout_2: {objects: {forklift: {pose: {x: 6.6, y: -1.2, yaw: 2.6}}, bag_1: {pose: {x: 3.2, y: -1.0}}, bag_2: {pose: {x: 4.4, y: -0.9}}, load_3: null, load_6: {pose: {y: 2.5, yaw: 0.2}}}}\n"
+           "  layout_3: {objects: {forklift: {pose: {x: 5.3, y: -0.7, yaw: 1.5708}}, bag_1: {pose: {x: 7.6, y: -1.0}}, bag_2: null, load_1: null, load_4: {pose: {x: 7.5, y: 0.9, yaw: -0.25}}}}\n";
+  if (tall) whole = true;
+  const Vec3 look{5.4, 1.0, 0.45};
+  begin("receiving.yaml", world, aim, look, tall ? 6.6 : 7.4);
+  hold(8);
+  glide(at({4.7, 1.0, 1.1}), 12), click(2), hold(1), click(2);
+  auto* object = open_object(art("load.yaml"));
+  for (auto* dock : object->findChildren<QDockWidget*>()) dock->hide();
+  { std::lock_guard<std::mutex> lock(stage->scene_.mutex); stage->scene_.look = SharedScene::Look{{0, 0, 0.55}, tall ? 3.9 : 3.5}; }
+  view->setUpdatesEnabled(true), view->grab(), settle(100), view->setUpdatesEnabled(false);
+  cursor = in_window({view->width() * 0.7, view->height() * 0.3}), hold(6);
+  const auto add = [&] { tap_on(front->shapes_->findChild<QToolButton*>("add_shape")), settle(150), hold(4); };
+  const auto take = [&](int which) { front->choose(front->in_shape({"parts", "carton_" + std::to_string(which)})), settle(80), hold(3), front->remove(front->chosen_), settle(120), hold(4); };
+  add(), take(12), take(10), take(9);                     // 헐린 짐
+  add(), take(9), take(10), take(11), take(12);
+  front->choose(front->in_shape({"parts", "carton_8"})), settle(80), hold(3);
+  turn(Handle::Yaw, 22, 14), hold(4);
+  // 탭을 오가며 본다
+  auto* tabs = front->tabs_;
+  front->choose({});
+  for (const int i : {0, 1, 2}) glide(QPointF(tabs->mapTo(front, tabs->tabRect(i).center())), 7), pressed = true, hold(1), tabs->setCurrentIndex(i), settle(150), hold(2), pressed = false, hold(6);
+  window->documents_.save(art("load.yaml"));
+  back(), view->setUpdatesEnabled(false), window->choose({}), settle(300), aim(look, tall ? 6.6 : 7.4, 0), hold(10);
+  auto* main = static_cast<editor::MainWindow*>(window);
+  for (const int number : {4127, 903, 5510, 2248, 7331, 1816, 6402}) {
+    auto* roll = window->shapes_->findChild<QToolButton*>("dice");
+    tap_on(roll, [&] { main->write_seed(QString::number(number)), settle(250); }), hold(13);
+  }
+  hold(10);
 }

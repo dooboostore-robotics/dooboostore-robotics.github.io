@@ -24,6 +24,7 @@ export default (w: Window) => {
   @elementDefine(tagName, { window: w })
   class Replay extends w.HTMLElement {
     @attribute('kind') private kind?: string;
+    @attribute('autoplay') private first?: string; // 페이지 맨 위의 영상에만: 스크립트가 오기 전에, 미리 만든 HTML 만으로 돈다
     @queryShadow('video') private video?: HTMLVideoElement;
     @queryAllShadow('b') private numbers?: HTMLElement[];
     @queryAllShadow('button') private buttons?: HTMLButtonElement[];
@@ -33,7 +34,7 @@ export default (w: Window) => {
     @onConnectedBodyShadow
     render() {
       const kind = this.kind ?? 'rooms', lib = FILMS[kind], src = (lib ? '/assets/lib/' : kind === 'scan' ? '/assets/viz/' : '/assets/learn/') + kind;
-      return '<style>' + GlobalStyle + STYLE + '</style><div class="' + (lib ? 'lib' : kind) + '"><video muted loop playsinline preload="metadata" poster="' + src + (w.matchMedia?.('(max-width: 740px)').matches ? '-m' : '') + '.jpg"' + (this.still ? ' controls' : '') + ' aria-label="' + (lib?.alt ?? LABEL[kind]) + '">' +
+      return '<style>' + GlobalStyle + STYLE + '</style><div class="' + (lib ? 'lib' : kind) + '"><video muted loop playsinline preload="metadata" poster="' + src + (w.matchMedia?.('(max-width: 740px)').matches ? '-m' : '') + '.jpg"' + (this.still ? ' controls' : this.first != null ? ' autoplay' : '') + ' aria-label="' + (lib?.alt ?? LABEL[kind]) + '">' +
         '<source media="(max-width: 740px)" src="' + src + '-m.mp4" type="video/mp4"><source src="' + src + '.mp4" type="video/mp4"></video>' +
         (lib ? !lib.keys.length ? '' : '<div class="keys">' + lib.keys.map(([c, en, ko]) => '<em><i style="background:' + c + '"></i>' + tt(en, ko) + '</em>').join('') + '</div>' : kind === 'one' ? '<div class="names">' + STAGES.map((s, i) => '<p>' + s + '<b class="' + (i === 2 ? 'a' : '') + '">' + ENDS[i] + '</b></p>').join('') + '</div>'
           : kind === 'twin' ? '<div class="now"><em><i></i>' + tt('Real', '진짜') + '</em><em class="b"><i></i>' + tt('Guessed', '짐작') + '<b></b></em><em class="a"><i></i>' + tt('Twin', '트윈') + '<b></b></em></div>'
@@ -52,7 +53,13 @@ export default (w: Window) => {
     onSeen(_: HTMLElement[], [entry]: IntersectionObserverEntry[]) {
       const video = this.video;
       if (!entry.isIntersecting) video?.pause();
-      else if (!this.still) video?.play().catch(() => { video.controls = true; });
+      else if (!this.still) video?.play().catch(e => { if (e.name === 'NotAllowedError') video.controls = true; }); // 받는 중에 지나가면 나는 AbortError 는 막힌 것이 아니다
+    }
+
+    // 화면 하나 앞에서 미리 받아 둔다
+    @intersectionObserverShadow('video', { rootMargin: '100% 0px' })
+    onNear(_: HTMLElement[], [entry]: IntersectionObserverEntry[]) {
+      if (entry.isIntersecting && !this.still && this.video) this.video.preload = 'auto';
     }
 
     // 도는 동안 매 프레임 숫자를 맞춘다. 'playing' 은 반복 · 버퍼링 뒤에도 오므로 앞의 것은 끝낸다

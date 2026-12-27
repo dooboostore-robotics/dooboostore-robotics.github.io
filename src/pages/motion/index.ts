@@ -39,7 +39,7 @@ export default (w: Window) => {
     render() {
       return [
         '<style>', GlobalStyle, SceneStyle, STYLE, '</style>',
-        '<header class="hero"><srf-replay kind="motion-planners"></srf-replay>',
+        '<header class="hero"><srf-replay kind="motion-planners" autoplay></srf-replay>',
         '<h1>' + t('Say where. It finds the way.', '어디로 갈지만. 길은 알아서.') + '</h1>',
         '<p>' + t('Arm or wheels: if something is in the way, it goes around.', '팔이든 바퀴든, 막히면 돌아갑니다.') + '</p>',
         '<div class="cta"><button class="btn primary" data-jump="arm">' + t('Arm · MoveIt', '팔 · MoveIt') + '</button><button class="btn primary" data-jump="drive">' + t('Driving · Navigation', '주행 · Navigation') + '</button></div></header>',

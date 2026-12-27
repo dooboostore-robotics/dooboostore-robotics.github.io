@@ -74,7 +74,7 @@ export default (w: Window) => {
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
-        '<srf-replay kind="data-studio" wide></srf-replay><div class="wrap">',
+        '<srf-replay kind="data-studio" autoplay wide></srf-replay><div class="wrap">',
         '<h1>' + t(FILMS['data-studio'].title[0], FILMS['data-studio'].title[1]) + '</h1>',
         '<p class="lead">' + t('Fix the few that are wrong, and a training set comes out.', '틀린 것만 고치면 학습 데이터가 나옵니다.') + '</p>',
         '<p class="filmnote">' + t(FILMS['data-studio'].note[0], FILMS['data-studio'].note[1]) + '</p>',
