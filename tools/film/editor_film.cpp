@@ -1,6 +1,7 @@
 // 편집기 영상: 진짜 편집기 창 (srf_simulator_editor) 에 마우스 · 키보드 이벤트를 보내고, 창을 장마다 받아 적는다. 커서와 끌려 오는 그림만 여기서 그린다
 //   editor_film <w> <h> <배율> > raw.rgb        editor_film <w> <h> <배율> still <장> > one.rgb        h > w 면 3D 화면만 (폰)
-//   장면은 FILM_SCENE: 비우면 방 꾸미기 (simulator-editor), tune 이면 기울이기 · 마찰 (simulator-tune, tune_world.yaml 의 절대 경로를 FILM_WORLD 로)
+//   장면은 FILM_SCENE: 비우면 방 꾸미기 (simulator-editor), tune 이면 기울이기 · 마찰 (simulator-tune, tune_world.yaml 의 절대 경로를 FILM_WORLD 로),
+//   touch · paint · text · usd 는 editor_scenes.hpp
 //   물리는 한 장에 1/30 초만큼 직접 돌린다. 만드는 법: README.md
 #include <QApplication>
 #include <QComboBox>
@@ -16,6 +17,12 @@
 #include <QImage>
 #include <QSettings>
 #include <QStatusBar>
+#include <QColorDialog>
+#include <QMenu>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTextBlock>
+#include <QTimer>
 #include <QThread>
 #include <QToolBar>
 #include <QToolButton>
@@ -44,10 +51,12 @@
 #define private public  // 창 안의 화면 · 목록을 바로 잡는다
 #define protected public
 #include "srf_simulator/scene/scene_edit.hpp"
+#include "editor/drawing.hpp"
 #include "editor/inspector.hpp"
 #include "editor/library.hpp"
 #include "editor/stage.hpp"
 #include "editor/windows.hpp"
+#include "srf_simulator/usd/usd_export.hpp"
 #undef private
 #undef protected
 using namespace srf_simulator;
@@ -55,25 +64,29 @@ using render::Vec3;
 
 namespace {
 editor::MainWindow* window;
+editor::DocumentWindow* front;  // 지금 찍는 창: window 이거나 물건 창
+QWidget* popup = nullptr;       // 창 위에 떠 있는 것 (메뉴 · 색 고르기)
+QPointF popup_at;
+bool whole = false;             // 폰에서도 창 전체를
 editor::Stage* stage;
 QWidget* view;
 bool tall = false;
 int wide, high, only = -1, count = 0;
-double physics = 0.0;
+double physics = 0.0, pace = 1.0;  // pace = 플레이의 배속
 QPointF cursor;        // 창 좌표
 QImage carried;        // 끌고 있는 파일의 그림
 bool pressed = false, hidden = false;
 QString caption;       // 화면 아래 큰 글: 문서에 지금 적힌 값
 
-QPointF in_window(QPointF at) { return view->mapTo(window, at); }
-QPointF in_view(QPointF at) { return view->mapFrom(window, at); }
+QPointF in_window(QPointF at) { return view->mapTo(front, at); }
+QPointF in_view(QPointF at) { return view->mapFrom(front, at); }
 QPointF at(const Vec3& p) { const auto out = project_point(stage->scene_.camera(), p); return out ? in_window({out->first, out->second}) : QPointF(); }
 
 void settle(int ms = 25) { for (int i = 0; i < ms / 5; ++i) QApplication::processEvents(), QThread::msleep(5); }
 
 void frame() {
   if (stage->play_) {  // 한 장 = 1/30 초
-    for (physics += 100.0 / 30.0; physics >= 1.0; physics -= 1.0) stage->play_->next = 0.0, stage->play_->runner->step_once();
+    for (physics += pace * 100.0 / 30.0; physics >= 1.0; physics -= 1.0) stage->play_->next = 0.0, stage->play_->runner->step_once();
     stage->show_play();
   }
   QApplication::processEvents();
@@ -81,7 +94,8 @@ void frame() {
   if (only >= 0 && count != only) return;
   static const int every = std::max(1, qEnvironmentVariableIntValue("FILM_EVERY"));  // 빨리 훑어보기: N 장에 한 장만
   if (only < 0 && count % every != 0) return;
-  QWidget* shot = tall ? view : static_cast<QWidget*>(window);
+  const bool small = tall && !whole;
+  QWidget* shot = small ? view : static_cast<QWidget*>(front);
   view->setUpdatesEnabled(true);
   QImage out = shot->grab().toImage().convertToFormat(QImage::Format_RGB32);
   view->setUpdatesEnabled(false);
@@ -92,7 +106,7 @@ void frame() {
   painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
   painter.scale(s, s);
   if (!caption.isEmpty()) {
-    const QRectF stand = tall ? QRectF(view->rect()) : QRectF(view->mapTo(window, QPoint(0, 0)), QSizeF(view->size()));
+    const QRectF stand = small ? QRectF(view->rect()) : QRectF(view->mapTo(front, QPoint(0, 0)), QSizeF(view->size()));
     QFont font = painter.font();
     font.setPixelSize(tall ? 34 : 30), font.setWeight(QFont::DemiBold), painter.setFont(font);
     const double w = painter.fontMetrics().horizontalAdvance(caption) + 56.0;
@@ -100,8 +114,9 @@ void frame() {
     painter.setPen(Qt::NoPen), painter.setBrush(QColor(0, 0, 0, 190)), painter.drawRoundedRect(pill, 29, 29);
     painter.setPen(QColor(111, 214, 194)), painter.drawText(pill, Qt::AlignCenter, caption);
   }
+  if (popup != nullptr) painter.drawPixmap(small ? in_view(popup_at) : popup_at, popup->grab());
   if (!hidden) {
-    const QPointF p = tall ? in_view(cursor) : cursor;
+    const QPointF p = small ? in_view(cursor) : cursor;
     if (!carried.isNull()) painter.setOpacity(0.75), painter.drawImage(QRectF(p + QPointF(-48, -36), QSizeF(96, 72)), carried, carried.rect()), painter.setOpacity(1.0);
     painter.translate(p), painter.scale(tall ? 1.1 : 1.5, tall ? 1.1 : 1.5);
     if (pressed) painter.setPen(Qt::NoPen), painter.setBrush(QColor(111, 214, 194, 90)), painter.drawEllipse(QPointF(0, 0), 11, 11);
@@ -148,6 +163,27 @@ void zoom(double by, int n) {
 }
 void group(int row) { window->library_->names_->setCurrentRow(row), settle(60), window->library_->pool_.waitForDone(), settle(60); }  // 그림이 다 나올 때까지
 
+// 커서에 든 것을 3D 화면의 그 자리로 끌어다 놓는다
+void carry_in(QMimeData& mime, QPointF to, int n, const std::string& name) {
+  pressed = true, hold(2);
+  bool inside = false;
+  glide(to, n, [&] {
+    const QPointF p = in_view(cursor);
+    if (!view->rect().contains(p.toPoint())) return;
+    if (!inside) {
+      QDragEnterEvent enter(p.toPoint(), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+      QApplication::sendEvent(view, &enter), inside = true;
+      if (!stage->coming_.empty()) carried = {};  // 놓일 모습이 보이면 그림은 뺀다
+    }
+    QDragMoveEvent move(p.toPoint(), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(view, &move);
+  });
+  if (!view->rect().contains(in_view(cursor).toPoint())) std::fprintf(stderr, "%s: outside the view\n", name.c_str()), std::exit(1);  // 안 놓인 채로 찍지 않게
+  QDropEvent drop(in_view(cursor), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+  QApplication::sendEvent(view, &drop);
+  pressed = false, carried = {}, settle(40);
+}
+
 // 목록에서 name 을 집어 그 자리에 놓는다
 void bring(const std::string& name, const Vec3& to, int go, int carry) {
   auto* list = window->library_->items_;
@@ -163,22 +199,7 @@ void bring(const std::string& name, const Vec3& to, int go, int carry) {
   carried = item->icon().pixmap(160, 120).toImage();
   QMimeData mime;
   mime.setData(editor::kFileMime, item->data(Qt::UserRole).toString().toUtf8());
-  pressed = true, hold(2);
-  bool inside = false;
-  glide(at(to), carry, [&] {
-    const QPointF p = in_view(cursor);
-    if (!view->rect().contains(p.toPoint())) return;
-    if (!inside) {
-      QDragEnterEvent enter(p.toPoint(), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
-      QApplication::sendEvent(view, &enter), inside = true, carried = {};
-    }
-    QDragMoveEvent move(p.toPoint(), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
-    QApplication::sendEvent(view, &move);
-  });
-  if (!view->rect().contains(in_view(cursor).toPoint())) std::fprintf(stderr, "%s: outside the view\n", name.c_str()), std::exit(1);  // 안 놓인 채로 찍지 않게
-  QDropEvent drop(in_view(cursor), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
-  QApplication::sendEvent(view, &drop);
-  pressed = false, carried = {}, settle(40);
+  carry_in(mime, at(to), carry, name);
 }
 void key(QEvent::Type type, int code) { QKeyEvent event(type, code, Qt::NoModifier); QApplication::sendEvent(view, &event); }
 editor::Keys thing(const char* name) { return {"objects", name}; }
@@ -199,15 +220,15 @@ void turn(SceneEditor::Handle which, double degrees, int n) {
 
 // 속성 창의 숫자 칸에 쳐 넣는다
 void type(const char* field, const QString& text) {
-  auto* panel = window->inspector_;
+  auto* panel = front->inspector_;
   QLabel* name = nullptr;
   for (const auto& row : panel->rows_) if (row.at.back() == field) name = row.name;
   if (name == nullptr) std::fprintf(stderr, "no field %s\n", field), std::exit(1);
   panel->ensureWidgetVisible(name, 0, 120), settle(40);
-  const auto level = [&](QWidget* w) { return w->mapTo(window, w->rect().center()).y(); };
+  const auto level = [&](QWidget* w) { return w->mapTo(front, w->rect().center()).y(); };
   QDoubleSpinBox* box = nullptr;
   for (auto* one : panel->findChildren<QDoubleSpinBox*>()) if (one->isVisibleTo(panel) && (box == nullptr || std::abs(level(one) - level(name)) < std::abs(level(box) - level(name)))) box = one;
-  if (!tall) glide(QPointF(box->mapTo(window, box->rect().center())), 16), pressed = true, hold(3), pressed = false;
+  if (!tall) glide(QPointF(box->mapTo(front, box->rect().center())), 16), pressed = true, hold(3), pressed = false;
   box->setFocus(), box->selectAll(), hold(5);
   for (const QChar c : text) {
     QKeyEvent down(QEvent::KeyPress, 0, Qt::NoModifier, QString(c));
@@ -251,6 +272,7 @@ void tune() {
   play(true), hold(110);                      // 미끄러져 상자 더미를 무너뜨린다
   play(false), hold(10);
 }
+#include "editor_scenes.hpp"
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -263,13 +285,14 @@ int main(int argc, char** argv) {
   if (!qEnvironmentVariableIsSet("SRF_SIM_VIEW")) qputenv("SRF_SIM_VIEW", "cpu");
   QApplication qt(argc, argv);
   QApplication::setOrganizationName("srf-film"), QApplication::setApplicationName("editor_film");  // 사용자의 편집기 설정을 건드리지 않는다
+  QSettings().clear();
   editor::dress(qt);
   srf_engine::i18n::set_language("en");
   srf_engine::App app;
   srf_engine::Node node(app.context(), "editor_film");
   editor::Documents documents(with_simulator_package({}));
   editor::MainWindow main_window(documents, node);
-  window = &main_window, stage = window->stage_, view = stage->findChild<QWidget*>();
+  window = &main_window, front = window, stage = window->stage_, view = stage->findChild<QWidget*>();
   if (tall) {
     for (auto* dock : window->findChildren<QDockWidget*>()) dock->hide();
     window->bar_->hide(), window->menuBar()->hide(), window->statusBar()->hide();
@@ -299,6 +322,16 @@ int main(int argc, char** argv) {
     tune();
     std::fprintf(stderr, "frames %d\n", count);
     return 0;
+  }
+  if (const auto scene = qEnvironmentVariable("FILM_SCENE"); !scene.isEmpty()) {
+    window->statusBar()->hide();  // 저장한 자리 (경로) 가 뜬다
+    const std::map<QString, std::function<void(const Aim&)>> scenes{{"touch", touch}, {"paint", paint}, {"text", text}, {"usd", usd}};
+    scenes.at(scene)([&](Vec3 to, double distance, int n) {
+      if (n > 0) return fly(to, distance, n);
+      look = to, far = distance, aim(look, far), view->setUpdatesEnabled(true), view->grab(), settle(100), view->setUpdatesEnabled(false);
+    });
+    std::fprintf(stderr, "frames %d\n", count);
+    std::fflush(stdout), std::_Exit(0);
   }
   hold(8);
   bring("desk", {0.9, 0.55, 0}, 14, 18), hold(4);

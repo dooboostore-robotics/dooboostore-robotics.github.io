@@ -1,0 +1,8 @@
+# fly_dump 의 월드: 드론 하나. 벽은 fly_dump.cpp 에 있다 (3D 지도의 점으로 준다)
+objects:
+  drone: {urdf: package://multi_control_description/urdf/drone.urdf, pose: {x: 0.6, y: 0.7}}
+robots:
+  drone:
+    object: drone
+    body: {radius: 0.16, height: 0.06}
+    fly: {altitude: 0.6, max_altitude: 10.0, climb_speed: 0.5, response_time: 0.3, odom_period: 0.02}

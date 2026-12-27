@@ -1,4 +1,45 @@
-# 학습 · 트윈 · 뷰어 영상 만들기
+# 소개 사이트의 영상을 만드는 도구
+
+**목적**: 소개 페이지의 영상 · 그림을 어느 컴퓨터에서나 다시 뽑고, 새 장면을 만든다. srf 가 바뀌면 다시 돌려 영상도 최신으로 맞춘다.
+**원칙**: 화면을 사람이 녹화하지 않는다. 진짜 프로그램 (시뮬레이터 · 편집기 · 뷰어 · 데이터 스튜디오) 을 코드로 돌리고 한 장씩 받아 적는다. 그래서 끊기지 않고, 크기를 바꿔 PC (1920x960) 와 폰 (900x1080) 을 따로 뽑는다.
+
+## 준비
+
+- 이 저장소 옆에 `srf-examples` 를 `--recursive` 로 받는다. 만들 영상의 앱을 한 번 짓는다 (CMake · Qt6)
+- `ffmpeg`, Python 3. 브라우저로 찍는 것 (`*.cjs`) 은 `pnpm install` 과 Playwright 의 Chromium
+- C++ 도구는 지은 앱의 부품과 묶는다. 앱의 빌드 폴더가 소스보다 오래됐으면 다시 짓는다 (헤더와 어긋나 죽는다)
+
+## 쓰는 법
+
+1. **묶는다**: `build.py <film.cpp> <빌드 폴더> <타깃> <바꿀 파일> <나올 파일> [-I폴더] [--also 타깃]`
+
+   | 도구 | 하는 일 | 앱 (빌드 폴더) | 타깃 | 바꿀 파일 | 더 줄 것 |
+   |---|---|---|---|---|---|
+   | `editor_film` | 월드 편집기의 창 | `libs/srf-simulator` | `srf_simulator_editor` | `src/main.cpp` | `-I<srf-simulator>/src` |
+   | `drive_dump` · `fly_dump` | 주행 · 드론을 기록 | `tests/twin` | `simulator` | `simulator/main.cpp` | `-I<tests/twin> --also twin_engine` |
+   | `bench_dump` · `bench_film` · `drive_film` | 팔을 기록 · 기록을 그린다 | `tests/manipulator` | `compare` | `tools/compare.cpp` | `-I<tests/manipulator>` |
+
+2. **훑어본다**: `FILM_EVERY=12` (editor_film) 나 시각 하나로 몇 장만 뽑아 장면을 먼저 눈으로 본다
+3. **뽑는다**: `video` 로 돌리면 raw RGB 가 stdout 으로 나온다. ffmpeg 에 물려 mp4 로, 포스터는 그 영상의 한 장으로
+4. **넣는다**: `assets/lib/<이름>.mp4` · `-m.mp4` · `.jpg` · `-m.jpg` 넷을 두고 `src/data/films.ts` 에 이름을 적으면 `<srf-replay kind="<이름>">` 로 나온다
+
+```bash
+X=$(pwd)/../srf-examples; S=$X/libs/srf-simulator; OUT=/tmp/film; mkdir -p $OUT/art
+cmake -S $S -B $OUT/build -DCMAKE_BUILD_TYPE=Release && cmake --build $OUT/build --target srf_simulator_editor -j
+python3 tools/film/build.py tools/film/editor_film.cpp $OUT/build srf_simulator_editor src/main.cpp $OUT/editor_film -I$S/src
+
+export HOME=$OUT CFFIXED_USER_HOME=$OUT FILM_ART=$OUT/art FILM_PICTURE=$OUT/my-picture.jpg   # 내 문서 · 설정에 아무것도 남지 않게 (뒤의 것은 맥)
+FILM_SCENE=text $OUT/editor_film 1920 960 1.5 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 26 -pix_fmt yuv420p -movflags +faststart $OUT/text.mp4   # 폰은 900 1080
+```
+
+편집기의 장면 (`FILM_SCENE`): 비움 = 방 꾸미기, `tune` = 기울이기 · 마찰, `touch` = 옮기고 돌리고 키우기, `paint` = 내 그림 · 재질 입히기 (`FILM_PICTURE`), `text` = 3D 와 YAML 이 함께 바뀜, `usd` = USD 를 끌어다 놓고 관절 움직이기. 뒤의 넷은 아직 사이트에 쓰지 않은 초안이다.
+새 장면은 `editor_scenes.hpp` 에 함수 하나로 쓰고 `editor_film.cpp` 의 `scenes` 에 이름을 단다. 끌기 · 누르기 · 치기는 이미 있는 것을 쓴다: `glide` `click` `pull` `bring` `along` `turn` `grow` `type` `slide` `play`.
+
+**찍을 때**: 사람의 이름 · 집 · 폴더 경로가 화면에 나오지 않게 한다. 예시는 현업에서 쓸 법한 것으로 고른다.
+
+아래는 영상마다 만드는 법이다.
+
+## 학습 · 트윈 · 뷰어 영상
 
 `assets/learn/` · `assets/viz/` 의 영상을 다시 뽑는 코드. 움직임은 실제로 돌린 기록이고 로봇은 URDF 의 모델이다.
 `srf-examples` 가 이 저장소 옆에 있어야 한다. 중간 파일은 `data/` 에 쌓이고 git 에는 안 올라간다.
@@ -126,4 +167,16 @@ ffmpeg -i out.mp4 -filter_complex "[0]split=3[a][b][c];[a]crop=1030:578:451:336,
 ```bash
 python demos_film.py <data>/episodes 1920 960 000007,000001,000002,000003,000005,000009,000011,000012,000018,000019,000021,000029 | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 28 -pix_fmt yuv420p out.mp4
 python truth_film.py 1920 960 <data1> <data2> … | ffmpeg …                                                              # 폰은 둘 다 900 1080
+```
+
+움직임 페이지의 영상 (`motion-*`, 모두 3배속): 시뮬레이터는 제 속도로 돌려 기록하고 그릴 때 3배로 감는다 (빨리 돌리면 사진과 팔 자세의 때가 어긋나 지도에 없는 물건이 생긴다).
+
+- 팔 (`motion-arm` · `motion-planners` · `motion-policies`): `bench_dump.cpp` 가 `tests/manipulator` 의 시험대를 돌려 기록하고 `bench_film.cpp` 가 그린다. 그 앱의 `compare` 와 같은 설정으로 묶는다. 물건은 `random.yaml` 의 seed 2, 정책 비교의 목표는 `--seed 2 --targets 8` 의 앞 넷
+- 주행 (`motion-drive` · `motion-routes`): `tests/twin` 의 simulator 를 `--headless --world configs/worlds/room.yaml --port 9471` 로 띄우고 `drive_dump.cpp` 가 붙어 기록한다. 앱의 빌드 폴더가 오래됐으면 새 폴더에 짓는다 (헤더와 어긋나 죽는다)
+- 드론 (`motion-fly`): `fly_dump.cpp` + `fly_world.yaml`. srf-nav 의 노드를 한 프로그램에서 돌리고, 벽에 닿으면 실패로 끝난다
+- 그리기: `drive_film.cpp drive|planners|fly`. 점을 얹는 것은 `dots.hpp`
+
+```bash
+./bench_film look <기록> <manipulator.urdf> - 2 1920 960 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 30 -pix_fmt yuv420p -movflags +faststart motion-arm.mp4   # 폰은 900 1080
+./drive_film fly <기록> <drone.urdf> multi_control_description=<폴더> 1920 960 video | ffmpeg …
 ```
