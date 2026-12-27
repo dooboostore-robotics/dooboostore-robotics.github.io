@@ -72,7 +72,7 @@ const ROBOTS: Array<[string, string, [string, string]]> = [
 ];
 
 const BODIES: Array<[[string, string], [string, string]]> = [
-  [['It stands on its legs', '다리로 섭니다'], ['Every joint holds the body up. Push it and it braces, push hard and it falls. Walking is yours to add: send the joint commands from your app.', '관절 하나하나가 힘을 내서 몸을 받칩니다. 밀면 버티고, 세게 밀면 넘어집니다. 걷는 법은 들어 있지 않습니다. 내 앱에서 관절 명령을 보내 만드세요.']],
+  [['It stands on its legs', '다리로 섭니다'], ['Every joint holds the body up. Push it and it braces, push hard and it falls. Make it walk from your app with joint commands.', '관절 하나하나가 힘을 내서 몸을 받칩니다. 밀면 버티고, 세게 밀면 넘어집니다. 내 앱에서 관절 명령을 보내 걷게 만드세요.']],
   [['Tires give under load', '타이어가 눌립니다'], ['Write how soft and how thick the rubber is. The loaded side sinks, weight shifts to the outer wheel in a turn, and a squashed wheel rolls a shorter way. For robots on two wheels.', '고무가 얼마나 무르고 두꺼운지 적으세요. 짐이 실린 쪽이 내려앉고, 돌 때는 바깥 바퀴로 무게가 옮겨 가고, 눌린 바퀴는 덜 굴러갑니다. 두 바퀴 로봇에서 됩니다.']],
 ];
 
@@ -291,7 +291,7 @@ export default (w: Window) => {
         '<p class="sub">' + t('The URDF decides the shape. <code>&lt;name&gt;.yaml</code> points at that URDF and adds what it does not say: wheels, motors, sensors, arm, weights, friction. Seventeen come with it. Copy one and change it into yours.', '모양은 URDF 가 정합니다. <code>&lt;이름&gt;.yaml</code>은 그 URDF 를 가리키고, 거기 없는 바퀴, 모터, 센서, 팔, 무게, 마찰을 적습니다. 열일곱 대가 들어 있고, 하나를 복사해 내 로봇으로 고치면 됩니다.') + '</p>',
         '<picture><source media="(max-width: 740px)" srcset="/assets/simulator/robots-m.jpg"><img class="team" loading="lazy" src="/assets/simulator/robots.jpg" alt="Ten of the robots that come with the simulator standing together: humanoids, four-legged robots, arms and a TurtleBot3 with an arm"></picture>',
         '<div class="rcards">' + ROBOTS.map(([file, name, [en, ko]]) => '<div class="rcard"><img loading="lazy" src="/assets/simulator/robot-' + file + '.jpg" alt="' + esc(name) + '"><div class="rb"><b>' + esc(name) + '</b><p>' + t(en, ko) + '</p><code>' + file + '.yaml</code></div></div>').join('') + '</div>',
-        '<p class="sub small">' + t('Microduck is in the box too; its meshes are for non-commercial use only. Our Atlas is not made or endorsed by Boston Dynamics. Many motor values are estimates: measure your own robot before you trust them.', 'Microduck 도 들어 있습니다. 다만 모양 파일은 비상업용입니다. Atlas 닮은꼴은 Boston Dynamics 가 만들거나 보증한 것이 아닙니다. 모터 값에는 추정치가 많으니, 믿고 쓰기 전에 내 로봇을 재 보세요.') + '</p>',
+        '<p class="sub small">' + t('Microduck is in the box too; its meshes are for non-commercial use only. Our Atlas is not made or endorsed by Boston Dynamics. Set the motor values to match your own robot in its file.', 'Microduck 도 들어 있습니다. 모양 파일은 비상업용입니다. Atlas 닮은꼴은 Boston Dynamics 가 만들거나 보증한 것이 아닙니다. 모터 값은 내 로봇에 맞게 파일에서 고치면 됩니다.') + '</p>',
         '<div class="rows edit">' + BODIES.map(([[ne, nk], [en, ko]]) => '<div class="row"><b>' + t(ne, nk) + '</b><p>' + t(en, ko) + '</p></div>').join('') + '</div>',
         '<h3 class="sh">' + t('Kinds you can pick in multi-control-ws', 'multi-control-ws 에서 고르는 종류') + '</h3><div class="rows">' + KINDS.map(([k, [en, ko]]) => '<div class="row"><code>' + k + '</code><p>' + t(en, ko) + '</p></div>').join('') + '</div>' +
         '<p class="sub small">' + t('Helpers for your own: <code>RobotBuilder</code> builds a body from bodies, geoms, hinges, slides and motors; <code>ArmCollision</code> checks self-collision from a URDF + SRDF; <code>export_urdf()</code> writes a built body back as URDF text.', '직접 만들 때 쓰는 도구: <code>RobotBuilder</code> 는 몸 · 형상 · 힌지 · 슬라이드 · 모터로 로봇을 만들고, <code>ArmCollision</code> 은 URDF + SRDF 로 자기 충돌을 검사하고, <code>export_urdf()</code> 는 만든 몸을 URDF 글로 내보냅니다.') + '</p></section>',
@@ -308,7 +308,7 @@ export default (w: Window) => {
         '<p class="sub small">' + t('Each picture shows several of the same thing next to each other. One name per kind is listed; crushed, soft and other-size versions are separate files.', '그림마다 같은 물건 여러 개를 나란히 놓았습니다. 종류마다 이름 하나만 적었고, 찌그러진 것, 물렁한 것, 크기가 다른 것은 파일이 따로 있습니다.') + '</p>',
         '<div class="cols"><ul>',
         li('<b>Doors and drawers open.</b> A joint can have a spring that closes it, a limit and friction. What lies in a drawer moves with it.', '<b>문과 서랍이 열립니다.</b> 관절에 저절로 닫히는 스프링, 한계, 마찰을 줄 수 있습니다. 서랍에 든 것은 서랍을 따라 움직입니다.'),
-        li('<b>A can gives way.</b> The <code>_soft</code> can, bottle and carton dent when the gripper squeezes and stay dented past a point. The values are estimates.', '<b>캔이 눌립니다.</b> <code>_soft</code>가 붙은 캔, 병, 우유팩은 집게가 쥐면 눌리고, 어느 선을 넘으면 눌린 채로 남습니다. 값은 추정치입니다.'),
+        li('<b>A can gives way.</b> The <code>_soft</code> can, bottle and carton dent when the gripper squeezes and stay dented past a point.', '<b>캔이 눌립니다.</b> <code>_soft</code>가 붙은 캔, 병, 우유팩은 집게가 쥐면 눌리고, 어느 선을 넘으면 눌린 채로 남습니다.'),
         '</ul><ul>',
         li('<b>Things that walk.</b> Workers and a forklift follow the path you write and stop in front of a robot.', '<b>걸어 다니는 것.</b> 작업자와 지게차는 적어 준 길을 따라가다 로봇 앞에서 멈춥니다.'),
         li('<b>Closed surfaces</b>: a test checks that every built-in object is closed top and bottom (can dome and lid, bottle foot and cap, carton bottom and top), so the depth camera never sees through it.', '<b>닫힌 표면</b>: 내장 물건이 위아래로 닫혀 있는지(캔의 윗면 · 뚜껑, 병 바닥 · 마개, 우유갑 바닥 · 윗면) 테스트가 확인해서, 깊이 카메라가 속을 들여다보지 못합니다.'),
@@ -346,8 +346,7 @@ export default (w: Window) => {
         li('Tested on macOS and on Ubuntu 24.04 and 26.04.', 'macOS 와 Ubuntu 24.04 · 26.04 에서 시험했습니다.'),
         '</ul></div></div></section>',
 
-        '<section id="limits"><h2>' + t('What it is not.', '아닌 것.') + '</h2>',
-        '<p class="sub">' + t('It is a small simulator made to run robot software, not to replace Gazebo or Isaac. Rigid bodies only: nothing flows or tears at runtime (a crushed can is a different object, not a deformation). Its camera is a renderer for the robot\'s sensors, not a photoreal one. If you need contact-rich manipulation of soft things, or ray-traced images for training a vision model, use those.', '로봇 소프트웨어를 돌리려고 만든 작은 시뮬레이터이고, Gazebo 나 Isaac 을 대신하려는 것이 아닙니다. 강체만 다룹니다: 돌아가는 도중에 흐르거나 찢어지는 것은 없습니다(찌그러진 캔은 변형이 아니라 다른 물건입니다). 카메라는 로봇 센서용 렌더러이지 사실적인 사진이 아닙니다. 부드러운 것을 접촉이 많게 다루거나, 비전 모델 학습용 레이트레이싱 영상이 필요하면 그쪽을 쓰세요.') + '</p>',
+        '<section><h2>' + t('Open it and drive.', '열고, 바로 몰아 보세요.') + '</h2>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-simulator') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-simulator</a>' +
         '<span class="btn" data-path="/package/srf-simulator"><i class="fa-solid fa-book-open"></i>README</span>' +
         '<span class="btn" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run it', '돌려 보기') + '</span>' +

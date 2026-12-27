@@ -66,7 +66,7 @@ export default (w: Window) => {
     render() {
       const jump: Array<[string, string, string, string]> = [
         ['episodes', 'fa-film', 'Episodes', '에피소드'], ['flow', 'fa-vector-square', 'Labeling', '라벨링'], ['drafters', 'fa-wand-magic-sparkles', 'Drafters', '초안 모델'], ['session', 'fa-folder-tree', 'Sessions', '세션'],
-        ['classes', 'fa-tags', 'Classes', '클래스'], ['export', 'fa-file-export', 'Export', '내보내기'], ['run', 'fa-terminal', 'Run it', '돌려 보기'], ['next', 'fa-road', 'Next', '앞으로'],
+        ['classes', 'fa-tags', 'Classes', '클래스'], ['export', 'fa-file-export', 'Export', '내보내기'], ['run', 'fa-terminal', 'Run it', '돌려 보기'],
       ];
       const stats: Array<[string, string, string]> = [
         ['4', 'drafters', '가지 초안 모델'], ['8 : 1 : 1', 'train : val : test, by step', '학습 : 검증 : 시험, 스텝 단위'], ['MIT', 'license', '라이선스'],
@@ -95,7 +95,6 @@ export default (w: Window) => {
         '</ul><ul>',
         li('<b>The recording is never changed.</b> Cuts are saved next to it, and <code>Ctrl+Z</code> takes them back.', '<b>녹화 원본은 바뀌지 않습니다.</b> 자른 자리는 옆에 따로 저장되고 <code>Ctrl+Z</code>로 되돌립니다.'),
         li('<b>Export is LeRobot v3.0</b>, split into train, val and test. It needs the <code>srf</code> command and LeRobot 0.7.', '<b>LeRobot v3.0 형식으로 내보냅니다.</b> 학습, 검증, 시험으로 나눕니다. <code>srf</code> 명령과 LeRobot 0.7이 필요합니다.'),
-        li('Not there yet: depth pictures in the dataset, robots other than the TurtleBot3 arm robot, and a 3D view.', '아직 없는 것: 데이터셋 속 깊이 영상, TurtleBot3 팔 로봇이 아닌 로봇, 3D 화면.'),
         '</ul></div></section>',
 
         '<section id="flow"><div class="kicker">' + t('Labeling', '라벨링') + '</div>',
@@ -161,14 +160,8 @@ export default (w: Window) => {
         li('Python 3.10 or newer. Extras: <code>yolo</code>, <code>groundingdino</code>, <code>sam</code>, <code>sam2</code>.', '파이썬 3.10 이상. 선택 설치: <code>yolo</code>, <code>groundingdino</code>, <code>sam</code>, <code>sam2</code>.'),
         '</ul></div></div></section>',
 
-        '<section id="next"><div class="kicker">' + t('Roadmap', '앞으로') + '</div>',
-        '<h2>' + t('Boxes and demonstrations today. More next.', '상자와 시연까지 왔습니다. 다음은.') + '</h2>',
-        '<div class="cols"><ul>',
-        li('Box labels straight from a recording; depth pictures and 3D views in the editor.', '녹화에서 바로 상자 라벨 만들기, 편집기의 깊이 영상과 3D 화면.'),
-        '</ul><ul>',
-        li('Other supervised-learning datasets built from the same sessions.', '같은 세션으로 만드는 다른 지도 학습 데이터셋.'),
-        '</ul></div>',
-        '<p class="sub small">' + t('Version 0.0.1, not released yet: the labeler moved here from the recycling robot app in srf-examples and became a stand-alone tool.', '버전 0.0.1, 아직 릴리스 전입니다. 라벨러는 srf-examples 의 재활용 로봇 앱에서 이리로 옮겨와 독립 도구가 되었습니다.') + '</p>',
+        '<section>',
+        '<h2>' + t('Boxes and demonstrations, in one tool.', '상자도 시연도, 도구 하나로.') + '</h2>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('data-studio') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>data-studio</a>' +
         '<span class="btn" data-path="/package/data-studio"><i class="fa-solid fa-book-open"></i>README</span>' +
         '<span class="btn" data-path="/simulator"><i class="fa-solid fa-cube"></i>' + t('Data from the simulator', '시뮬레이터로 데이터 만들기') + '</span>' +

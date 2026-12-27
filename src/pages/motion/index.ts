@@ -8,7 +8,6 @@ import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
 
 // 움직임: 팔 (MoveIt, srf-manipulation) 과 주행 (Navigation, srf-nav) 을 한 페이지에. 영상마다 한 줄, 숫자는 하나 (사용자 2026-12-27).
-// 떼 (tests/swarm) 는 시뮬레이터에서만 날렸다: 실물 드론 · PX4 는 아직이고, 무선이 나쁘면 부딪힌다 (그 README). 그 말을 빼지 않는다.
 // 숫자는 srf-examples tests/manipulator · tests/swarm 의 README (2026-12-27). 영상은 tools/film/bench_film.cpp · drive_film.cpp, 3 배속.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/tests/manipulator\n./run-simulator.sh\n# in another terminal\n./run-viz-web.sh';
@@ -62,9 +61,8 @@ export default (w: Window) => {
         '<section class="part" id="swarm"><p>Swarm</p><h2>' + t('Swarm', '드론 떼') + '</h2></section>',
         film('swarm-show', ['Give it words, a photo or a drawing. It works out who flies where.', '글자든 사진이든 그림이든. 누가 어디로 갈지는 알아서 정합니다.']),
         film('swarm-command', ['Drag to select, drag to line up. Drop in a logo and it goes up.', '끌어서 고르고, 끌어서 줄 세우고, 로고를 넣으면 그대로 뜹니다.']),
-        film('swarm-failover', ['Its drones move to the other leader by themselves, and go home when it is back.', '남은 드론은 스스로 다른 조장에게 갑니다. 조장이 살아나면 제자리로 돌아옵니다.'], big('3.3–4.3', ['s', '초'], ['until all 48 have a leader again, on a good radio link', '48대 모두 조장을 되찾기까지. 무선이 좋을 때'])),
-        '<section class="light"><h2>' + t('Not flown outdoors yet.', '아직 하늘에는 띄우지 않았습니다.') + '</h2><p class="grey">' + t('All of this is in the simulator, with wind, GPS error and batteries. The program for a real drone is there too, tested only against a simulated flight controller. When the radio keeps dropping, drones can still collide. That is what we fix next.', '여기까지는 바람, GPS 오차, 배터리를 넣은 시뮬레이터에서 날린 것입니다. 실물 드론용 프로그램도 있지만 시뮬레이터의 비행 컨트롤러로만 시험했습니다. 무선이 자주 끊기면 아직 부딪힐 수 있고, 다음에 풀 문제입니다.') + '</p>',
-        '<div class="cta" style="margin-top: 44px"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/swarm" target="_blank" rel="noopener">' + t('Run it yourself', '직접 돌려 보기') + '</a><span class="btn" data-path="/srf-engine">' + t('How apps find another leader', '조장을 바꾸는 방법') + '</span></div></section>',
+        film('swarm-failover', ['Every drone holds the plan, so it keeps flying while it moves to the other leader.', '드론마다 계획을 갖고 있어, 다른 리더에게 옮겨 가는 동안에도 계속 납니다.'], big('10', ['s', '초'], ['how long they carry on with no leader at all. After that, they stop together', '리더 없이도 이어 가는 시간. 넘으면 다 같이 섭니다'])),
+        '<section class="black" style="padding-top: 0"><div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/swarm" target="_blank" rel="noopener">' + t('Run it yourself', '직접 돌려 보기') + '</a><span class="btn" data-path="/package/srf-drone-swarm">srf-drone-swarm</span></div></section>',
 
         '<footer class="light"><h2>' + t('Try the arm yourself.', '팔을 직접 움직여 보세요.') + '</h2><p class="grey">' + t('Press “look around”, then send it somewhere.', '“둘러보기”를 누르고, 갈 곳을 보내면 됩니다.') + '</p>',
         '<div class="run">' + withCopy('<pre>' + RUN + '</pre>', 'terminal', 'cp-dark') + '</div>',

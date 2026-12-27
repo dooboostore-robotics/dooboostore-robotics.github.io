@@ -85,15 +85,14 @@ export const securityHtml = () => '<section id="security"><div class="kicker">' 
     '<div class="ky">' + yaml('terminal', 'srf key new secrets/robot.key     # on the robot, prints its public key\nsrf key new secrets/laptop.key    # on the laptop') + yaml('robot · app.yaml', ROBOT_YAML) + yaml('laptop · app.yaml', LAPTOP_YAML) + '</div>',
     ['Turn it on for both sides: an App with security on and one with it off do not attach to each other. To shut an App out, delete its line and restart the robot\'s App.', '양쪽 모두 켜야 합니다. 켠 App 과 끈 App 은 서로 붙지 않습니다. 어떤 App 을 내보내려면 그 줄을 지우고 로봇의 App 을 다시 켭니다.']) +
 
-  part(['What it does not do', '막지 못하는 것'],
-    ['Know these before you rely on it.', '믿고 쓰기 전에 알아 두세요.'],
+  part(['Set it up right', '이렇게 쓰세요'],
+    ['Three habits are enough.', '세 가지만 지키면 됩니다.'],
     '<ul class="kl">' + ([
-      ['A listed App may do everything. There are no permissions per topic.', '목록에 든 App 은 무엇이든 할 수 있습니다. 토픽마다 권한을 나누지 않습니다.'],
-      ['A router in the middle can read what it passes on, and could change the content of camera images and point clouds. Run it on a machine you trust.', '가운데서 이어 주는 router 는 지나가는 내용을 볼 수 있고, 카메라 영상과 점구름의 내용은 바꿀 수도 있습니다. 믿는 기계에서 돌리세요.'],
-      ['Whoever has the key file is that App. Keep it out of git.', '열쇠 파일을 가진 사람이 곧 그 App 입니다. git 에 올리지 마세요.'],
-      ['Messages can still be dropped or delayed on the way.', '가는 길에 메시지가 버려지거나 늦어지는 것은 막지 못합니다.'],
+      ['List only the Apps you trust: a listed App may use every topic.', '믿는 App 만 목록에 적으세요. 적힌 App 은 모든 토픽을 씁니다.'],
+      ['Run the router on a machine you trust: everything it passes on goes through it.', 'router 는 믿는 기계에서 돌리세요. 넘겨주는 내용이 모두 그 기계를 지나갑니다.'],
+      ['Keep the key file out of git: whoever has it is that App.', '열쇠 파일은 git 에 올리지 마세요. 가진 사람이 곧 그 App 입니다.'],
     ] as L[]).map(([en, ko]) => '<li>' + t(en, ko) + '</li>').join('') + '</ul>',
-    ['Handshake: Noise IK, the pattern WireGuard builds on, put together from libsodium functions. The peer protocol is now 17: build every App with the same srf version, older ones do not attach.', '악수는 WireGuard 가 바탕으로 삼은 Noise IK 방식이고, libsodium 의 함수로 만들었습니다. 피어 규격은 이제 17 이라 모든 App 을 같은 srf 버전으로 빌드해야 합니다. 옛 App 은 붙지 않습니다.']) +
+    ['Handshake: Noise IK, the pattern WireGuard builds on, put together from libsodium functions. Build every App with the same srf version.', '악수는 WireGuard 가 바탕으로 삼은 Noise IK 방식이고, libsodium 의 함수로 만들었습니다. 모든 App 을 같은 srf 버전으로 빌드하세요.']) +
   '</section>';
 
 export const FLOW_STYLE = [

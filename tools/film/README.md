@@ -188,5 +188,6 @@ python truth_film.py 1920 960 <data1> <data2> … | ffmpeg …                  
 ```bash
 ZOOM=-120 SEC=36 node swarm_film.cjs show 1920 960 show && python3 swarm_join.py show 3 swarm-show.mp4              # 폰은 900 1080, ZOOM=-60
 PICTURE=<그림.png> node swarm_film.cjs command 1920 960 cmd && python3 swarm_join.py cmd 2 swarm-command.mp4
-ZOOM=-120 BACK=20 node swarm_film.cjs failover 1920 960 fail && python3 swarm_join.py fail 2 swarm-failover.mp4 0 25   # 폰은 0 26.5, ZOOM=-100
+TILT=70 ZOOM=60 node swarm_film.cjs paths 1920 960 paths && python3 swarm_join.py paths 2 srf-drone-swarm.mp4 0 21           # 폰은 TILT=90 ZOOM=-60
+ZOOM=-120 BACK=20 node swarm_film.cjs failover 1920 960 fail && python3 swarm_join.py fail 2 swarm-failover.mp4 0 25   # 폰은 ZOOM=-100
 ```

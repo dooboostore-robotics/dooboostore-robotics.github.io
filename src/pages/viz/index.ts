@@ -35,7 +35,7 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
       ['Several robots at once: pick the targets and one ★ reference. Stop, SLAM and map load go to every target; goals go to the reference.', '로봇 여러 대를 한꺼번에: 대상과 ★ 기준 한 대를 고릅니다. 정지·SLAM·지도 불러오기는 모든 대상에게, 목표는 기준 로봇에게 갑니다.'],
       ['Diagnostics shows every node and what it publishes, subscribes and serves. Apps shows round-trip time, rates and drops per link.', '진단은 노드마다 무엇을 발행·구독·제공하는지, Apps는 연결마다 왕복 지연·속도·버림을 보여 줍니다.'],
       ['<code>--bind 0.0.0.0</code> opens it to phones and other PCs, which enter the 6-digit PIN shown in the terminal. Without it, only this PC can. It is plain HTTP, so use an SSH tunnel on a network you do not trust.', '<code>--bind 0.0.0.0</code>을 주면 휴대폰과 다른 PC에서도 열리고, 터미널에 나온 PIN 6자리를 넣습니다. 빼면 이 PC에서만 열립니다. 암호화하지 않는 HTTP라, 믿지 못하는 망에서는 SSH 터널을 쓰세요.'],
-      ['In English or Korean: it follows your browser, and the EN/KO select box at the top right switches. Most of the robot\'s own logs and errors are still Korean only.', '영어와 한국어로 나옵니다. 브라우저 언어를 따르고, 오른쪽 위 EN/KO 선택 상자로 바꿉니다. 로봇이 내는 로그와 오류는 아직 대부분 한국어입니다.'],
+      ['In English or Korean: it follows your browser, and the EN/KO select box at the top right switches.', '영어와 한국어로 나옵니다. 브라우저 언어를 따르고, 오른쪽 위 EN/KO 선택 상자로 바꿉니다.'],
     ],
     run: './build/web/srf_viz_web --server 127.0.0.1:9000 --port 8080 --bind 0.0.0.0   # phones too, with the PIN',
     repo: 'srf-viz',

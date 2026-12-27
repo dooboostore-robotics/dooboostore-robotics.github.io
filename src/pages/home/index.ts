@@ -7,7 +7,7 @@ import { FILMS } from '@/data/films';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
 
-// 메인: 지도가 자라는 영상 → 페이지마다 가장 센 장면 하나: 큰 장면 다섯 (시뮬레이터 · 트윈 · 학습 · 움직임 · 뷰어) → 타일 둘 → ROS 없이 → 설치 네 줄.
+// 메인: 지도가 자라는 영상 → 페이지마다 가장 센 장면 하나: 큰 장면 여섯 (드론 떼 · 시뮬레이터 · 트윈 · 학습 · 움직임 · 뷰어) → 타일 둘 → ROS 없이 → 설치 네 줄.
 // 눌러서 들어간 페이지의 첫 화면과 같은 영상 · 그림을 쓰지 않는다 (scripts/smoke.mjs 가 본다). 네모로 붙여 놓은 느낌이 나지 않게, 바탕이 검은 영상은 그대로 띄우고 아닌 것은 화면 끝까지 채운다. 데모는 데모 페이지에만 있다.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다. RUN 은 시작 페이지의 명령과 같게 둔다.
 const REPOS = ALL_REPOS.filter(r => r.public).length;
@@ -16,6 +16,7 @@ const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-e
 type Pair = [string, string];
 // 영상 · 제목 · 한 문장 · 버튼 · 갈 곳
 const SCENES: Array<[string, Pair, Pair, Pair, string]> = [
+  ['swarm-show', FILMS['swarm-show'].title, ['Give it words, a photo or a drawing. One person flies them all.', '글자든 사진이든 그림이든. 한 사람이 모두 날립니다.'], ['Drone swarm', '드론 떼 보기'], '/package/srf-drone-swarm'],
   ['editor-roll', FILMS['editor-roll'].title, ['Build one site with the mouse. Test your robot code in as many as you like.', '현장은 마우스로 하나만 만드세요. 로봇 코드는 얼마든지 다른 현장에서 시험합니다.'], ['Simulator', '시뮬레이터 보기'], '/simulator'],
   ['twin-meter', FILMS['twin-meter'].title, ['Your real room and your real robot, measured and brought into the simulator. So that what works in there works out here.', '진짜 방과 진짜 로봇을 재서 시뮬레이터로 옮깁니다. 시뮬레이터에서 된 것이 실물에서도 되도록.'], ['Twin', '트윈 보기'], '/twin'],
   ['one', ['One hour of practice. It goes around.', '한 시간 연습하면, 돌아서 갑니다.'], ['Say what good looks like. A thousand robots practise at once on one laptop.', '무엇이 잘한 것인지만 정하세요. 로봇 천 대가 노트북 한 대에서 한꺼번에 연습합니다.'], ['Learning', '학습 보기'], '/learn'],

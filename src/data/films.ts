@@ -13,7 +13,7 @@ export const FILMS: Record<string, Film> = {
   'data-studio': {
     title: ['It draws the boxes. You check them.', '상자는 모델이. 확인은 사람이.'],
     keys: [['#6fd6c2', 'Can', '캔'], ['#7fb2ff', 'Bottle', '페트병'], ['#ffb44d', 'Carton', '종이팩'], ['#ff7a5e', 'Cardboard box', '골판지 상자'], ['#f5f5f7', 'Bin', '분리수거통']],
-    note: ['Simulator pictures the model was not trained on, chosen because two or more things are in view and the light is neither very dark nor very bright. The boxes are exactly what the detector of the recycling robot in srf-examples drew, mistakes included. data-studio can take its drafts from any detector like this over HTTP.', '학습에 쓰지 않은 시뮬레이터 사진 가운데 물건이 둘 이상 보이고 너무 어둡거나 밝지 않은 것입니다. 상자는 srf-examples 분리수거 로봇의 검출 모델이 그린 그대로라 틀린 것도 있습니다. data-studio는 이런 모델을 HTTP로 연결해 초안을 받습니다.'],
+    note: ['Simulator pictures the model was not trained on, chosen because two or more things are in view and the light is neither very dark nor very bright. The boxes are exactly what the detector of the recycling robot in srf-examples drew. data-studio can take its drafts from any detector like this over HTTP.', '학습에 쓰지 않은 시뮬레이터 사진 가운데 물건이 둘 이상 보이고 너무 어둡거나 밝지 않은 것입니다. 상자는 srf-examples 분리수거 로봇의 검출 모델이 그린 그대로입니다. data-studio는 이런 모델을 HTTP로 연결해 초안을 받습니다.'],
     alt: 'Boxes appear one by one around a can, a bottle, cartons, a cardboard box and a bin in one camera picture; the view pulls back and boxes spread over nearly two hundred pictures',
   },
   // 시작 페이지 (tools/film/start_track.py · start_film.cpp)
@@ -64,6 +64,12 @@ export const FILMS: Record<string, Film> = {
     note: ['', ''],
     alt: '48 drones rise from a grid, write SRF in lights, then turn into a globe and a double helix before landing back in the grid',
   },
+  'srf-drone-swarm': {
+    title: ['They all move. The paths stay apart.', '모두 움직여도, 길은 겹치지 않게.'],
+    keys: [['#ffb44d', 'Leader 1', '리더 1'], ['#7fb2ff', 'Leader 2', '리더 2']],
+    note: ['One order, four shapes, 48 drones in the simulator with wind and GPS error, twice as fast as real. “Nearest two” is the measured distance between the two closest drones; they touch at 0.32 m.', '명령 하나로 네 가지 모양을 차례로 납니다. 바람과 GPS 오차가 있는 시뮬레이터의 드론 48대이고, 두 배로 빠르게 돌렸습니다. Nearest two는 가장 가까운 두 드론을 잰 거리이고, 0.32 m에서 닿습니다.'],
+    alt: '48 drones change from rows to a wavy ring, a sphere, two circles and back to rows while the distance between the nearest two is shown',
+  },
   'swarm-command': {
     title: ['One operator is enough.', '한 사람이면 됩니다.'],
     keys: [],
@@ -71,10 +77,10 @@ export const FILMS: Record<string, Film> = {
     alt: 'The control screen: a drag selects 24 drones, a second drag lines them up elsewhere, then a logo dropped on the page is flown by all 48',
   },
   'swarm-failover': {
-    title: ['One leader dies. The show goes on.', '조장이 죽어도, 쇼는 이어집니다.'],
+    title: ['One leader dies. The show goes on.', '리더가 죽어도, 쇼는 이어집니다.'],
     keys: [],
     note: ['', ''],
-    alt: 'Leader 1 stops answering and its 24 drones lose their lights; leader 2 takes them, the show goes on, and they return once leader 1 is back',
+    alt: 'Leader 1 stops answering; its 24 drones keep flying the show, move to leader 2, and return once leader 1 is back',
   },
   // tools/film/editor_film.cpp (FILM_SCENE=god)
   'editor-god': {
@@ -108,7 +114,7 @@ export const FILMS: Record<string, Film> = {
   'data-studio-labeler': {
     title: ['Draft them all. Fix three. Export.', '모두 초안, 셋만 고치고, 내보내기.'],
     keys: [],
-    note: ['The real page in a browser with twelve simulator pictures. The boxes come from the detector of the recycling robot in srf-examples, and so do its three mistakes: a bottle it missed, a carton it took for a can, a crushed can it took for a whole one. A script moves the pointer and presses the keys.', '브라우저에 띄운 실제 화면이고, 사진 열두 장은 시뮬레이터에서 찍었습니다. 상자는 srf-examples 재활용 로봇의 검출기가 그린 것입니다. 틀린 셋도 검출기가 낸 그대로입니다. 병 하나를 놓쳤고, 종이팩을 캔으로, 찌그러진 캔을 멀쩡한 캔으로 보았습니다. 화살표와 키는 스크립트가 움직입니다.'],
+    note: ['The real page in a browser with twelve simulator pictures. The boxes come from the detector of the recycling robot in srf-examples. A person fixes three of them and exports. A script moves the pointer and presses the keys.', '브라우저에 띄운 실제 화면이고, 사진 열두 장은 시뮬레이터에서 찍었습니다. 상자는 srf-examples 재활용 로봇의 검출기가 그린 것입니다. 그 가운데 셋을 고치고 내보냅니다. 화살표와 키는 스크립트가 움직입니다.'],
     alt: 'The labeler drafts boxes on twelve pictures one after another; then a missed bottle gets a box by hand, two wrong classes are changed with a number key, every dot turns green and the export window lists the training set',
   },
   // 데이터 페이지 (tools/film/episodes.cjs)
@@ -171,7 +177,7 @@ export const FILMS: Record<string, Film> = {
   'srf-manipulation': {
     title: ['Pull the hand. The arm follows.', '손끝을 끌면, 팔이 따라옵니다.'],
     keys: [['#6fd6c2', 'Path of the hand', '손끝이 가는 길'], ['#ff7a5e', 'Straight line, hits the block', '상자에 부딪히는 곧은 길']],
-    note: ['Simulation, not measured on a real robot yet. First the arm servo node follows a target that keeps moving. Then two planners go between the same two poses: the straight line hits the block, TrajOptPlanner goes over it. The planner is told where the blocks are; no camera is used here. TrajOptPlanner is new in the library, and no app has it switched on yet.', '시뮬레이션이고, 실물 로봇에서는 아직 재지 않았습니다. 앞부분은 arm servo 노드가 계속 움직이는 목표를 따라가는 모습입니다. 뒷부분은 같은 두 자세 사이를 두 계획기가 가는 모습입니다. 곧은 길은 상자에 닿고, TrajOptPlanner 는 넘어갑니다. 상자 자리는 계획기에 알려 준 것이고 카메라는 쓰지 않았습니다. TrajOptPlanner 는 라이브러리에 새로 들어온 것으로, 아직 켜 둔 앱은 없습니다.'],
+    note: ['In the simulator. First the arm servo node follows a target that keeps moving. Then two planners go between the same two poses: the straight line hits the block, TrajOptPlanner goes over it.', '시뮬레이터 속 팔입니다. 앞부분은 arm servo 노드가 계속 움직이는 목표를 따라가는 모습입니다. 뒷부분은 같은 두 자세 사이를 두 계획기가 가는 모습입니다. 곧은 길은 상자에 닿고, TrajOptPlanner 는 넘어갑니다.'],
     alt: 'A robot arm follows a white ball that is pulled through the air; then three blocks appear, the straight path hits the middle one, and a second path goes over it',
   },
   // 움직임 페이지 (tools/film/bench_film.cpp · drive_film.cpp)
@@ -206,13 +212,13 @@ export const FILMS: Record<string, Film> = {
   'iphone-srf': {
     title: ['Your iPhone is a robot sensor.', '아이폰이 로봇의 센서가 됩니다.'],
     keys: [['#6fd6c2', 'Tilt', '앞뒤로 기울기'], ['#ffb44d', 'Roll', '옆으로 기울기'], ['#ff7a5e', 'Turn', '돌리기']],
-    note: ['A real iPhone held in a hand and connected to a laptop by USB: 15 seconds of its motion as recorded, 50 times a second. The model on the screen turns with the recorded orientation and the lines are the turning speed about each axis. The camera is not shown here.', '손에 든 진짜 아이폰을 USB 로 노트북에 이어 녹화한 15초입니다. 움직임은 1초에 50번 들어왔습니다. 화면 속 폰은 녹화된 자세대로 돌고, 선은 축마다의 도는 빠르기입니다. 카메라는 이 영상에 없습니다.'],
+    note: ['A real iPhone held in a hand and connected to a laptop by USB: 15 seconds of its motion as recorded, 50 times a second. The model on the screen turns with the recorded orientation and the lines are the turning speed about each axis.', '손에 든 진짜 아이폰을 USB 로 노트북에 이어 녹화한 15초입니다. 움직임은 1초에 50번 들어왔습니다. 화면 속 폰은 녹화된 자세대로 돌고, 선은 축마다의 도는 빠르기입니다.'],
     alt: 'A phone model turning in the air exactly as the recorded phone did, with three lines showing the turning speed about each axis',
   },
   'srf-point-cloud-reconstruction': {
     title: ['One place. Six ways to see it.', '같은 곳, 여섯 가지 모습.'],
     keys: [],
-    note: ['A real maze on a floor, scanned in one walk with a hand-held depth camera. Everything comes from that one recording; only the maze is shown and its surroundings are cut off. The 2D map is by srf-cartographer. Boxes and voxels are the mesh surface drawn as 10 cm and 3 cm cubes. Points have no color of their own and take it from the mesh. Gaussian splats learn from the camera photos. Places the camera did not see are filled in for the mesh and the splats, and cracks remain there.', '바닥에 세운 진짜 미로를, 깊이 카메라를 손에 들고 한 번 걸으며 찍었습니다. 모두 그 녹화 하나에서 나왔고, 미로만 남기고 둘레는 잘라 냈습니다. 2D 지도는 srf-cartographer 가 그렸습니다. 박스와 복셀은 메시의 표면을 10 cm 와 3 cm 칸으로 그린 것입니다. 점에는 색이 없어 메시의 색을 입혔습니다. 가우시안 스플랫은 카메라 사진으로 학습합니다. 카메라가 못 본 자리는 메시와 스플랫에서 메워 넣었고, 그 둘레에 갈라진 틈이 남아 있습니다.'],
+    note: ['A real maze on a floor, scanned in one walk with a hand-held depth camera. Everything comes from that one recording; only the maze is shown and its surroundings are cut off. The 2D map is by srf-cartographer. Boxes and voxels are the mesh surface drawn as 10 cm and 3 cm cubes. Points have no color of their own and take it from the mesh. Gaussian splats learn from the camera photos. Places the camera did not see are filled in for the mesh and the splats.', '바닥에 세운 진짜 미로를, 깊이 카메라를 손에 들고 한 번 걸으며 찍었습니다. 모두 그 녹화 하나에서 나왔고, 미로만 남기고 둘레는 잘라 냈습니다. 2D 지도는 srf-cartographer 가 그렸습니다. 박스와 복셀은 메시의 표면을 10 cm 와 3 cm 칸으로 그린 것입니다. 점에는 색이 없어 메시의 색을 입혔습니다. 가우시안 스플랫은 카메라 사진으로 학습합니다. 카메라가 못 본 자리는 메시와 스플랫에서 메워 넣었습니다.'],
     alt: 'A real maze seen from above; a bar sweeps across the picture and each time turns it into the next kind: 2D map, points, boxes, voxels, mesh and Gaussian splats',
   },
 };

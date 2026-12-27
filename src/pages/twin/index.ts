@@ -46,7 +46,7 @@ export default (w: Window) => {
         '<h1>' + t('A simulator that drives like your robot.', '내 로봇처럼 움직이는 시뮬레이터.') + '</h1>',
         '<p>' + t('It worked in simulation and failed on the robot? The simulator was guessing. Now it measures the real thing.', '시뮬에선 됐는데 실물은 안 됐죠. 시뮬레이터가 짐작했기 때문입니다. 이제는 진짜를 재서 맞춥니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-twin') + '" target="_blank" rel="noopener">' + t('Get srf-twin', 'srf-twin 받기') + '</a><span class="btn" data-path="/learn">' + t('See the learning', '학습 보기') + '</span></div>',
-        '<small>' + t('Above: the same commands, replayed at 3.6× speed. So far a second simulator with hidden physics plays the real robot.', '위 영상: 같은 명령을 다시 튼 자취, 3.6배속. 진짜 역할은 아직 물리값을 숨긴 두 번째 시뮬레이터가 맡고 있습니다.') + '</small></header>',
+        '<small>' + t('Above: the same commands, replayed at 3.6× speed. A second simulator with hidden physics plays the real robot.', '위 영상: 같은 명령을 다시 튼 자취, 3.6배속. 진짜 역할은 물리값을 숨긴 두 번째 시뮬레이터가 맡았습니다.') + '</small></header>',
 
         // 이 페이지의 뼈대 = 트윈의 목적: real-to-sim (몸 · 움직임 · 방을 재서 시뮬로) → sim-to-real (거기서 시험하고 가르쳐 실물로)
         '<section class="light"><h2>' + t('Real to sim.<br>Then sim to real.', 'Real-to-Sim.<br>그리고 Sim-to-Real.') + '</h2><p class="grey">' + t('A robot that works in simulation often fails in the real world. The gap between the two is one of the hardest problems in robotics. It starts to close when the simulator is measured from the real robot.', '시뮬레이션에서 되던 로봇이 현장에서는 자주 실패합니다. 이 간극이 로봇 현업의 큰 숙제입니다. 진짜 로봇을 재서 시뮬레이터를 맞추는 데서 간극이 줄기 시작합니다.') + '</p>',
@@ -64,7 +64,7 @@ export default (w: Window) => {
 
         '<section class="black">' + '<div class="kick">' + t('Real to sim · World', 'Real-to-Sim · 공간') + '</div>' + '<h2>' + t('And the room it works in.', '로봇이 일하는 방까지.') + '</h2><p class="grey">' + t('Drive through the room once. Walls, floor and furniture turn into a simulator world.', '방을 한 번 돌아다니면 벽과 바닥과 가구가 시뮬레이터 월드가 됩니다.') + '</p>',
         '<srf-replay kind="twin-meter"></srf-replay>',
-        '<p class="grey" style="margin-top: 96px">' + t('Left, the original. Right, what it measured. Drag the bar: the holes are where the camera never looked.', '왼쪽이 원래 방, 오른쪽이 잰 방입니다. 막대를 끌어 보세요. 구멍 난 곳은 카메라가 보지 못한 자리입니다.') + '</p>',
+        '<p class="grey" style="margin-top: 96px">' + t('Left, the original. Right, what it measured. Drag the bar.', '왼쪽이 원래 방, 오른쪽이 잰 방입니다. 막대를 끌어 보세요.') + '</p>',
         '<srf-compare pair="/assets/lib/measure-real.jpg /assets/lib/measure-twin.jpg" style="max-width: 1200px; margin: 32px auto 0"></srf-compare></section>',
 
         '<section class="light">' + '<div class="kick">' + t('Sim to real · Try it first', 'Sim-to-Real · 먼저 해 보기') + '</div>' + '<h2>' + t('Save it. Open it. Drive in it.', '저장하고, 불러와서, 달립니다.') + '</h2><p class="grey">' + t('The measured room and the measured robot are saved as files. One command opens both in the simulator. Try things there first, as often as you like, before the real robot moves.', '잰 방과 잰 로봇이 파일로 남습니다. 명령 하나로 둘 다 시뮬레이터에서 열립니다. 실물을 움직이기 전에, 거기서 몇 번이든 먼저 해 보세요.') + '</p>',

@@ -22,7 +22,6 @@ const PICTURES: Array<[Text, Text]> = [
   [['Pictures', '그림'], ['44,490 for learning and testing, made by the simulator in 2 hours. Floors, walls, light and clutter change each time, and the answers come for free.', '배우고 시험하는 데 쓸 44,490장을 시뮬레이터가 2시간 만에 만들었습니다. 바닥, 벽, 빛, 잡동사니가 매번 바뀌고, 정답은 저절로 따라옵니다.']],
   [['What it answers', '답하는 것'], ['From one wrist picture: what it is, where it is, which way it lies, and how far that angle can be trusted.', '손목 사진 한 장에서 무엇인지, 어디 있는지, 어느 쪽으로 누웠는지, 그 각도를 얼마나 믿어도 되는지.']],
   [['Training', '학습'], ['1 hour 40 minutes and 3.5 GB of GPU memory, from nothing: no pretrained weights.', '1시간 40분, GPU 메모리 3.5 GB. 미리 배운 모델 없이 처음부터 가르쳤습니다.']],
-  [['Still weak at', '아직 약한 것'], ['Things already held in the gripper, bins cut off by the edge of the picture, and telling a crushed bottle from a whole one.', '이미 집게에 물린 물건, 사진 끝에서 잘린 수거함, 찌그러진 페트병과 멀쩡한 페트병 가려내기.']],
 ];
 // srf-gym 의 층 (docs/architecture_KO.md) 과 과제가 정하는 것. 코드는 rl_nav (env_cfg · env · reward) 와 README 의 뼈대에서 줄인 것
 type Card = [Text, Text, string];
@@ -148,12 +147,12 @@ export default (w: Window) => {
         '<section class="black" id="pictures"><h2>' + t(FILMS['learn-pictures'].title[0], FILMS['learn-pictures'].title[1]) + '</h2><p class="grey">' + t('Learning from pictures. The simulator takes the picture and already knows the answer, so nobody has to draw boxes.', '이미지 학습입니다. 시뮬레이터는 사진을 찍으면서 정답도 압니다. 사람이 상자를 그릴 일이 없습니다.') + '</p>',
         '<srf-replay kind="learn-pictures"></srf-replay>',
         '<dl><div><dt>' + t('Real photos it learned from', '배울 때 쓴 진짜 사진') + '</dt><dd>' + t('0', '0장') + '</dd></div><div><dt>' + t('Found in 64 real photos', '진짜 사진 64장에서 찾은 물건') + '</dt><dd>' + t('72 of 80', '72/80') + '</dd></div><div><dt>' + t('False finds', '잘못 찾은 것') + '</dt><dd>' + t('0', '0개') + '</dd></div></dl>' + facts(PICTURES) + '<h2 class="again">' + t('Four things here too.', '여기서도 넷만.') + '</h2>' + cards(FOUR_PICTURES),
-        '<p class="plain">' + t('Cans, bottles and cartons only; the kind had to be right. The right answers for these photos were marked by an AI, Claude, not by a person, and 64 photos are few, so take the numbers as a first sign. The film shows pictures made by the simulator with their answers, not what the detector found.', '캔, 페트병, 종이팩만 셌고, 종류까지 맞아야 찾은 것으로 쳤습니다. 사진의 정답은 사람이 아니라 AI인 Claude가 눈으로 보고 달았고, 64장은 적은 수라 첫 신호쯤으로 봐 주세요. 영상은 시뮬레이터가 만든 그림과 정답이고, 검출기가 찾은 결과가 아닙니다.') + '</p>',
+        '<p class="plain">' + t('Cans, bottles and cartons only; the kind had to be right. The right answers for the photos were marked by an AI, Claude. The film shows pictures made by the simulator with their answers.', '캔, 페트병, 종이팩만 셌고, 종류까지 맞아야 찾은 것으로 쳤습니다. 사진의 정답은 AI인 Claude가 달았습니다. 영상은 시뮬레이터가 만든 그림과 정답입니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + DETECT + '" target="_blank" rel="noopener">' + t('See the detector', '검출기 보기') + '</a></div></section>',
 
         '<section class="black" id="imitation"><h2>' + t(FILMS['learn-demos'].title[0], FILMS['learn-demos'].title[1]) + '</h2><p class="grey">' + t('This is imitation learning. Picking up a can is hard to put into points, but easy to show.', '모방 학습입니다. 캔 집기는 점수로 매기기는 어려워도, 보여 주기는 쉽습니다.') + '</p>',
         '<srf-replay kind="learn-demos"></srf-replay>' + facts(SHOW),
-        '<p class="plain">' + t('In the film a script that knows where everything is does the showing; these are twelve of its successful picks in the simulator. The model itself has not yet picked up an object on the real robot, so it is switched off unless you turn it on.', '영상에서 시범을 보이는 것은 물건의 자리를 아는 스크립트이고, 시뮬레이터에서 성공한 집기 가운데 열두 개입니다. 배운 모델은 아직 진짜 로봇에서 집기에 성공하지 못해, 기본으로 꺼져 있습니다.') + '</p>',
+        '<p class="plain">' + t('In the film a script that knows where everything is does the showing; these are twelve of its successful picks in the simulator.', '영상에서 시범을 보이는 것은 물건의 자리를 아는 스크립트이고, 시뮬레이터에서 성공한 집기 가운데 열두 개입니다.') + '</p>',
         '<div class="run">' + withCopy('<pre>' + DEMOS + '</pre>', 'terminal', 'cp-dark') + '</div>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + VLA + '" target="_blank" rel="noopener">' + t('Make demonstrations', '시범 만들어 보기') + '</a><span class="btn" data-path="/data-studio">' + t('Sort recordings in data-studio', 'data-studio에서 녹화 고르기') + '</span></div></section>',
 

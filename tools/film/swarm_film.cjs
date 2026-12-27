@@ -21,13 +21,19 @@ const c=await p.context().newCDPSession(p);let on=false;const marks=[];
 c.on('Page.screencastFrame',f=>{if(on)fs.writeFileSync(dir+'/'+Math.round(f.metadata.timestamp*1000)+'.jpg',Buffer.from(f.data,'base64'));c.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>{})});
 await c.send('Page.startScreencast',{format:'jpeg',quality:92,maxWidth:+W,maxHeight:+H,everyNthFrame:1});
 const mid=[W/2,H/2];const zoom=async n=>{await p.mouse.move(...mid);await p.mouse.wheel(0,n);await p.mouse.move(2,H-2)};
+const tilt=async()=>{await p.keyboard.down('Alt');await p.mouse.move(...mid);await p.mouse.down();await p.mouse.move(mid[0]+(+(process.env.TURN||0)),mid[1]+(+(process.env.TILT||40)),{steps:5});await p.mouse.up();await p.keyboard.up('Alt')};
 if(what==='show'||what==='failover'){
- const tilt=async()=>{await p.keyboard.down('Alt');await p.mouse.move(...mid);await p.mouse.down();await p.mouse.move(mid[0]+(+(process.env.TURN||0)),mid[1]+(+(process.env.TILT||40)),{steps:5});await p.mouse.up();await p.keyboard.up('Alt')};
  const s=await make([['text','SRF','#6fd6c2'],['globe',2.4],['helix',2.4]],W<H?6.5:7.5);
  order({scenes:[s[0]],speed:3});await wait(9000);await view('Audience');await wait(900);await tilt();await zoom(+(process.env.ZOOM||0));await wait(300);
  if(what==='show'){order({scenes:[{points:(await make([['grid',1]],1))[0].points,hold:1}],speed:3});await wait(9000);on=true;await wait(1200);
   order({scenes:[s[0],s[1],s[2],{points:(await make([['grid',1]],1))[0].points,hold:3}],speed:3});await wait(+(process.env.SEC||30)*1000)}
  else{order({scenes:[s[0],s[1],s[2]],loop:true,speed:2});await wait(6000);on=true;await wait(3000);sh('kill -9 $(cat l1.pid)');marks.push(['kill',Date.now()]);await wait(9000);sh('l1');marks.push(['back',Date.now()]);await wait(+(process.env.BACK||13)*1000)}
+}
+if(what==='paths'){ // 라이브러리 페이지: 장면이 바뀌는 동안의 길과 가장 가까운 두 드론
+ const N=48,ring=(f)=>Array.from({length:N},(_,i)=>f(i,i/N*2*Math.PI));
+ const S=[ring((i,a)=>[(i%12-5.5)*.95,2,3.5+(i/12|0)*2]),ring((i,a)=>[5.2*Math.cos(a),3+4.8*Math.sin(a),5.2+1.6*Math.sin(3*a)]),ring((i,a)=>{const z=1-2*(i+.5)/N,q=i*2.399963,r=Math.sqrt(1-z*z);return [2.9*r*Math.cos(q),2+2.9*r*Math.sin(q),5+2.9*z]}),ring((i,a)=>{const j=i%24,b=j/24*2*Math.PI;return [i<24?-3.3+2.6*Math.cos(b):3.3+2.6*Math.cos(b),2+(i<24?-.6:.6)*Math.sin(b),5+2.6*Math.sin(b)]})];
+ await p.addStyleTag({content:'.sw-tile:nth-child(3),.sw-tile:nth-child(n+5){display:none!important}.sw-tile:nth-child(4){display:block!important}'});order({scenes:[{points:S[0],hold:1}],speed:3});await wait(9000);await view('Audience');await wait(900);await tilt();await zoom(+(process.env.ZOOM||0));await wait(300);
+ on=true;await wait(700);order({scenes:[1,2,3,0].map(k=>({points:S[k],hold:1.2})),speed:2.2});await wait(+(process.env.SEC2||24)*1000);
 }
 if(what==='command'){
  if(+W<+H)await p.addStyleTag({content:'.sw{grid-template-columns:0 minmax(0,1fr) 316px!important}.sw-left{display:none!important}.sw-top{grid-row:1}.sw-mid{grid-column:1/3;grid-row:2}.sw-right{grid-column:3;grid-row:2}.sw-tip,.sw-tile:nth-child(n+4),.sw-map{display:none!important}'});
