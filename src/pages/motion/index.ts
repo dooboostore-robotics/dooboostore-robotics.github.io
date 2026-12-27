@@ -1,0 +1,68 @@
+import { basePage } from '@/pages/BasePage';
+import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
+import { GlobalStyle } from '@/styles/GlobalStyle';
+import { SceneStyle } from '@/styles/SceneStyle';
+import { MOTION_META, repoUrl } from '@/data/repos';
+import { FILMS } from '@/data/films';
+import { t } from '@/utils/lang';
+import { withCopy } from '@/utils/copy';
+
+// 움직임: 팔 (MoveIt, srf-manipulation) 과 주행 (Navigation, srf-nav) 을 한 페이지에. 영상마다 한 줄, 숫자는 하나 (사용자 2026-12-27).
+// 숫자는 srf-examples tests/manipulator 의 README (2026-12-27). 영상은 tools/film/bench_film.cpp · drive_film.cpp, 3 배속.
+// 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
+const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/tests/manipulator\n./run-simulator.sh\n# in another terminal\n./run-viz-web.sh';
+
+type Pair = [string, string];
+const film = (kind: string, line: Pair, more = '', kick = '') => '<section class="black">' + (kick && '<div class="kick">' + kick + '</div>') + '<h2>' + t(...FILMS[kind].title) + '</h2><p class="grey">' + t(...line) + '</p>' + more + '<srf-replay kind="' + kind + '"></srf-replay></section>';
+const change = (from: string, to: string, what: Pair) => '<div class="change"><s>' + from + '</s><i class="fa-solid fa-arrow-right"></i><b>' + to + '</b><em>mm</em><span>' + t(...what) + '</span></div>';
+const STYLE = [
+  ':host { --film-radius: 0; } .black srf-replay { max-width: 1500px; margin: 40px auto 0; } .black { padding: 110px 0; } .black > :not(srf-replay) { margin-left: 20px; margin-right: 20px; }',
+  '.part { padding: 150px 20px 0; } .part h2 { font-size: clamp(52px, 8vw, 120px); } .part p { color: #6fd6c2; font-weight: 600; } .part + .black { padding-top: 56px; }',
+  '.change { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin: 36px auto 0; font-variant-numeric: tabular-nums; } .change s { font-size: clamp(30px, 4vw, 56px); font-weight: 600; color: #86868b; text-decoration: none; } .change i { font-size: 24px; color: #86868b; } .change b { font-size: clamp(64px, 9vw, 128px); font-weight: 600; letter-spacing: -.03em; line-height: 1; color: #6fd6c2; } .light .change b { color: #0b7a69; } .change em { font-style: normal; font-size: 24px; font-weight: 600; margin-left: -8px; } .change span { flex-basis: 100%; font-size: 17px; color: #86868b; } .light .change span { color: #6e6e73; }',
+  '.black srf-replay[kind="srf-nav"] { filter: contrast(1.12); }',  // 이 영상만 바탕이 짙은 회색이라 네모로 뜬다: 검게 누른다
+  '.kick { margin-bottom: 12px; font-size: clamp(22px, 2vw, 28px); font-weight: 600; color: #6fd6c2; } .air { display: block; width: 100%; height: min(82vh, 60vw); object-fit: cover; object-position: 50% 92%; -webkit-mask-image: linear-gradient(transparent, #000 20%); mask-image: linear-gradient(transparent, #000 20%); }',
+  '@media (max-width: 820px) { .black { padding: 72px 0; } .part { padding-top: 96px; } .part + .black { padding-top: 32px; } .air { height: 110vw; } }',
+].join('\n');
+
+export default (w: Window) => {
+  const tagName = 'app-motion-page';
+  if (w.customElements.get(tagName)) return tagName;
+
+  @elementDefine(tagName, { window: w })
+  class MotionPage extends basePage(w) {
+    get meta() { return MOTION_META; }
+
+    @eventClickDelegate('[data-jump]')
+    onJump(@matchedElement el: HTMLElement) { this.shadowRoot?.getElementById(el.dataset.jump!)?.scrollIntoView({ behavior: 'smooth' }); }
+
+    @onConnectedBodyShadow
+    render() {
+      return [
+        '<style>', GlobalStyle, SceneStyle, STYLE, '</style>',
+        '<header class="hero"><srf-replay kind="motion-planners"></srf-replay>',
+        '<h1>' + t('Say where. It finds the way.', '어디로 갈지만. 길은 알아서.') + '</h1>',
+        '<p>' + t('Arm or wheels: if something is in the way, it goes around.', '팔이든 바퀴든, 막히면 돌아갑니다.') + '</p>',
+        '<div class="cta"><button class="btn primary" data-jump="arm">' + t('Arm · MoveIt', '팔 · MoveIt') + '</button><button class="btn primary" data-jump="drive">' + t('Driving · Navigation', '주행 · Navigation') + '</button></div></header>',
+
+        '<section class="part" id="arm"><p>MoveIt</p><h2>' + t('Arm', '팔') + '</h2></section>',
+        film('motion-arm', ['It turns what the camera sees into a 3D map, and plans inside it.', '카메라로 본 것을 3D 지도로 만들고, 그 안에서 길을 찾습니다.']),
+        film('motion-policies', ['A trained policy takes over while the arm keeps running.', '팔을 멈추지 않고, 배운 정책으로 바꿔 끼웁니다.'], change('6.8', '2.7', ['how far the fingertip ends from the target', '손끝이 목표에서 벗어난 거리'])),
+        '<section class="light"><h2>' + t('It learns its own body by moving.', '움직여 보고, 제 몸을 알아냅니다.') + '</h2><p class="grey">' + t('Weight, friction, motor delay: all worked out from one recording.', '무게, 마찰, 모터의 늦음까지. 녹화 하나에서 찾아냅니다.') + '</p>' + change('1.12', '0.11', ['between the arm and its twin, best of three arms', '팔과 트윈의 손끝 차이. 세 팔 가운데 가장 잘 된 것']),
+        '<div class="cta" style="margin-top: 44px"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/manipulator" target="_blank" rel="noopener">' + t('All the numbers', '잰 값 모두 보기') + '</a><span class="btn" data-path="/package/srf-manipulation">srf-manipulation</span></div></section>',
+
+        '<section class="part" id="drive"><p>Navigation</p><h2>' + t('Driving', '주행') + '</h2></section>',
+        film('motion-drive', ['No map to start with. It builds one on the way.', '처음엔 지도도 없습니다. 가면서 그립니다.']),
+        film('srf-nav', ['The door it chose just closed. It takes the other one.', '고른 문이 막히면, 다른 문으로 갑니다.']),
+        film('motion-routes', ['On wheels: the shortest, the smoothest or the easiest to turn. Switch while it runs.', '바퀴로 갈 때. 짧게, 부드럽게, 돌기 쉽게. 도는 중에 바꿉니다.'], '', '2D'),
+        film('motion-fly', ['In the air, height is part of the way.', '공중에서는, 높이도 길입니다.'], '', '3D'),
+        '<img class="air" src="/assets/motion/costmap.jpg" loading="lazy" alt="A drone following an orange path between obstacles in a 3D cost map">',
+
+        '<footer class="light"><h2>' + t('Try the arm yourself.', '팔을 직접 움직여 보세요.') + '</h2><p class="grey">' + t('Press “look around”, then send it somewhere.', '“둘러보기”를 누르고, 갈 곳을 보내면 됩니다.') + '</p>',
+        '<div class="run">' + withCopy('<pre>' + RUN + '</pre>', 'terminal', 'cp-dark') + '</div>',
+        '<div class="cta"><span class="btn primary" data-path="/demo">' + t('Drive one in the browser', '브라우저에서 몰아 보기') + '</span><span class="btn" data-path="/package/srf-nav">srf-nav</span></div></footer>',
+      ].join('');
+    }
+  }
+
+  return tagName;
+};

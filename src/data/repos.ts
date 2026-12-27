@@ -225,6 +225,12 @@ export const TWIN_META: PageMeta = {
   description: 'Real-to-sim and sim-to-real for robots: srf-twin records two motions of a robot, finds its weights, friction and motor habits, and makes a simulated copy that moves like it. twin-meter turns a room the robot drove through into a simulator world. Measured so far with a second simulator in the role of the real robot.',
 };
 
+export const MOTION_META: PageMeta = {
+  path: '/motion',
+  title: 'Motion — say where, it finds the way',
+  description: 'Arm planning with MoveIt names and Nav2-style driving in plain C++: the arm looks around, builds a 3D map and goes around what is in the way; the robot maps a room while it drives through it. Planners, controllers and trained policies can be swapped while it runs.',
+};
+
 export const DEMO_META: PageMeta = {
   path: '/demo',
   title: 'Demo — drive a robot in your browser',
@@ -247,4 +253,4 @@ export const repoMeta = (id: string): PageMeta => {
   };
 };
 
-export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, SIMULATOR_META.path, VIZ_META.path, DATA_STUDIO_META.path, LEARN_META.path, TWIN_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];
+export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, SIMULATOR_META.path, VIZ_META.path, MOTION_META.path, DATA_STUDIO_META.path, LEARN_META.path, TWIN_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];

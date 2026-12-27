@@ -54,7 +54,11 @@ for (const f of readdirSync(DIST, { recursive: true }).filter(f => f.endsWith('.
     if (!existsSync(path.join(DIST, decodeURIComponent(u)))) failures.push(`${f} — missing file ${u}`);
 
 // 1) 사이트맵의 모든 페이지 직접 진입
-for (const r of routes) await step(`visit ${r}`, async () => { await page.goto(origin + r); await page.waitForTimeout(1500); });
+for (const r of routes) await step(`visit ${r}`, async () => {
+  await page.goto(origin + r); await page.waitForTimeout(1500);
+  const blank = await page.evaluate(() => [...document.querySelectorAll('*')].filter(e => /^app-.*-page$/.test(e.localName) && !e.offsetHeight).map(e => e.localName)); // pageFactories 에 안 넣은 페이지는 빈 채로 뜬다
+  if (blank.length) throw new Error(`empty page: ${blank}`);
+});
 
 // 2) 언어 전환 + 헤더 이동 + 페이지 안 링크
 await step('lang + nav', async () => {

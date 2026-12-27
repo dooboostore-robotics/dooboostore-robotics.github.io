@@ -12,6 +12,7 @@ import DataStudioPageFactory from './data-studio';
 import VizPageFactory from './viz';
 import LearnPageFactory from './learn';
 import TwinPageFactory from './twin';
+import MotionPageFactory from './motion';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { DEVELOP_SITE_URL, ORG_URL } from '@/data/repos';
 
@@ -80,6 +81,12 @@ export const rootRouterFactory = (w: Window) => {
     @innerHtmlLight
     twinPage() {
       return `<app-twin-page></app-twin-page><srf-next at="/twin"></srf-next>`;
+    }
+
+    @subscribeSwcAppRouteChange(['/motion'])
+    @innerHtmlLight
+    motionPage() {
+      return `<app-motion-page></app-motion-page><srf-next at="/motion"></srf-next>`;
     }
 
     @subscribeSwcAppRouteChange(['/demo'])
@@ -157,4 +164,4 @@ export const rootRouterFactory = (w: Window) => {
   return tagName;
 };
 
-export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory, DemoPageFactory, SimulatorPageFactory, DataStudioPageFactory, VizPageFactory, LearnPageFactory, TwinPageFactory];
+export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory, DemoPageFactory, SimulatorPageFactory, DataStudioPageFactory, VizPageFactory, LearnPageFactory, TwinPageFactory, MotionPageFactory];

@@ -36,6 +36,20 @@ export const FILMS: Record<string, Film> = {
     note: ['The editor\'s own window, recorded frame by frame. A script moves the mouse and presses W to drive, and the pointer is drawn in. The boxes fall by the simulator\'s physics.', '편집기 창을 한 장면씩 그대로 녹화했습니다. 마우스를 움직이고 W 키로 모는 것은 스크립트이고, 화살표는 그려 넣었습니다. 상자는 시뮬레이터의 물리로 무너집니다.'],
     alt: 'A desk, a chair, a bookshelf, stacked cardboard boxes and a robot are placed one by one in the editor; after Play the robot drives into the boxes and they collapse',
   },
+  // tools/film/editor_film.cpp (FILM_SCENE=make)
+  'editor-joints': {
+    title: ['Make a machine. Watch it work.', '기계를 만들고, 바로 돌려 봅니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'In the editor the arm of a diverter becomes a joint, its range is dragged, it gets a motion on the timeline, and on the running sorting line it pushes the brown boxes onto the side belt while the blue ones go straight on',
+  },
+  // tools/film/editor_film.cpp (FILM_SCENE=usd)
+  'editor-usd': {
+    title: ['Drop in a USD file. The drawers open.', 'USD 파일을 끌어다 놓으면, 서랍까지 열립니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'A USD file is dropped into the world and becomes a cabinet; opened in the object window, its two drawers slide out and its door swings open',
+  },
   // tools/film/editor_film.cpp (FILM_SCENE=tune)
   'simulator-tune': {
     title: ['Tilt it. Change one number. Play again.', '기울이고, 숫자 하나 바꾸고, 다시 재생.'],
@@ -112,6 +126,35 @@ export const FILMS: Record<string, Film> = {
     keys: [['#6fd6c2', 'Path of the hand', '손끝이 가는 길'], ['#ff7a5e', 'Straight line, hits the block', '상자에 부딪히는 곧은 길']],
     note: ['Simulation, not measured on a real robot yet. First the arm servo node follows a target that keeps moving. Then two planners go between the same two poses: the straight line hits the block, TrajOptPlanner goes over it. The planner is told where the blocks are; no camera is used here. TrajOptPlanner is new in the library, and no app has it switched on yet.', '시뮬레이션이고, 실물 로봇에서는 아직 재지 않았습니다. 앞부분은 arm servo 노드가 계속 움직이는 목표를 따라가는 모습입니다. 뒷부분은 같은 두 자세 사이를 두 계획기가 가는 모습입니다. 곧은 길은 상자에 닿고, TrajOptPlanner 는 넘어갑니다. 상자 자리는 계획기에 알려 준 것이고 카메라는 쓰지 않았습니다. TrajOptPlanner 는 라이브러리에 새로 들어온 것으로, 아직 켜 둔 앱은 없습니다.'],
     alt: 'A robot arm follows a white ball that is pulled through the air; then three blocks appear, the straight path hits the middle one, and a second path goes over it',
+  },
+  // 움직임 페이지 (tools/film/bench_film.cpp · drive_film.cpp)
+  'motion-planners': {
+    title: ['Blocked? It goes around.', '막히면, 돌아갑니다.'],
+    keys: [['#ff5c3d', 'Without the map', '지도 없이'], ['#6ba8ff', 'RRTConnect', 'RRTConnect'], ['#4dd9ba', 'TrajOpt', 'TrajOpt']], note: ['', ''],
+    alt: 'Three arms get the same target behind a box: the one without a map pushes into the box and stops, the other two lift over it',
+  },
+  'motion-arm': {
+    title: ['One look around. Then it goes around.', '한 번 둘러보고, 피해 갑니다.'], keys: [], note: ['', ''],
+    alt: 'An arm with a camera on its wrist looks around, dots of a 3D map fill in the table and four boxes, and the arm moves between them along a green path',
+  },
+  'motion-policies': {
+    title: ['Swap its brain while it runs.', '도는 중에, 두뇌를 바꿉니다.'],
+    keys: [['#ffb24d', 'MoveIt', 'MoveIt'], ['#ff5c3d', 'Policy: fast', '정책: 빠르게'], ['#4dd9ba', 'Policy: gentle', '정책: 부드럽게']], note: ['', ''],
+    alt: 'An arm goes to the same four targets with MoveIt, then a fast policy, then a gentle one; a dartboard shows the fingertip landing closer to the centre each time',
+  },
+  'motion-drive': {
+    title: ['Pick a spot. It drives there.', '갈 곳만 찍으면, 갑니다.'], keys: [], note: ['', ''],
+    alt: 'A small robot drives from goal to goal along a green path while the dots of a 3D map of the room fill in around it',
+  },
+  'motion-routes': {
+    title: ['Four ways to find a way.', '길 찾는 법도, 고르세요.'],
+    keys: [['#ffb24d', 'Navfn', 'Navfn'], ['#6ba8ff', 'Theta*', 'Theta*'], ['#ff5c3d', 'Smac 2D', 'Smac 2D'], ['#4dd9ba', 'Smac Hybrid', 'Smac Hybrid']], note: ['', ''],
+    alt: 'A room seen from above as a 2D cost map, walls glowing pink and red; four coloured paths between the same two spots are drawn one after another',
+  },
+  // tools/film/fly_dump.cpp
+  'motion-fly': {
+    title: ['Over it. Through it. Under it.', '넘고, 통과하고, 밑으로.'], keys: [], note: ['', ''],
+    alt: 'A drone follows a green path over a low wall, through a window and under a raised wall',
   },
   'iphone-srf': {
     title: ['Your iPhone is a robot sensor.', '아이폰이 로봇의 센서가 됩니다.'],

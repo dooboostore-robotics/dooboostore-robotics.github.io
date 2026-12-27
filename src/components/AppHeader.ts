@@ -126,6 +126,7 @@ export default (w: Window) => {
                     <span data-path="/demo"><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></span>
                     <span data-path="/simulator"><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></span>
                     <span data-path="/viz"><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></span>
+                    <span data-path="/motion"><b lang="en" class="lbl">Motion</b><b lang="ko" class="lbl">움직임</b></span>
                     <span data-path="/data-studio"><b lang="en" class="lbl">Data</b><b lang="ko" class="lbl">데이터</b></span>
                     <span data-path="/learn"><b lang="en" class="lbl">Learn</b><b lang="ko" class="lbl">학습</b></span>
                     <span data-path="/twin"><b lang="en" class="lbl">Twin</b><b lang="ko" class="lbl">트윈</b></span>

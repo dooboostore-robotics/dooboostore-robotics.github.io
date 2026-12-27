@@ -24,6 +24,27 @@
     <!-- Safari Polyfill (is="" support) -->
     <script src="https://unpkg.com/@ungap/custom-elements"></script>
 
+    <!-- 접속 통계 (GA4). 실제 사이트에서만 세고 로컬 · 자동 검사는 뺀다. 페이지 이동은 GA 의 향상된 측정이 주소가 바뀔 때 센다.
+         광고에는 쓰지 않는다. 동의가 필요한 유럽에서는 쿠키 없이 보낸다 -->
+    <script>
+      if (location.hostname === 'dooboostore-robotics.github.io' && !navigator.webdriver) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+        gtag('consent', 'default', { analytics_storage: 'denied', region: 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split(' ') });
+        gtag('js', new Date());
+        gtag('config', 'G-XYED6KF0ZN', { allow_google_signals: false, allow_ad_personalization_signals: false });
+        const tag = document.createElement('script');
+        tag.async = true, tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-XYED6KF0ZN';
+        document.head.append(tag);
+        // GitHub 처럼 밖으로 나가는 링크: 섀도우 DOM 안이라 GA 가 스스로 못 본다
+        addEventListener('click', e => {
+          const link = e.composedPath().find(n => n.localName === 'a' && n.hostname && n.hostname !== location.hostname);
+          if (link) gtag('event', 'outbound', { link_url: link.href });
+        }, true);
+      }
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="/assets/dooboostore-robotics.svg">
     <link rel="icon" type="image/png" href="/assets/avatar.png">
 

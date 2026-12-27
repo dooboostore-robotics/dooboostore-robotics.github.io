@@ -143,6 +143,8 @@ const EDIT: Array<[[string, string], [string, string]]> = [
   [['Move, turn, tilt', '옮기고, 돌리고, 기울이기'], ['Drag the arrows for x, y and z, and the rings for roll, pitch and yaw. Fixed things such as walls turn only left and right. Snap holds to 5 cm and 15°.', '화살표를 끌면 x · y · z로 움직이고, 고리를 끌면 roll · pitch · yaw로 돕니다. 벽처럼 고정된 것은 좌우로만 돕니다. 눈금 맞춤은 5 cm, 15° 단위입니다.']],
   [['Size and look', '크기와 겉모습'], ['Shape, size in metres, color and texture. The white square scales the whole thing.', '모양, 미터 단위 크기, 색, 텍스처. 흰 네모를 끌면 통째로 커지고 작아집니다.']],
   [['Weight and friction', '무게와 마찰'], ['Fixed or movable, weight or density, and friction for sliding, spinning, rolling and gripping. Also bounce, contact stiffness and gravity.', '고정인지 움직이는지, 무게 또는 밀도, 그리고 미끄럼 · 비틀림 · 구름 · 집기 마찰. 튕김, 접촉의 단단함, 중력도 바꿉니다.']],
+  [['Joints and motion', '관절과 움직임'], ['Turn, turn freely, slide or fixed, around any axis. Motion is written as in CSS: duration, repeats, direction, easing and keyframes.', '돌기, 끝없이 돌기, 밀리기, 고정. 축은 어느 방향이든 됩니다. 움직임은 CSS처럼 적습니다. 시간, 반복 횟수, 방향, 속도 곡선, 키프레임입니다.']],
+  [['Collision shapes', '충돌 모양'], ['See what actually touches, drag its faces, or have it made to fit the mesh.', '실제로 부딪히는 모양을 겹쳐 봅니다. 면을 끌어 고치거나, 메시에 맞춰 자동으로 만듭니다.']],
   [['One or all', '하나만, 또는 전부'], ['A change in the world touches that one thing. “Edit the original” opens the object file, and every copy follows.', '월드에서 바꾸면 그 물건 하나만 바뀝니다. “원본 고치기”로 물건 파일을 열면 같은 물건이 모두 바뀝니다.']],
   [['Try, undo, try again', '해 보고, 되돌리고, 다시'], ['Drag things around while the physics runs. Stop brings every thing back to its place in the file, and Undo covers every edit.', '물리가 도는 동안 물건을 끌어 볼 수 있습니다. 멈추면 파일에 적힌 자리로 돌아오고, 고친 것은 모두 실행 취소됩니다.']],
 ];
@@ -162,7 +164,7 @@ export default (w: Window) => {
         ['robots', 'fa-gear', 'Robots', '로봇'], ['worlds', 'fa-earth-asia', 'Worlds', '월드'], ['objects', 'fa-couch', 'Objects', '물건'], ['textures', 'fa-swatchbook', 'Textures', '텍스처'], ['views', 'fa-eye', 'Truth view', '진실 화면'], ['yours', 'fa-code', 'Your own', '내 것'],
       ];
       const stats: Array<[string, string, string]> = [
-        ['147', 'objects', '가지 물건'], ['134', 'textures', '장의 텍스처'], ['13', 'worlds', '개의 월드'],
+        ['150', 'objects', '가지 물건'], ['134', 'textures', '장의 텍스처'], ['13', 'worlds', '개의 월드'],
       ];
       return [
         '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
@@ -180,16 +182,23 @@ export default (w: Window) => {
         '<section id="editor"><div class="kicker">srf_simulator_editor</div>',
         '<h2>' + t(FILMS['simulator-editor'].title[0], FILMS['simulator-editor'].title[1]) + '</h2>',
         '<p class="sub">' + t('Build a world with the mouse. Then switch on the physics and drive a robot through it, in the same window.', '마우스로 월드를 꾸밉니다. 그 창에서 바로 물리를 켜고 로봇을 몰아 봅니다.') + '</p>',
-        '<srf-replay kind="simulator-editor"></srf-replay><p class="sub small">' + t(FILMS['simulator-editor'].note[0], FILMS['simulator-editor'].note[1]) + '</p>',
-        '<div class="cols"><ul>',
-        li('<b>Drag from the shelf</b>: 147 objects, 5 robots and 13 worlds, each with a picture. Arrows move, rings turn, the square resizes.', '<b>목록에서 끌어다 놓기</b>: 물건 147개, 로봇 5대, 월드 13개가 그림과 함께 있습니다. 화살표로 옮기고, 고리로 돌리고, 네모로 크기를 바꿉니다.'),
+        '<srf-replay kind="simulator-editor"></srf-replay>',
+        '<div class="cols" style="margin-top:32px"><ul>',
+        li('<b>Drag from the shelf</b>: 150 objects, 5 robots and 13 worlds, each with a picture. Arrows move, rings turn, the square resizes.', '<b>목록에서 끌어다 놓기</b>: 물건 150개, 로봇 5대, 월드 13개가 그림과 함께 있습니다. 화살표로 옮기고, 고리로 돌리고, 네모로 크기를 바꿉니다.'),
         li('<b>▶ Play</b> starts the physics, <code>W A S D</code> drives the robot, from 0.25× to 10×. Stop puts everything back where it was.', '<b>▶ 재생</b>을 누르면 물리가 켜지고 <code>W A S D</code>로 로봇을 몹니다. 0.25배속부터 10배속까지. 멈추면 모두 제자리로 돌아갑니다.'),
         '</ul><div>' + code('./build/srf_simulator_editor                  # empty floor\n./build/srf_simulator_editor my-world.yaml', 'terminal') +
         '<ul class="gap">' + li('<b>What you save</b> is the same YAML file you would write by hand. The YAML tab shows it.', '<b>저장하면</b> 손으로 쓰는 것과 같은 YAML 파일이 됩니다. YAML 탭에서 바로 볼 수 있습니다.') + '</ul></div></div>',
 
+        '<h2 class="again">' + t(FILMS['editor-joints'].title[0], FILMS['editor-joints'].title[1]) + '</h2>',
+        '<p class="sub">' + t('Pick a part and choose how it moves. Drag its range, set the timing on the timeline, press Play. This diverter sends the brown boxes to the side belt.', '부품을 골라 어떻게 움직일지 정합니다. 범위를 끌고, 타임라인에서 때를 맞추고, 재생합니다. 이 디버터는 갈색 상자를 옆 벨트로 보냅니다.') + '</p>',
+        '<srf-replay kind="editor-joints"></srf-replay>',
+        '<h2 class="again">' + t(FILMS['editor-usd'].title[0], FILMS['editor-usd'].title[1]) + '</h2>',
+        '<p class="sub">' + t('Shape, material, weight and joints come along. URDF works the same way, and both can be exported again.', '모양, 재질, 무게, 관절이 함께 들어옵니다. URDF도 똑같이 되고, 둘 다 다시 내보낼 수 있습니다.') + '</p>',
+        '<srf-replay kind="editor-usd"></srf-replay>',
+
         '<h2 class="again">' + t(FILMS['simulator-tune'].title[0], FILMS['simulator-tune'].title[1]) + '</h2>',
         '<p class="sub">' + t('Same crate, same slope. At friction 0.6 it stays put. At 0.05 it slides down and takes the boxes with it.', '같은 상자, 같은 비탈입니다. 마찰이 0.6이면 버티고, 0.05면 미끄러져 상자 더미를 무너뜨립니다.') + '</p>',
-        '<srf-replay kind="simulator-tune"></srf-replay><p class="sub small">' + t(FILMS['simulator-tune'].note[0], FILMS['simulator-tune'].note[1]) + '</p>',
+        '<srf-replay kind="simulator-tune"></srf-replay>',
         '<div class="rows edit">' + EDIT.map(([k, [en, ko]]) => '<div class="row"><b>' + t(k[0], k[1]) + '</b><p>' + t(en, ko) + '</p></div>').join('') + '</div></section>',
 
         '<section id="physics"><div class="kicker">MuJoCo</div>',
