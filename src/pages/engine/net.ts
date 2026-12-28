@@ -70,14 +70,14 @@ export const netHtml = () => '<section id="network"><div class="kicker">' + t('I
 
 const ROBOT_YAML = `network:
   security: true                  # off when not written
-  key_file: ../secrets/robot.key
+  secret_key_file: ../secrets/robot.key
   clients:                        # who may attach
-    - {name: laptop, public_key: "srf-key:…"}`;
+    - {name: laptop, public_key: "mC4v…8Xs="}`;
 const LAPTOP_YAML = `network:
   security: true                  # on both sides
-  key_file: ../secrets/laptop.key
+  secret_key_file: ../secrets/laptop.key
   servers:
-    - {host: 192.168.0.12, port: 9100, public_key: "srf-key:…"}`;
+    - {host: 192.168.0.12, port: 9100, public_key: "mC4v…8Xs="}`;
 const yaml = (title: string, body: string) => withCopy('<pre><code>' + body + '</code></pre>', title);
 
 // 근거: srf-engine main 의 docs/peer-network.md 5 절 (규격 17)

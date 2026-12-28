@@ -33,7 +33,10 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
     points: [
       ['Look at the map as points, boxes or a mesh. The view stays in the address, so a link opens the same view.', '지도를 점, 상자, 면으로 바꿔 봅니다. 보던 화면이 주소에 남아 링크로 그대로 엽니다.'],
       ['Several robots at once: pick the targets and one ★ reference. Stop, SLAM and map load go to every target; goals go to the reference.', '로봇 여러 대를 한꺼번에: 대상과 ★ 기준 한 대를 고릅니다. 정지·SLAM·지도 불러오기는 모든 대상에게, 목표는 기준 로봇에게 갑니다.'],
+      ['<b>E-STOP</b> for every robot or just one, in the window that chooses the Apps: on robots with an OpenCR board, in all three viewers. If commands are still coming in when you reset it, the robot refuses and names the topic. Let go, and reset again after 2 seconds. It does not see a command repeated less often than every 2 seconds, or a program that starts again after a longer pause, so stop those first. Measured in simulation. It is software: keep the power switch within reach.', '<b>E-STOP</b>은 App을 고르는 창에 있고, 전체나 한 대만 멈춥니다. OpenCR 보드를 쓰는 로봇에서, 세 뷰어 모두 됩니다. 풀려고 할 때 명령이 아직 들어오고 있으면 로봇이 풀기를 거절하고 어느 토픽인지 말합니다. 손을 떼고 2초 뒤에 다시 풀면 됩니다. 2초보다 드물게 되풀이하는 명령과 2초 넘게 쉬었다가 다시 내는 프로그램은 못 보니, 먼저 끄세요. 시뮬레이션에서 잰 것입니다. 소프트웨어라서, 전원 스위치는 손 닿는 곳에 두세요.'],
       ['Diagnostics shows every node and what it publishes, subscribes and serves. Apps shows round-trip time, rates and drops per link.', '진단은 노드마다 무엇을 발행·구독·제공하는지, Apps는 연결마다 왕복 지연·속도·버림을 보여 줍니다.'],
+      ['Add an App without a restart: pick one found on this network or type its address. With security on at both ends, “Connect to me” asks an App to attach to this viewer instead.', '다시 켜지 않고 App을 더합니다. 이 네트워크에서 찾은 것을 고르거나 주소를 넣으면 됩니다. 양쪽 다 보안을 켰다면, “나에게 붙여줘”로 그 App이 이 뷰어에 붙게 할 수도 있습니다.'],
+      ['Robot models with COLLADA (<code>.dae</code>) meshes are drawn in the colors of their materials.', 'COLLADA(<code>.dae</code>) 메시를 쓰는 로봇 모델도 재질 색 그대로 그립니다.'],
       ['<code>--bind 0.0.0.0</code> opens it to phones and other PCs, which enter the 6-digit PIN shown in the terminal. Without it, only this PC can. It is plain HTTP, so use an SSH tunnel on a network you do not trust.', '<code>--bind 0.0.0.0</code>을 주면 휴대폰과 다른 PC에서도 열리고, 터미널에 나온 PIN 6자리를 넣습니다. 빼면 이 PC에서만 열립니다. 암호화하지 않는 HTTP라, 믿지 못하는 망에서는 SSH 터널을 쓰세요.'],
       ['In English or Korean: it follows your browser, and the EN/KO select box at the top right switches.', '영어와 한국어로 나옵니다. 브라우저 언어를 따르고, 오른쪽 위 EN/KO 선택 상자로 바꿉니다.'],
     ],
@@ -55,7 +58,7 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
       ['F follows the robot, C shows everything, drag rotates, the wheel zooms.', 'F로 로봇을 따라가고, C로 전체를 보고, 끌면 회전, 휠로 확대.'],
       ['In English or Korean: it follows the system language, and the EN/KO box at the top right switches it while you work.', '영어와 한국어로 나옵니다. 시스템 언어를 따르고, 쓰는 중에도 오른쪽 위 EN/KO 상자로 바꿉니다.'],
     ],
-    run: './build/qt/srf_viz_app --server 127.0.0.1:9000',
+    run: './build/qt/srf_viz_qt --server 127.0.0.1:9000',
     repo: 'srf-viz',
   },
   {

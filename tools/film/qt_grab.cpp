@@ -1,4 +1,4 @@
-// Qt 뷰어의 화면을 계속 떠서 저장한다: LD_PRELOAD=qt_grab.so QT_GRAB=<폴더> srf_viz_app ... → <폴더>/<유닉스 ms>.jpg
+// Qt 뷰어의 화면을 계속 떠서 저장한다: LD_PRELOAD=qt_grab.so QT_GRAB=<폴더> srf_viz_qt ... → <폴더>/<유닉스 ms>.jpg
 #include <QAbstractButton>
 #include <QApplication>
 #include <QDateTime>
