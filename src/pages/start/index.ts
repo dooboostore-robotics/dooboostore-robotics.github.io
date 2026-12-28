@@ -76,7 +76,7 @@ export default (w: Window) => {
         '<p class="filmnote">' + t(FILMS.start.note[0], FILMS.start.note[1]) + '</p>',
 
         '<section><h2 class="st">' + t('0. Before you start', '0. 시작 전에') + '</h2>',
-        '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, zstd, libsodium, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on macOS (Apple Clang 21), Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15).', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, zstd, libsodium, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. macOS(Apple Clang 21), Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다.') + '</p>',
+        '<p class="note">' + t('CMake 3.25+, a C++20 compiler, git, pkg-config, zlib, zstd, libsodium, libjpeg and Qt 6 (the simulator window). MuJoCo and the srf libraries come with the repo. Tested on Ubuntu 24.04 (GCC 13) and 26.04 (GCC 15). It builds on macOS too (Apple Clang 21), without an automatic check.', 'CMake 3.25+, C++20 컴파일러, git, pkg-config, zlib, zstd, libsodium, libjpeg, Qt 6(시뮬레이터 창). MuJoCo 와 srf 라이브러리는 저장소에 들어 있습니다. Ubuntu 24.04(GCC 13)·26.04(GCC 15)에서 확인했습니다. macOS(Apple Clang 21)에서도 빌드되지만, 자동 검사는 하지 않습니다.') + '</p>',
         '<div class="two">' + file('macOS', PREREQ_MAC) + file('Ubuntu 24.04 / 26.04', PREREQ_UBUNTU) + '</div>',
         '</section>',
 
