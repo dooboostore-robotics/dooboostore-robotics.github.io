@@ -17,6 +17,10 @@ const bar = (name: L, ms: number, shown: string, hz: string, cls = '') =>
   '<div class="br ' + cls + '"><span>' + t(name[0], name[1]) + '</span><div><i style="width:' + (ms / 789 * 100).toFixed(1) + '%"></i></div><b>' + shown + ' ms</b><em>' + hz + ' Hz</em></div>';
 const size = (name: L, pct: number) => '<div class="sz"><b>' + pct + '%</b><div><i style="width:' + pct + '%"></i></div><span>' + t(name[0], name[1]) + '</span></div>';
 
+const PICK_CODE = `srf topic echo scan --app pak:lidar_front      # one node of pak
+srf topic hz scan --app 'pak:/lidar_.*/'       # every node whose name fits
+srf bag record -a --app :lidar_front -o front.mcap   # that node on every App`;
+
 export const netHtml = () => '<section id="network"><div class="kicker">' + t('Inside the network', '네트워크 안쪽') + '</div>' +
   '<h2>' + t('How one message reaches another robot.', '메시지 하나가 다른 로봇까지 가는 길.') + '</h2>' +
 
@@ -39,6 +43,12 @@ export const netHtml = () => '<section id="network"><div class="kicker">' + t('I
     ['With several robots on one hub, one robot\'s <code>cmd_vel</code> must not drive another. Name who may talk to everyone; the rest stay separate.', '로봇 여럿이 허브 하나에 붙으면, 한 로봇의 <code>cmd_vel</code> 이 다른 로봇을 몰면 안 됩니다. 모두와 말할 App 만 적으면 나머지는 갈라집니다.'],
     flow(col(n(['robot 1', '로봇 1']), n(['robot 2', '로봇 2'])), a(['robot ↔ robot blocked', '로봇 ↔ 로봇 막음'], 'two'), n('router', ['relay filter: viz', 'relay filter: viz'], 'on'), a(['passes', '통과'], 'two'), n('viz', ['sees and drives all of them', '모두 보고 모두 조종'])),
     ['One line runs it: <code>srf app run router --relay-filter viz</code>. It picks routes; it is not a security feature.', '한 줄이면 됩니다: <code>srf app run router --relay-filter viz</code>. 길을 고르는 기능이지 보안 기능은 아닙니다.']) +
+
+  part(['Just the front lidar', '앞쪽 라이다만 골라 받기'],
+    ['Two lidars on one robot, both on <code>scan</code>? Write the App, a colon and the node. The other one never reaches your callback.', '로봇 하나에 라이다가 둘이고 둘 다 <code>scan</code> 으로 보내나요? App 이름 뒤에 콜론과 노드 이름을 적으면 됩니다. 다른 하나는 콜백에 오지 않습니다.'],
+    flow(col(n('lidar_front', ['App pak · scan', 'App pak · scan'], 'on'), n('lidar_rear', ['App pak · scan', 'App pak · scan'], 'dim')), a(['pak:lidar_front', 'pak:lidar_front']), n(['your node', '내 노드'], ['gets the front one only', '앞쪽 것만 받음'], 'on')) +
+    '<div class="ky one">' + withCopy('<pre><code>' + PICK_CODE + '</code></pre>', 'terminal') + '</div>',
+    ['The same text works in <code>subscribe</code>, <code>srf topic echo</code> · <code>hz</code> · <code>relay</code> and <code>srf bag record</code>. Commands still go to a whole App. It guards against mix-ups; it is not a security feature.', '<code>subscribe</code>, <code>srf topic echo</code> · <code>hz</code> · <code>relay</code>, <code>srf bag record</code> 에서 똑같이 씁니다. 명령을 보낼 때는 App 까지만 고릅니다. 헷갈리지 않게 하는 기능이지 보안 기능은 아닙니다.']) +
 
   part(['Point clouds at 10 Hz on a slow link', '느린 회선에서도 점구름 10 Hz'],
     ['Clouds and raw images shrink to about half and come back bit for bit. On by default.', '점구름과 원본 영상을 절반쯤으로 줄였다가 비트 하나 틀리지 않게 되돌립니다. 기본으로 켜져 있습니다.'],
@@ -95,6 +105,30 @@ export const securityHtml = () => '<section id="security"><div class="kicker">' 
     ['Handshake: Noise IK, the pattern WireGuard builds on, put together from libsodium functions. Build every App with the same srf version.', '악수는 WireGuard 가 바탕으로 삼은 Noise IK 방식이고, libsodium 의 함수로 만들었습니다. 모든 App 을 같은 srf 버전으로 빌드하세요.']) +
   '</section>';
 
+const SWITCH_CODE = `srf service call planner_server/list_plugins
+srf service call planner_server/set_plugin nav2_theta_star_planner::ThetaStarPlanner`;
+const OWN_CODE = `class StraightPlanner final : public srf_nav::NavPlannerPlugin { /* create_plan(…) */ };
+
+srf_nav::PlannerRegistry registry = srf_nav::builtin_planners();
+registry.add("my_app::StraightPlanner", [] { return std::make_unique<my_app::StraightPlanner>(); });
+srf_nav::PlannerServerNode planner(context, global, "planner_server", {}, registry);`.replace(/</g, '&lt;');
+
+// 근거: srf-engine main 의 docs/plugins.md (2026-12-28). 틀 전체 위에 있는 것은 srf-nav 의 플래너 · 제어기와 srf-manipulation 의 플래너뿐이다
+export const pluginHtml = () => '<section id="plugins"><div class="kicker">' + t('Plugins', '플러그인') + '</div>' +
+  '<h2>' + t('Swap the algorithm. Leave the robot running.', '로봇은 켜 둔 채, 알고리즘만 바꿉니다.') + '</h2>' +
+
+  part(['One call, and the next goal uses it', '한 번 부르면, 다음 목표부터'],
+    ['No rebuild, no restart. The path planner and the controller for driving, and the planner of the arm, all switch the same way.', '다시 빌드하지도, 다시 켜지도 않습니다. 주행의 플래너와 제어기, 팔의 플래너가 모두 같은 방법으로 바뀝니다.'],
+    flow(n('set_plugin', ['ThetaStarPlanner', 'ThetaStarPlanner']), a(), col(n('NavfnPlanner', ['finishes what it was doing', '하던 일은 끝까지'], 'dim'), n('ThetaStarPlanner', ['in use from now on', '이제부터 쓰는 것'], 'on'), n(['your own planner', '내가 만든 플래너'], ['waiting in the list', '목록에서 대기'])), a(), n(['next goal', '다음 목표'], ['planned the new way', '새 방법으로 찾은 길'], 'on')) +
+    '<div class="ky one">' + withCopy('<pre><code>' + SWITCH_CODE + '</code></pre>', 'terminal') + '</div>',
+    ['If the new one cannot be prepared, the answer says why and the current one stays. A goal that names its own planner keeps it. The choice is not saved: after a restart the settings decide again. SLAM (srf-cartographer) switches its parts in its own way.', '새 것을 준비하지 못하면 답에 까닭이 오고, 쓰던 것이 그대로 남습니다. 플래너를 직접 적은 목표는 적은 것을 씁니다. 고른 것은 저장되지 않아, 다시 켜면 설정을 따릅니다. SLAM(srf-cartographer) 은 자기 방식으로 바꿉니다.']) +
+
+  part(['Yours goes in the same list', '내 알고리즘도 같은 목록에'],
+    ['Write one class, add its name, hand the list to the node. The library stays untouched.', '클래스 하나를 쓰고, 이름을 더하고, 목록을 노드에 넘깁니다. 라이브러리는 고치지 않습니다.'],
+    '<div class="ky one">' + withCopy('<pre><code>' + OWN_CODE + '</code></pre>', 'C++') + '</div>',
+    ['The full class is in <a href="https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/plugins.md" target="_blank" rel="noopener">docs/plugins.md</a>, and srf-nav builds and runs it in its tests.', '전체 코드는 <a href="https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/plugins_KO.md" target="_blank" rel="noopener">docs/plugins_KO.md</a> 에 있고, srf-nav 의 테스트에서 빌드해 돌리는 코드입니다.']) +
+  '</section>';
+
 export const FLOW_STYLE = [
   '.na { margin-top: 24px; padding: 32px; border-radius: 24px; background: var(--surface); }',
   '.fn { overflow-wrap: anywhere; } .flow { display: flex; align-items: center; } .fcol { flex: 1.3; display: flex; flex-direction: column; gap: 12px; min-width: 0; } .fn { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 16px 12px; border-radius: 14px; border: 1px solid var(--line); text-align: center; } .fcol .fn { flex: none; }',
@@ -111,6 +145,6 @@ export const NET_STYLE = FLOW_STYLE + [
   '.szs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); } .sz b { font-size: 32px; font-weight: 600; letter-spacing: -.02em; } .sz div { margin: 8px 0; border-radius: 4px; background: var(--surface-2); } .sz i { background: var(--accent-text); } .sz span { font-size: 14px; color: var(--muted); }',
   '.qs > div { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; } .qs b { font-size: 14px; font-weight: 600; } .qs p { display: flex; flex-wrap: wrap; gap: 6px; max-width: none; } .qs i { padding: 8px 14px; border-radius: 8px; background: var(--surface-2); font: 500 12px/1.4 "JetBrains Mono", monospace; color: var(--muted); } .qs i.c { padding: 8px 10px; background: var(--accent-soft); color: var(--accent-text); } .ql { padding-top: 14px; border-top: 1px solid var(--line); }',
   '.ar.no::before { border-top-style: dashed; border-color: var(--muted); } .ar.no::after { content: "✕"; right: auto; left: 50%; width: auto; height: auto; border: 0; transform: translate(-50%, -50%); padding: 0 6px; background: var(--surface); font-size: 15px; line-height: 1; color: #ff7a5e; }',
-  '.ky { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .ky > :first-child { grid-column: 1 / -1; } .ky > * { min-width: 0; margin: 0; } .kl { margin: 0; padding-left: 20px; display: grid; gap: 12px; font-size: 16px; line-height: 1.55; }',
+  '.ky { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .ky > :first-child { grid-column: 1 / -1; } .ky > * { min-width: 0; margin: 0; } .ky.one { grid-template-columns: minmax(0, 1fr); } .flow + .ky { margin-top: 28px; } .np small a { color: var(--accent-text); } .kl { margin: 0; padding-left: 20px; display: grid; gap: 12px; font-size: 16px; line-height: 1.55; }',
   '@media (max-width: 768px) { .ky { grid-template-columns: minmax(0, 1fr); } .ar.no::before { border-left-style: dashed; } .ar.no::after { top: 50%; bottom: auto; transform: translate(-50%, -50%); padding: 4px 0; } .np { padding-top: 48px; } .np h3 { font-size: 24px; } .np p { font-size: 16px; } .br { grid-template-columns: 1fr auto auto; gap: 4px 12px; } .br > div { grid-column: 1 / -1; grid-row: 2; } .szs { gap: 14px; } .sz b { font-size: 24px; } .sz span { font-size: 12px; } .qs > div { grid-template-columns: 1fr; gap: 8px; } }',
 ].join('\n');

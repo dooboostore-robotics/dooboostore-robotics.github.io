@@ -5,7 +5,7 @@ import { PageStyle } from '@/styles/PageStyle';
 import { ENGINE_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
-import { NET_STYLE, netHtml, securityHtml } from './net';
+import { NET_STYLE, netHtml, pluginHtml, securityHtml } from './net';
 import hljs from 'highlight.js/lib/core';
 import cpp from 'highlight.js/lib/languages/cpp';
 import yaml from 'highlight.js/lib/languages/yaml';
@@ -1296,6 +1296,7 @@ export default (w: Window) => {
           more: ['docs/peer-network.md', repoUrl('srf-engine') + '/blob/main/docs/peer-network.md'] }),
         netHtml(),
         securityHtml(),
+        pluginHtml(),
 
         show({ id: 'hardware', kicker: ['Hardware · Sensor · Control', 'Hardware · Sensor · Control'], h2: ['From a serial port to a topic.', '시리얼 포트에서 토픽까지.'],
           sub: ['Three small layers sit between a device and the nodes. One cycle, drive, move the arm, switch controllers, unplug the lidar.', '장치와 노드 사이에 작은 층 셋이 있습니다. 한 주기, 주행, 팔 움직이기, 컨트롤러 바꾸기, 라이다 뽑기.'],

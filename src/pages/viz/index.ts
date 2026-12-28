@@ -78,6 +78,18 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
   },
 ];
 
+// srf-viz docs/web.md 의 예 그대로 (그리기 부분은 뺐다)
+const PANEL_JS = esc(`import { row, setLevel } from './util.js';
+
+export function init(host, entry) {
+  const volts = row(host.addPanel('Battery'), 'voltage');
+
+  host.onTopic('battery_status', (msg) => {
+    const { voltage } = JSON.parse(msg.data);
+    setLevel(volts, \`\${voltage.toFixed(2)} V\`, voltage < 11 ? 'bad' : 'ok');
+  }, { kind: 2, qos: 'latched' });
+}`);
+
 export default (w: Window) => {
   const tagName = 'app-viz-page';
   if (w.customElements.get(tagName)) return tagName;
@@ -106,6 +118,7 @@ export default (w: Window) => {
         '<section><h2>' + t(FILMS['srf-viz'].title[0], FILMS['srf-viz'].title[1]) + '</h2><p class="sub">' + t('Open it in a browser, on a desktop or over SSH. Every screen follows the same robot.', '브라우저로도, 데스크톱으로도, SSH로도. 어디서 열든 같은 로봇을 봅니다.') + '</p><srf-replay kind="srf-viz"></srf-replay></section>',
         '<p class="note film">' + t(FILMS['srf-viz'].note[0], FILMS['srf-viz'].note[1]) + '</p>',
         '<div class="jump">' + jump + '</div>' + sections,
+        '<section id="panel"><h2>' + t('Your own panel, in one file.', '내 패널도, 파일 하나로.') + '</h2><p class="sub">' + t('A battery gauge takes a few lines. Plain JavaScript needs no build. TypeScript works too, and is built into one file that the viewer loads.', '배터리 표시쯤은 몇 줄이면 됩니다. JavaScript 는 빌드 없이 그대로 쓰고, TypeScript 로 써도 파일 하나로 빌드돼 뷰어가 불러옵니다.') + '</p>' + withCopy('<pre class="cmd"><code>' + PANEL_JS + '</code></pre>', 'battery.js') + '<p class="sub small"><a href="' + repoUrl('srf-viz') + '/blob/main/docs/web.md" target="_blank" rel="noopener">' + t('How to write a panel', '패널 만드는 법') + '</a></p></section>',
         '<p class="note">' + t('Screens: simulated robots. srf_viz_web on its own shows an empty grid with driving, diagnostics and apps; maps and the robot model are plugins that your project\'s viewer adds.', '화면 속 로봇은 시뮬레이터입니다. srf_viz_web만 띄우면 빈 격자와 운전·진단·앱만 보입니다. 지도와 로봇 모델은 프로젝트의 뷰어가 플러그인으로 더합니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-viz') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-viz</a>' +
         '<span class="btn" data-path="/package/srf-viz"><i class="fa-solid fa-book-open"></i>README</span>' +
@@ -169,6 +182,7 @@ const STYLE = [
   '.obj .chips { margin: 0; gap: 6px; }',
   '.obj:last-child:nth-child(odd) { grid-column: 1 / -1; }',
   '.sh { margin: 26px 0 10px; }',
+  '.small a { color: var(--accent-text); }',
   'pre { margin: 0; overflow-x: auto; font-family: "JetBrains Mono", monospace; }',
   '.cmd { background: var(--code-bg); padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.cmd code, .cmd code.hljs { background: none; padding: 0; color: inherit; font-size: inherit; }',
