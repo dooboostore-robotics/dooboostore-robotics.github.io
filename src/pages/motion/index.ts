@@ -1,7 +1,7 @@
 import { basePage } from '@/pages/BasePage';
 import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
-import { SceneStyle } from '@/styles/SceneStyle';
+import { SceneStyle, sideFade } from '@/styles/SceneStyle';
 import { MOTION_META, repoUrl } from '@/data/repos';
 import { FILMS } from '@/data/films';
 import { t } from '@/utils/lang';
@@ -17,11 +17,12 @@ const film = (kind: string, line: Pair, more = '', kick = '') => '<section class
 const big = (n: string, unit: Pair, what: Pair) => '<div class="change"><b>' + n + '</b><em>' + t(...unit) + '</em><span>' + t(...what) + '</span></div>';
 const change = (from: string, to: string, what: Pair) => '<div class="change"><s>' + from + '</s><i class="fa-solid fa-arrow-right"></i><b>' + to + '</b><em>mm</em><span>' + t(...what) + '</span></div>';
 const STYLE = [
-  ':host { --film-radius: 0; } .black srf-replay { max-width: 1500px; margin: 40px auto 0; } .black { padding: 110px 0; } .black > :not(srf-replay) { margin-left: 20px; margin-right: 20px; }',
+  ':host { --film-radius: 0; } .black srf-replay { margin: 40px auto 0; } .black { padding: 110px 0; } .black > :not(srf-replay) { margin-left: 20px; margin-right: 20px; }',
   '.part { padding: 150px 20px 0; } .part h2 { font-size: clamp(52px, 8vw, 120px); } .part p { color: #6fd6c2; font-weight: 600; } .part + .black { padding-top: 56px; }',
   '.change { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin: 36px auto 0; font-variant-numeric: tabular-nums; } .change s { font-size: clamp(30px, 4vw, 56px); font-weight: 600; color: #86868b; text-decoration: none; } .change i { font-size: 24px; color: #86868b; } .change b { font-size: clamp(64px, 9vw, 128px); font-weight: 600; letter-spacing: -.03em; line-height: 1; color: #6fd6c2; } .light .change b { color: #0b7a69; } .change em { font-style: normal; font-size: 24px; font-weight: 600; margin-left: -8px; } .change span { flex-basis: 100%; font-size: 17px; color: #86868b; } .light .change span { color: #6e6e73; }',
   '.black srf-replay[kind="srf-nav"] { filter: contrast(1.12); }',  // 이 영상만 바탕이 짙은 회색이라 네모로 뜬다: 검게 누른다
   '.kick { margin-bottom: 12px; font-size: clamp(22px, 2vw, 28px); font-weight: 600; color: #6fd6c2; } .air { display: block; width: 100%; height: min(82vh, 60vw); object-fit: cover; object-position: 50% 92%; -webkit-mask-image: linear-gradient(transparent, #000 20%); mask-image: linear-gradient(transparent, #000 20%); }',
+  '@media (min-width: 821px) { .air { width: min(1360px, 100% - 80px, 128vh); height: auto; aspect-ratio: 2; margin: 0 auto; ' + sideFade('28%') + ' } }',
   '@media (max-width: 820px) { .black { padding: 72px 0; } .part { padding-top: 96px; } .part + .black { padding-top: 32px; } .air { height: 110vw; } }',
 ].join('\n');
 

@@ -1,6 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, eventShadow, intersectionObserverShadow, matchedElement, onConnectedAfter, onConnectedBodyShadow, onDisconnectedBefore, queryAllShadow, queryShadow, requestAnimationFrameReturnValue } from '@dooboostore/simple-web-component';
 import { FILMS } from '@/data/films';
 import { GlobalStyle } from '@/styles/GlobalStyle';
+import { sideFade } from '@/styles/SceneStyle';
 
 // 학습 · 트윈 페이지의 영상과, 영상 시각에 맞춰 바뀌는 숫자. 움직임은 srf-examples 에서 돌린 자취 그대로이고 (2026-12-24), 로봇은 그 로봇의 메시다.
 //   kind="rooms"  시험 배치 (같은 미로) 500 개, 배우기 전 · 11 분 · 66 분      kind="one"  그 가운데 한 방 (150 번)을 세 정책으로      kind="twin"  로봇 8 대의 굽은 길 (가까이 보이는 것은 7 번째)
@@ -114,6 +115,11 @@ const STYLE = [
   '.twin .now { gap: 40px; } em { display: inline-flex; align-items: center; gap: 10px; font-style: normal; white-space: nowrap; } i { width: 18px; height: 5px; border-radius: 3px; background: #f5f5f7; } .twin b { min-width: 4.2ch; font-size: 40px; line-height: 1; letter-spacing: -.02em; } em.b b { color: #ff8f78; } em.b i { background: #ff8f78; } em.a b { color: #6fd6c2; } em.a i { background: #6fd6c2; }',
   '.bar { display: flex; justify-content: center; gap: 4px; width: fit-content; margin: 18px auto 0; padding: 4px; border-radius: 24px; background: #1d1d1f; } button { height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: none; color: #f5f5f7; font: 500 15px "Pretendard", sans-serif; cursor: pointer; white-space: nowrap; } button[aria-pressed="true"] { background: #6fd6c2; color: #04201b; } button:focus-visible { outline: 2px solid #6fd6c2; outline-offset: 2px; }',
   '.lib video { aspect-ratio: 2; border-radius: var(--film-radius, 16px); } :host([wide]) .lib video { aspect-ratio: auto; height: min(72vh, 50vw); border-radius: 0; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); } .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; margin-top: 18px; font-size: 15px; }',
+  // PC: 창이 넓어져도 영상은 1120px 까지, 창이 낮으면 제목과 함께 한 화면에 들어오는 만큼만. 페이지가 준 폭 · 여백보다 이 규칙이 먼저다.
+  // --film-fade: 양옆이 바탕으로 사라지는 폭. 검은 바탕의 장면에 쓴다 (0 이면 --film-radius 의 둥근 네모)
+  '@media (min-width: 821px) { :host { width: min(var(--film-max, min(1120px, 115vh)), 100vw - 80px, 100%) !important; margin-left: auto !important; margin-right: auto !important; } .lib video, .one video { ' + sideFade('var(--film-fade, 0%)') + ' } }',
+  // 맨 위의 영상은 광고판처럼 화면 끝까지 채우고, 아래만 제목으로 녹아든다
+  '@media (min-width: 821px) { :host([autoplay]) { width: 100vw !important; margin-left: calc(50% - 50vw) !important; } :host([autoplay]) video { height: min(78vh, 50vw) !important; aspect-ratio: auto !important; border-radius: 0 !important; mask: linear-gradient(#000 62%, #000c 76%, #0004 90%, transparent) !important; } }',
   '.names { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 5.5%; text-align: center; } p { margin: 0; font-size: 21px; font-weight: 600; color: #f5f5f7; } p b { display: block; font-weight: 600; color: #a1a1a6; transition: opacity .3s; } p b.a { color: #6fd6c2; }',
   '@media (max-width: 740px) { .lib video { aspect-ratio: 5 / 6; } :host([wide]) .lib video { height: min(60vh, 120vw); } .keys { gap: 6px 18px; } .rooms video, .twin video, .scan video { height: min(56vh, 112vw); } .now { margin-top: -64px; font-size: 16px; } .rooms .now b, .scan .now b { font-size: 44px; } .twin .now { gap: 14px; font-size: 14px; } em { gap: 5px; } i { width: 10px; } .twin b { font-size: 22px; } .names { position: absolute; inset: 0; display: block; padding: 0; } p { position: absolute; left: 0; right: 0; font-size: 17px; } p b { display: inline; margin-left: 10px; } p:nth-child(1) { bottom: 97.5%; } p:nth-child(2) { bottom: 65.2%; } p:nth-child(3) { bottom: 29.6%; } .one { max-width: 400px; margin: 0 auto; } }',
 ].join('\n');

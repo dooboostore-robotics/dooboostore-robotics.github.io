@@ -8,7 +8,7 @@ import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
 
 // 메인: 지도가 자라는 영상 → 페이지마다 가장 센 장면 하나: 큰 장면 여섯 (드론 떼 · 시뮬레이터 · 트윈 · 학습 · 움직임 · 뷰어) → 타일 둘 → ROS 없이 → 설치 네 줄.
-// 눌러서 들어간 페이지의 첫 화면과 같은 영상 · 그림을 쓰지 않는다 (scripts/smoke.mjs 가 본다). 네모로 붙여 놓은 느낌이 나지 않게, 바탕이 검은 영상은 그대로 띄우고 아닌 것은 화면 끝까지 채운다. 데모는 데모 페이지에만 있다.
+// 눌러서 들어간 페이지의 첫 화면과 같은 영상 · 그림을 쓰지 않는다 (scripts/smoke.mjs 가 본다). 네모로 붙여 놓은 느낌이 나지 않게, 바탕이 검은 영상은 그대로 띄우고, 아닌 것은 휴대폰에서는 화면 끝까지, PC 에서는 가운데에 두고 양옆이 바탕으로 사라지게 한다. 데모는 데모 페이지에만 있다.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다. RUN 은 시작 페이지의 명령과 같게 둔다.
 const REPOS = ALL_REPOS.filter(r => r.public).length;
 const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/examples/recycling-ws\n./build.sh\n./run-simulator-vizweb.sh';
@@ -83,7 +83,7 @@ export default (w: Window) => {
 
 const STYLE = [
   ':host { --film-radius: 0; } .hero { padding: 12px 20px 40px; } .hero video { display: block; height: min(60vh, 70vw); max-width: 100%; margin: 0 auto 20px; }',
-  '.scene { padding-top: 130px; } .scene > :not(srf-replay) { margin-left: 20px; margin-right: 20px; } .scene p, .tiles p { color: #a1a1a6; } .scene srf-replay { margin-top: 48px; } .scene srf-replay[kind=one] { max-width: 1400px; margin: 24px auto 0; }',
+  '.scene { padding-top: 130px; } .scene > :not(srf-replay) { margin-left: 20px; margin-right: 20px; } .scene p, .tiles p { color: #a1a1a6; } .scene srf-replay { margin-top: 48px; } .scene srf-replay[kind=one] { margin-top: 24px; }',
   '.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 130px; padding: 14px; background: #f5f5f7; } .tiles section { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 28px; padding-top: 56px; } .tiles section > :not(srf-replay) { margin-left: 20px; margin-right: 20px; } .tiles h3 { margin: 0; font-size: clamp(26px, 2.8vw, 40px); font-weight: 600; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; } .tiles p { font-size: 19px; } .tiles srf-replay { margin-top: 36px; } .tiles srf-replay[kind=iphone-srf] { padding-bottom: 28px; }',
   '.end { margin-top: 72px; }',
   '@media (max-width: 820px) { .hero { padding-bottom: 24px; } .scene { padding-top: 88px; } .scene srf-replay { margin-top: 32px; } .scene srf-replay[kind=one] { margin-top: 64px; } .tiles { grid-template-columns: 1fr; margin-top: 88px; padding: 10px; gap: 10px; } .tiles section { padding-top: 40px; } .end { margin-top: 48px; } }',

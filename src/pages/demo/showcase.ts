@@ -107,7 +107,7 @@ export const SHOWCASE_STYLE = [
   '.sc .shot { display: none; } .sc .shot.on { display: block; }',
   '.sc .shot img[lang="en"] { display: var(--show-en, block); } .sc .shot img[lang="ko"] { display: var(--show-ko, block); }',
   '.sc .vgrid { display: grid; gap: 32px; } .sc .vgrid > * { min-width: 0; } .sc .vgrid ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 40px; }',
-  '.sc .frame img { width: 100%; height: auto; display: block; border-radius: 16px; }',
+  '.sc .frame img { width: 100%; max-width: 1120px; height: auto; display: block; margin: 0 auto; border-radius: 16px; }',
   '.sc pre { margin: 0; overflow-x: auto; font-family: "JetBrains Mono", monospace; }',
   '.sc .cmd { background: var(--code-bg); padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.sc .cmd code { background: none; padding: 0; color: inherit; }',
