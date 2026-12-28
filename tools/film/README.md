@@ -191,3 +191,10 @@ PICTURE=<그림.png> node swarm_film.cjs command 1920 960 cmd && python3 swarm_j
 TILT=70 ZOOM=60 node swarm_film.cjs paths 1920 960 paths && python3 swarm_join.py paths 2 srf-drone-swarm.mp4 0 21           # 폰은 TILT=90 ZOOM=-60
 ZOOM=-120 BACK=20 node swarm_film.cjs failover 1920 960 fail && python3 swarm_join.py fail 2 swarm-failover.mp4 0 25   # 폰은 ZOOM=-100
 ```
+
+ROS 2 의 OpenArm 양팔 (`ros2-bridge-srf`): `openarm_film.mjs` 가 srf-examples `tests/openarm` 의 웹 화면에서 두 팔의 손끝을 정말로 끌고, 그때의 관절 값을 적어 뷰어의 그리는 코드 (`arm_view.ts`) 로 한 장씩 그린다. 가짜 팔은 `tests/rig.launch.py` (도메인 77), 다리는 `--ros2 ros2_rig` 로, 포트는 떠 있는 것과 겹치지 않게 띄운다.
+
+```bash
+node tools/film/openarm_film.mjs http://localhost:8177/ 1280 640 /tmp/pc      # 폰은 600 720. 세 배로 그리니 줄여서 묶는다. 끝에 시각 (0.2,5,17) 을 주면 그 장면만
+ffmpeg -framerate 30 -i /tmp/pc/%04d.jpg -vf "scale=1920:960:flags=lanczos,fade=in:0:8,fade=out:st=18.5:d=0.33" -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart ros2-bridge-srf.mp4   # 폰은 900:1080
+```

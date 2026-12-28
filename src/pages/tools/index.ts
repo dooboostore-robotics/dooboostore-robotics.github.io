@@ -2,6 +2,7 @@ import { basePage } from '@/pages/BasePage';
 import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
+import { FILMS } from '@/data/films';
 import { TOOLS_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
@@ -125,6 +126,8 @@ export default (w: Window) => {
         '<section id="bridge"><div class="kicker">ros2-bridge-srf</div>',
         '<h2>' + t('Talk to ROS 2 when you need it.', '필요할 땐 ROS 2 와도.') + '</h2>',
         '<p class="sub">' + t('The engine knows nothing about ROS. The bridge links rclcpp only where you use it, and connects srf topics, services and actions to rviz2, nav2, rosbag2 and the <code>ros2</code> CLI.', '엔진은 ROS 를 모릅니다. 브리지가 쓰는 곳에서만 rclcpp 를 링크해서 srf 의 토픽·서비스·액션을 rviz2, nav2, rosbag2, <code>ros2</code> CLI 에 잇습니다.') + '</p>',
+        '<h3 class="film">' + t(...FILMS['ros2-bridge-srf'].title) + '</h3><p class="sub">' + t('Two arms running in ROS 2, moved from the srf web viewer.', 'ROS 2로 도는 두 팔을, srf 웹 뷰어에서 움직입니다.') + '</p><srf-replay kind="ros2-bridge-srf"></srf-replay>' +
+        '<p class="small filmnote">' + t(...FILMS['ros2-bridge-srf'].note) + ' <a href="' + repoUrl('srf-examples') + '/tree/main/tests/openarm" target="_blank" rel="noopener">tests/openarm</a></p>',
         '<div class="flow"><span class="fbox">' + t('srf robot', 'srf 로봇') + '<small>' + t('no ROS installed', 'ROS 설치 없음') + '</small></span><span class="farr">PeerNetwork<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox hl">srf_ros2_bridge_node<small>App + Ros2Bridge</small></span><span class="farr">DDS<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox">rviz2 · nav2 · ros2 CLI<small>rosbag2</small></span></div>',
         '<div class="modes">',
         '<div class="mode"><h3>' + t('① Standalone, on the PC', '① PC 에서 따로') + '</h3><p>' + t('The robot stays ROS-free; the bridge attaches over the network like any viewer. One extra hop (~0.1 ms on loopback).', '로봇은 ROS 없이 두고, 브리지가 뷰어처럼 네트워크로 붙습니다. 홉 하나 더(루프백 ~0.1 ms).') + '</p>' + cmd('./build/srf_ros2_bridge_node --server 127.0.0.1:9000 &\nros2 topic list\nros2 topic echo /scan --qos-reliability best_effort') + '</div>',
@@ -132,7 +135,6 @@ export default (w: Window) => {
         '</div><ul class="facts">',
         li('Default topics on the ROS side: <code>/scan</code>, <code>/odom</code>, <code>/imu</code>, <code>/joint_states</code>, <code>/map</code>, <code>/tf</code>, <code>/tf_static</code>, <code>/cmd_vel</code>.', 'ROS 쪽 기본 토픽: <code>/scan</code>, <code>/odom</code>, <code>/imu</code>, <code>/joint_states</code>, <code>/map</code>, <code>/tf</code>, <code>/tf_static</code>, <code>/cmd_vel</code>.'),
         li('rviz2\'s <b>2D Goal Pose</b> drives srf navigation (NavigateToPose action bridge, when <code>nav2_msgs</code> is installed).', 'rviz2 의 <b>2D Goal Pose</b> 로 srf 내비게이션을 몹니다(<code>nav2_msgs</code> 가 있으면 NavigateToPose 액션 브리지).'),
-        li('An example with fake hardware: the two arms of OpenArm run in ROS 2, and the srf web viewer moves them. Drag the fingertip of either arm and that arm goes there, or use the joint sliders. Close the page and they stop. It refuses a real arm for now, goes straight there without a planner, and does not check for collisions. <a href="' + repoUrl('srf-examples') + '/tree/main/tests/openarm" target="_blank" rel="noopener">tests/openarm</a>', '가짜 하드웨어로 해 본 예: ROS 2로 도는 양팔 로봇 OpenArm을 srf 웹 뷰어에서 움직입니다. 두 팔의 손끝을 각각 끌어다 놓으면 팔이 그 자세로 가고, 관절 슬라이더로도 됩니다. 화면을 닫으면 팔이 섭니다. 아직 진짜 팔은 거절하고, 플래너 없이 곧장 가며, 충돌은 확인하지 않습니다. <a href="' + repoUrl('srf-examples') + '/tree/main/tests/openarm" target="_blank" rel="noopener">tests/openarm</a>'),
         li('Built and tested with ROS 2 Lyrical on Ubuntu 26.04; on macOS use the <code>ros:lyrical</code> Docker image.', 'Ubuntu 26.04 + ROS 2 Lyrical 에서 빌드·테스트. macOS 는 <code>ros:lyrical</code> Docker 이미지로.'),
         '</ul><div class="links"><span data-path="/package/ros2-bridge-srf"><i class="fa-solid fa-right-left"></i>ros2-bridge-srf</span></div></section>',
         '</div>',
@@ -191,6 +193,7 @@ const STYLE = [
   '@keyframes blink { 50% { opacity: 0; } }',
   '.note { margin: 12px 0 0; font-size: 15px; }',
   '.small { font-size: 13px; color: var(--muted); }',
+  'h3.film { font-size: 24px; margin: 36px 0 8px; color: var(--text-strong); } .filmnote { max-width: 760px; margin: 16px auto 40px; font-size: 12px; line-height: 1.6; text-align: center; text-wrap: balance; } .filmnote a { color: var(--accent-text); }',
   '.steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }',
   '.step { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; box-shadow: var(--shadow); }',
   '.step i { color: var(--accent-text); }',

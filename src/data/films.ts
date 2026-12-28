@@ -16,6 +16,13 @@ export const FILMS: Record<string, Film> = {
     note: ['Simulator pictures the model was not trained on, chosen because two or more things are in view and the light is neither very dark nor very bright. The boxes are exactly what the detector of the recycling robot in srf-examples drew. data-studio can take its drafts from any detector like this over HTTP.', '학습에 쓰지 않은 시뮬레이터 사진 가운데 물건이 둘 이상 보이고 너무 어둡거나 밝지 않은 것입니다. 상자는 srf-examples 분리수거 로봇의 검출 모델이 그린 그대로입니다. data-studio는 이런 모델을 HTTP로 연결해 초안을 받습니다.'],
     alt: 'Boxes appear one by one around a can, a bottle, cartons, a cardboard box and a bin in one camera picture; the view pulls back and boxes spread over nearly two hundred pictures',
   },
+  // 도구 페이지와 패키지 페이지: srf-examples tests/openarm (tools/film/openarm_film.mjs)
+  'ros2-bridge-srf': {
+    title: ['Drag the hand. The arm goes there.', '손끝을 끌면, 팔이 갑니다.'],
+    keys: [['#6aa9ff', 'Where it will go', '팔이 갈 자리'], ['#ff6b6b', 'Out of reach: it stays', '닿지 않는 곳: 안 갑니다']],
+    note: ['OpenArm, two arms with seven joints each, running in ROS 2 with fake hardware (ros2_control), not a real robot. The drags really moved it at normal speed; the recorded joint angles were then drawn frame by frame with the web viewer\'s own code, and the pointer is drawn in. It goes straight there without a planner and does not check for collisions. A real arm is refused for now.', '관절이 일곱씩인 양팔 로봇 OpenArm입니다. 진짜 로봇이 아니라 ROS 2의 가짜 하드웨어(ros2_control)로 돌렸습니다. 끄는 대로 실제로 움직인 것이고, 빠르기도 그대로입니다. 그때 기록한 관절 각도를 웹 뷰어의 그리는 코드로 한 장씩 그렸고, 화살표는 그려 넣었습니다. 플래너 없이 곧장 가고, 충돌은 확인하지 않습니다. 진짜 팔은 아직 거절합니다.'],
+    alt: 'A pointer drags the hand of each arm of a two-armed robot; a see-through blue arm shows the goal and the arm moves there. A last drag too far down turns red and the arm stays',
+  },
   // 시작 페이지 (tools/film/start_track.py · start_film.cpp)
   start: {
     title: ['Finds a can. Picks it up. Bins it.', '캔을 찾아, 집어서, 통에 넣습니다.'],
