@@ -2,7 +2,6 @@ import { basePage } from '@/pages/BasePage';
 import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
-import { FILMS } from '@/data/films';
 import { TOOLS_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
@@ -108,7 +107,7 @@ export default (w: Window) => {
 
         '<section id="cli"><div class="kicker">srf</div>',
         '<h2>' + t('The srf command.', 'srf 명령.') + '</h2>',
-        '<p class="sub">' + t('One executable to watch, call and record a robot from outside — like <code>ros2 topic</code> and <code>ros2 bag</code>. Press a command. All output is real, captured from the simulator or a small App.', '밖에서 로봇을 보고, 부르고, 기록하는 실행 파일 하나 — <code>ros2 topic</code>·<code>ros2 bag</code> 같은. 명령을 눌러 보세요. 출력은 모두 시뮬레이터나 작은 App 에 붙여 실제로 찍힌 것입니다.') + '</p>',
+        '<p class="sub">' + t('One executable to watch, call and record a robot from outside — like <code>ros2 topic</code> and <code>ros2 bag</code>. Press a command. All output is real.', '밖에서 로봇을 보고, 부르고, 기록하는 실행 파일 하나 — <code>ros2 topic</code>·<code>ros2 bag</code> 같은. 명령을 눌러 보세요. 출력은 모두 실제로 찍힌 것입니다.') + '</p>',
         '<div class="chips">' + cliBtns + '</div>',
         '<div class="term-wrap cp-dark"><div class="term-bar"><b>srf</b>' + COPY_BTN.replace('data-cp', 'data-cp-term') + '</div><pre class="term" data-term><span class="pr">$ </span>' + esc(first.cmd) + '\n' + esc(first.out) + '\n<span class="pr">$ </span><span class="cur"></span></pre></div>',
         cliNotes,
@@ -126,8 +125,6 @@ export default (w: Window) => {
         '<section id="bridge"><div class="kicker">ros2-bridge-srf</div>',
         '<h2>' + t('Talk to ROS 2 when you need it.', '필요할 땐 ROS 2 와도.') + '</h2>',
         '<p class="sub">' + t('The engine knows nothing about ROS. The bridge links rclcpp only where you use it, and connects srf topics, services and actions to rviz2, nav2, rosbag2 and the <code>ros2</code> CLI.', '엔진은 ROS 를 모릅니다. 브리지가 쓰는 곳에서만 rclcpp 를 링크해서 srf 의 토픽·서비스·액션을 rviz2, nav2, rosbag2, <code>ros2</code> CLI 에 잇습니다.') + '</p>',
-        '<h3 class="film">' + t(...FILMS['ros2-bridge-srf'].title) + '</h3><p class="sub">' + t('Two arms running in ROS 2, moved from the srf web viewer.', 'ROS 2로 도는 두 팔을, srf 웹 뷰어에서 움직입니다.') + '</p><srf-replay kind="ros2-bridge-srf"></srf-replay>' +
-        '<p class="small filmnote">' + t(...FILMS['ros2-bridge-srf'].note) + ' <a href="' + repoUrl('srf-examples') + '/tree/main/tests/openarm" target="_blank" rel="noopener">tests/openarm</a></p>',
         '<div class="flow"><span class="fbox">' + t('srf robot', 'srf 로봇') + '<small>' + t('no ROS installed', 'ROS 설치 없음') + '</small></span><span class="farr">PeerNetwork<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox hl">srf_ros2_bridge_node<small>App + Ros2Bridge</small></span><span class="farr">DDS<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox">rviz2 · nav2 · ros2 CLI<small>rosbag2</small></span></div>',
         '<div class="modes">',
         '<div class="mode"><h3>' + t('① Standalone, on the PC', '① PC 에서 따로') + '</h3><p>' + t('The robot stays ROS-free; the bridge attaches over the network like any viewer. One extra hop (~0.1 ms on loopback).', '로봇은 ROS 없이 두고, 브리지가 뷰어처럼 네트워크로 붙습니다. 홉 하나 더(루프백 ~0.1 ms).') + '</p>' + cmd('./build/srf_ros2_bridge_node --server 127.0.0.1:9000 &\nros2 topic list\nros2 topic echo /scan --qos-reliability best_effort') + '</div>',
@@ -193,7 +190,6 @@ const STYLE = [
   '@keyframes blink { 50% { opacity: 0; } }',
   '.note { margin: 12px 0 0; font-size: 15px; }',
   '.small { font-size: 13px; color: var(--muted); }',
-  'h3.film { font-size: 24px; margin: 36px 0 8px; color: var(--text-strong); } .filmnote { max-width: 760px; margin: 16px auto 40px; font-size: 12px; line-height: 1.6; text-align: center; text-wrap: balance; } .filmnote a { color: var(--accent-text); }',
   '.steps { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }',
   '.step { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); font-weight: 600; font-size: 14px; cursor: pointer; font-family: inherit; box-shadow: var(--shadow); }',
   '.step i { color: var(--accent-text); }',

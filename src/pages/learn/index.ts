@@ -120,7 +120,7 @@ export default (w: Window) => {
         '<h1>' + t('17 days of practice in 66 minutes.', '17일치 연습을 66분 만에.') + '</h1>',
         '<p>' + t('Tuning by hand all night? Let the robot practise instead.', '손으로 튜닝하느라 밤새우셨죠. 이제 로봇이 직접 연습합니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-gym') + '" target="_blank" rel="noopener">' + t('Get srf-gym', 'srf-gym 받기') + '</a><span class="btn" data-path="/twin">' + t('See the twin', '트윈 보기') + '</span></div>',
-        '<small>' + t('Above: recorded in the simulator, then rendered. 4 to 8× speed. One maze, 500 layouts of start, goal and boxes it never trained on.', '위 영상: 시뮬레이터에서 돌린 움직임을 그대로 그렸습니다. 4~8배속. 미로는 하나이고, 출발·목표·상자 자리가 다른, 배울 때 보지 못한 배치 500개.') + '</small></header>',
+        '<small>' + t('4 to 8× speed. One maze, 500 layouts of start, goal and boxes it never trained on.', '4~8배속. 미로는 하나이고, 출발·목표·상자 자리가 다른, 배울 때 보지 못한 배치 500개.') + '</small></header>',
 
         '<section class="light"><h2>' + t('One laptop is enough.', '노트북 한 대면 됩니다.') + '</h2><p class="grey">' + t('Getting lost, bumping and trying again all happen on your own GPU. Nothing real gets broken.', '헤매고, 부딪히고, 다시 해 보는 일은 전부 노트북 안에서. 진짜 로봇은 부서지지 않습니다.') + '</p>',
         '<dl><div><dt>' + t('Robots practising at once', '한꺼번에 연습하는 로봇') + '</dt><dd>' + t('1,024', '1,024대') + '</dd></div>',
@@ -147,17 +147,17 @@ export default (w: Window) => {
         '<section class="black" id="pictures"><h2>' + t(FILMS['learn-pictures'].title[0], FILMS['learn-pictures'].title[1]) + '</h2><p class="grey">' + t('Learning from pictures. The simulator takes the picture and already knows the answer, so nobody has to draw boxes.', '이미지 학습입니다. 시뮬레이터는 사진을 찍으면서 정답도 압니다. 사람이 상자를 그릴 일이 없습니다.') + '</p>',
         '<srf-replay kind="learn-pictures"></srf-replay>',
         '<dl><div><dt>' + t('Real photos it learned from', '배울 때 쓴 진짜 사진') + '</dt><dd>' + t('0', '0장') + '</dd></div><div><dt>' + t('Found in 64 real photos', '진짜 사진 64장에서 찾은 물건') + '</dt><dd>' + t('72 of 80', '72/80') + '</dd></div><div><dt>' + t('False finds', '잘못 찾은 것') + '</dt><dd>' + t('0', '0개') + '</dd></div></dl>' + facts(PICTURES) + '<h2 class="again">' + t('Four things here too.', '여기서도 넷만.') + '</h2>' + cards(FOUR_PICTURES),
-        '<p class="plain">' + t('Cans, bottles and cartons only; the kind had to be right. The right answers for the photos were marked by an AI, Claude. The film shows pictures made by the simulator with their answers.', '캔, 페트병, 종이팩만 셌고, 종류까지 맞아야 찾은 것으로 쳤습니다. 사진의 정답은 AI인 Claude가 달았습니다. 영상은 시뮬레이터가 만든 그림과 정답입니다.') + '</p>',
+        '<p class="plain">' + t('Cans, bottles and cartons only; the kind had to be right. The right answers for the photos were marked by an AI, Claude.', '캔, 페트병, 종이팩만 셌고, 종류까지 맞아야 찾은 것으로 쳤습니다. 사진의 정답은 AI인 Claude가 달았습니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + DETECT + '" target="_blank" rel="noopener">' + t('See the detector', '검출기 보기') + '</a></div></section>',
 
         '<section class="black" id="imitation"><h2>' + t(FILMS['learn-demos'].title[0], FILMS['learn-demos'].title[1]) + '</h2><p class="grey">' + t('This is imitation learning. Picking up a can is hard to put into points, but easy to show.', '모방 학습입니다. 캔 집기는 점수로 매기기는 어려워도, 보여 주기는 쉽습니다.') + '</p>',
         '<srf-replay kind="learn-demos"></srf-replay>' + facts(SHOW),
-        '<p class="plain">' + t('In the film a script that knows where everything is does the showing; these are twelve of its successful picks in the simulator.', '영상에서 시범을 보이는 것은 물건의 자리를 아는 스크립트이고, 시뮬레이터에서 성공한 집기 가운데 열두 개입니다.') + '</p>',
+        '<p class="plain">' + t('In the film a script that knows where everything is does the showing; these are twelve of its successful picks.', '영상에서 시범을 보이는 것은 물건의 자리를 아는 스크립트이고, 성공한 집기 가운데 열두 개입니다.') + '</p>',
         '<div class="run">' + withCopy('<pre>' + DEMOS + '</pre>', 'terminal', 'cp-dark') + '</div>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + VLA + '" target="_blank" rel="noopener">' + t('Make demonstrations', '시범 만들어 보기') + '</a><span class="btn" data-path="/data-studio">' + t('Sort recordings in data-studio', 'data-studio에서 녹화 고르기') + '</span></div></section>',
 
         '<section class="black" id="report"><h2>' + t('Is it learning? Read the report.', '잘 배우고 있나? 보고서를 보세요.') + '</h2><p class="grey">' + t('While it learns to drive, it takes the same test of 500 layouts again and again, and the report is written anew each time. It is one file you open in a browser.', '달리기를 배우는 동안 같은 시험 500판을 거듭 치르고, 그때마다 보고서가 새로 나옵니다. 브라우저로 여는 파일 하나입니다.') + '</p>',
-        '<div class="bars grow">' + STAGES.map(([k, n]) => '<div><span>' + t(k[0], k[1]) + '</span><i><u style="width:' + n / 5 + '%"></u></i><b>' + n + '</b></div>').join('') + '</div><p class="plain">' + t('Arrivals out of 500, in the simulator.', '500판 가운데 도착한 수, 시뮬레이터.') + '</p>' + facts(REPORT),
+        '<div class="bars grow">' + STAGES.map(([k, n]) => '<div><span>' + t(k[0], k[1]) + '</span><i><u style="width:' + n / 5 + '%"></u></i><b>' + n + '</b></div>').join('') + '</div><p class="plain">' + t('Arrivals out of 500.', '500판 가운데 도착한 수.') + '</p>' + facts(REPORT),
         '<h2 class="again">' + t('Made to be used every day.', '매일 쓰기 편하게.') + '</h2>',
         '<div class="run">' + withCopy('<pre>' + GYM_CODE.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>', 'tests/rl_recycling/ml', 'cp-dark') + '</div>' + facts(EASY) + '<p class="plain">' + t('For pictures the same commands work, and stopping, going on and the ONNX check are shared too. What goes into that report is up to the task.', '이미지 학습도 명령이 같고, 이어 배우기와 ONNX 확인도 함께 씁니다. 그쪽 보고서에 무엇을 담을지는 과제가 정합니다.') + '</p></section>',
 

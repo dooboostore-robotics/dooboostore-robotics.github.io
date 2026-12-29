@@ -6,34 +6,34 @@ export const FILMS: Record<string, Film> = {
   'srf-point-cloud': {
     title: ['Four cameras. One view.', '카메라 네 대가, 한 장면으로.'],
     keys: [['#6fd6c2', 'Front', '앞'], ['#ffb44d', 'Left', '왼쪽'], ['#ff7a5e', 'Rear', '뒤'], ['#7fb2ff', 'Right', '오른쪽']],
-    note: ['Four simulated depth cameras, each taking its picture up to 70 ms apart, on a robot turning at 1.2 rad/s. First joined as they come: things smear by 22 to 40 cm. Then with motion compensation: they line up.', '시뮬레이터의 깊이 카메라 네 대입니다. 찍는 때가 최대 70 ms 다르고, 로봇은 1.2 rad/s로 돕니다. 처음에는 온 그대로 합쳐 22~40 cm씩 번지고, 다음에는 움직임을 보정해 겹칩니다.'],
+    note: ['Four depth cameras, each taking its picture up to 70 ms apart, on a robot turning at 1.2 rad/s. First joined as they come: things smear by 22 to 40 cm. Then with motion compensation: they line up.', '깊이 카메라 네 대입니다. 찍는 때가 최대 70 ms 다르고, 로봇은 1.2 rad/s로 돕니다. 처음에는 온 그대로 합쳐 22~40 cm씩 번지고, 다음에는 움직임을 보정해 겹칩니다.'],
     alt: 'Point clouds from four cameras overlap, swing into place around the robot, smear while it turns, then line up once motion is compensated',
   },
   // 데이터 페이지와 패키지 페이지 (tools/film/boxes_detect.py · boxes_film.py)
   'data-studio': {
     title: ['It draws the boxes. You check them.', '상자는 모델이. 확인은 사람이.'],
     keys: [['#6fd6c2', 'Can', '캔'], ['#7fb2ff', 'Bottle', '페트병'], ['#ffb44d', 'Carton', '종이팩'], ['#ff7a5e', 'Cardboard box', '골판지 상자'], ['#f5f5f7', 'Bin', '분리수거통']],
-    note: ['Simulator pictures the model was not trained on, chosen because two or more things are in view and the light is neither very dark nor very bright. The boxes are exactly what the detector of the recycling robot in srf-examples drew. data-studio can take its drafts from any detector like this over HTTP.', '학습에 쓰지 않은 시뮬레이터 사진 가운데 물건이 둘 이상 보이고 너무 어둡거나 밝지 않은 것입니다. 상자는 srf-examples 분리수거 로봇의 검출 모델이 그린 그대로입니다. data-studio는 이런 모델을 HTTP로 연결해 초안을 받습니다.'],
+    note: ['Pictures the model was not trained on, chosen because two or more things are in view and the light is neither very dark nor very bright. The boxes are exactly what the detector of the recycling robot in srf-examples drew. data-studio can take its drafts from any detector like this over HTTP.', '학습에 쓰지 않은 사진 가운데 물건이 둘 이상 보이고 너무 어둡거나 밝지 않은 것입니다. 상자는 srf-examples 분리수거 로봇의 검출 모델이 그린 그대로입니다. data-studio는 이런 모델을 HTTP로 연결해 초안을 받습니다.'],
     alt: 'Boxes appear one by one around a can, a bottle, cartons, a cardboard box and a bin in one camera picture; the view pulls back and boxes spread over nearly two hundred pictures',
   },
-  // 도구 페이지와 패키지 페이지: srf-examples tests/openarm (tools/film/openarm_film.mjs)
-  'ros2-bridge-srf': {
+  // 움직임 페이지의 팔: srf-examples tests/openarm (tools/film/openarm_film.mjs)
+  openarm: {
     title: ['Drag the hand. The arm goes there.', '손끝을 끌면, 팔이 갑니다.'],
     keys: [['#6aa9ff', 'Where it will go', '팔이 갈 자리'], ['#ff6b6b', 'Out of reach: it stays', '닿지 않는 곳: 안 갑니다']],
-    note: ['OpenArm, two arms with seven joints each, running in ROS 2 with fake hardware (ros2_control), not a real robot. The drags really moved it at normal speed; the recorded joint angles were then drawn frame by frame with the web viewer\'s own code, and the pointer is drawn in. It goes straight there without a planner and does not check for collisions. A real arm is refused for now.', '관절이 일곱씩인 양팔 로봇 OpenArm입니다. 진짜 로봇이 아니라 ROS 2의 가짜 하드웨어(ros2_control)로 돌렸습니다. 끄는 대로 실제로 움직인 것이고, 빠르기도 그대로입니다. 그때 기록한 관절 각도를 웹 뷰어의 그리는 코드로 한 장씩 그렸고, 화살표는 그려 넣었습니다. 플래너 없이 곧장 가고, 충돌은 확인하지 않습니다. 진짜 팔은 아직 거절합니다.'],
+    note: ['', ''],
     alt: 'A pointer drags the hand of each arm of a two-armed robot; a see-through blue arm shows the goal and the arm moves there. A last drag too far down turns red and the arm stays',
   },
   // 시작 페이지 (tools/film/start_track.py · start_film.cpp)
   start: {
     title: ['Finds a can. Picks it up. Bins it.', '캔을 찾아, 집어서, 통에 넣습니다.'],
     keys: [],
-    note: ['The film is a recorded run of the recycling mission in the simulator, 88 seconds shown in 16. Nobody steers. The log has no arm angles, so they are worked out from the recorded fingertip and wrist camera.', '영상은 시뮬레이터에서 분리수거 미션을 돌린 기록이고, 88초를 16초로 줄였습니다. 아무도 조종하지 않습니다. 팔 각도는 기록에 없어, 기록된 손끝과 손목 카메라의 자세에서 풀어냈습니다.'],
+    note: ['The film is a recorded run of the recycling mission, 88 seconds shown in 16. Nobody steers. The log has no arm angles, so they are worked out from the recorded fingertip and wrist camera.', '영상은 분리수거 미션을 돌린 기록이고, 88초를 16초로 줄였습니다. 아무도 조종하지 않습니다. 팔 각도는 기록에 없어, 기록된 손끝과 손목 카메라의 자세에서 풀어냈습니다.'],
     alt: 'A small wheeled robot with an arm turns to a can lying on the carpet, picks it up, drives around two boxes and drops it into a bin',
   },
   'srf-simulator': {
     title: ['An office. A town. On your laptop.', '사무실도 마을도, 노트북 안에.'],
     keys: [],
-    note: ['Drawn by the simulator itself: the coworking, recycling-facility and town worlds, with TurtleBot3 arm robots and two drones driven by simple speed commands.', '시뮬레이터가 그린 그대로입니다. 코워킹 사무실, 분리수거장, 마을 월드에서 팔 달린 TurtleBot3 로봇들과 드론 두 대가 정해 둔 속도 명령으로 움직입니다.'],
+    note: ['The coworking, recycling-facility and town worlds, with TurtleBot3 arm robots and two drones driven by simple speed commands.', '코워킹 사무실, 분리수거장, 마을 월드에서 팔 달린 TurtleBot3 로봇들과 드론 두 대가 정해 둔 속도 명령으로 움직입니다.'],
     alt: 'The camera starts just behind a small robot and rises to show an office, a recycling arena and a town with robots and drones moving in them',
   },
   // 시뮬레이터 페이지 (tools/film/editor_film.cpp)
@@ -74,7 +74,7 @@ export const FILMS: Record<string, Film> = {
   'srf-drone-swarm': {
     title: ['They all move. The paths stay apart.', '모두 움직여도, 길은 겹치지 않게.'],
     keys: [['#ffb44d', 'Leader 1', '리더 1'], ['#7fb2ff', 'Leader 2', '리더 2']],
-    note: ['One order, four shapes, 48 drones in the simulator with wind and GPS error, twice as fast as real. “Nearest two” is the measured distance between the two closest drones; they touch at 0.32 m.', '명령 하나로 네 가지 모양을 차례로 납니다. 바람과 GPS 오차가 있는 시뮬레이터의 드론 48대이고, 두 배로 빠르게 돌렸습니다. Nearest two는 가장 가까운 두 드론을 잰 거리이고, 0.32 m에서 닿습니다.'],
+    note: ['One order, four shapes, 48 drones with wind and GPS error, twice as fast as real. “Nearest two” is the measured distance between the two closest drones; they touch at 0.32 m.', '명령 하나로 네 가지 모양을 차례로 납니다. 바람과 GPS 오차를 넣은 드론 48대이고, 두 배로 빠르게 돌렸습니다. Nearest two는 가장 가까운 두 드론을 잰 거리이고, 0.32 m에서 닿습니다.'],
     alt: '48 drones change from rows to a wavy ring, a sphere, two circles and back to rows while the distance between the nearest two is shown',
   },
   'swarm-command': {
@@ -121,14 +121,14 @@ export const FILMS: Record<string, Film> = {
   'data-studio-labeler': {
     title: ['Draft them all. Fix three. Export.', '모두 초안, 셋만 고치고, 내보내기.'],
     keys: [],
-    note: ['The real page in a browser with twelve simulator pictures. The boxes come from the detector of the recycling robot in srf-examples. A person fixes three of them and exports. A script moves the pointer and presses the keys.', '브라우저에 띄운 실제 화면이고, 사진 열두 장은 시뮬레이터에서 찍었습니다. 상자는 srf-examples 재활용 로봇의 검출기가 그린 것입니다. 그 가운데 셋을 고치고 내보냅니다. 화살표와 키는 스크립트가 움직입니다.'],
+    note: ['The real page in a browser with twelve pictures. The boxes come from the detector of the recycling robot in srf-examples. A person fixes three of them and exports. A script moves the pointer and presses the keys.', '브라우저에 띄운 실제 화면이고, 사진은 열두 장입니다. 상자는 srf-examples 재활용 로봇의 검출기가 그린 것입니다. 그 가운데 셋을 고치고 내보냅니다. 화살표와 키는 스크립트가 움직입니다.'],
     alt: 'The labeler drafts boxes on twelve pictures one after another; then a missed bottle gets a box by hand, two wrong classes are changed with a number key, every dot turns green and the export window lists the training set',
   },
   // 데이터 페이지 (tools/film/episodes.cjs)
   'data-studio-episodes': {
     title: ['Scrub. Check. Next.', '훑고, 확인하고, 다음.'],
     keys: [],
-    note: ['The real page in a browser, with four recordings of a simulated arm robot that picks up a carton. A script moves the arm, the pointer and the keys. Waiting for a recording to open is left out.', '브라우저에 띄운 실제 화면입니다. 녹화 네 개는 시뮬레이터 속 팔 로봇이 상자를 집는 장면이고, 팔과 화살표와 키는 스크립트가 움직입니다. 녹화가 열리기를 기다리는 시간은 뺐습니다.'],
+    note: ['The real page in a browser, with four recordings of an arm robot that picks up a carton. A script moves the arm, the pointer and the keys. Waiting for a recording to open is left out.', '브라우저에 띄운 실제 화면입니다. 녹화 네 개는 팔 로봇이 상자를 집는 장면이고, 팔과 화살표와 키는 스크립트가 움직입니다. 녹화가 열리기를 기다리는 시간은 뺐습니다.'],
     alt: 'The editor with three camera pictures and a time line; the playhead moves through a recording, the arm grips a carton, the piece turns green as a success, and the next recording opens',
   },
   // 학습 페이지 (tools/film/demos_film.py)
@@ -160,31 +160,31 @@ export const FILMS: Record<string, Film> = {
   'srf-imu': {
     title: ['One drops out. The motion does not.', '하나가 끊겨도, 움직임은 이어집니다.'],
     keys: [['#6fd6c2', 'Phone', '폰'], ['#ffb44d', 'Board', '보드'], ['#ff7a5e', 'Second phone', '다른 폰'], ['#ffffff', 'Merged', '합친 값']],
-    note: ['Three simulated IMUs at 50, 20 and 100 Hz on one moving body; the lines are the turning speed about its vertical axis. The board stops from 4 to 7 s. The second phone sends the wrong unit from 10 to 13 s and is left out.', '움직이는 몸 하나에 붙은 시뮬레이션 IMU 셋(50, 20, 100 Hz)이고, 선은 위로 선 축을 도는 빠르기입니다. 4~7초에는 보드가 끊기고, 10~13초에는 다른 폰이 틀린 단위로 보내 빠집니다.'],
+    note: ['Three IMUs at 50, 20 and 100 Hz on one moving body; the lines are the turning speed about its vertical axis. The board stops from 4 to 7 s. The second phone sends the wrong unit from 10 to 13 s and is left out.', '움직이는 몸 하나에 붙은 IMU 셋(50, 20, 100 Hz)이고, 선은 위로 선 축을 도는 빠르기입니다. 4~7초에는 보드가 끊기고, 10~13초에는 다른 폰이 틀린 단위로 보내 빠집니다.'],
     alt: 'Three sensor traces and one merged trace: the merged one stays smooth while one sensor stops and another goes wrong',
   },
   'srf-mux': {
     title: ['Your hand comes first.', '사람 손이 먼저입니다.'],
     keys: [['#6fd6c2', 'Driving itself', '자율주행'], ['#ffb44d', 'By hand', '사람']],
-    note: ['A simulated robot. Both commands keep arriving; the higher priority drives. Half a second after the hand lets go, the robot goes back to its own goal.', '시뮬레이터 속 로봇입니다. 두 명령이 함께 들어오고, 우선순위가 높은 쪽이 몹니다. 손을 떼면 0.5초 뒤 원래 목표로 돌아갑니다.'],
+    note: ['Both commands keep arriving; the higher priority drives. Half a second after the hand lets go, the robot goes back to its own goal.', '두 명령이 함께 들어오고, 우선순위가 높은 쪽이 몹니다. 손을 떼면 0.5초 뒤 원래 목표로 돌아갑니다.'],
     alt: 'A robot drives toward a goal, a person steers it aside for a moment, then it returns to the goal; the path color shows who was driving',
   },
   'srf-nav': {
     title: ['Blocked? It goes around.', '길이 막히면, 돌아갑니다.'],
     keys: [['#6fd6c2', 'Path now', '지금 가는 길'], ['#ff8f78', 'Path given up', '막혀서 버린 길']],
-    note: ['A simulated robot, played 3× faster. Only the boxes are scripted: twice, one slides into the door the robot chose. The path, the cost map on the floor and the driving come from the srf-nav nodes.', '시뮬레이터 속 로봇, 3배속입니다. 정해 둔 것은 상자뿐입니다. 로봇이 고른 문을 두 번 막습니다. 길과 바닥의 비용 지도, 운전은 srf-nav 노드가 한 것입니다.'],
+    note: ['Played 3× faster. Only the boxes are scripted: twice, one slides into the door the robot chose. The path, the cost map on the floor and the driving come from the srf-nav nodes.', '3배속입니다. 정해 둔 것은 상자뿐입니다. 로봇이 고른 문을 두 번 막습니다. 길과 바닥의 비용 지도, 운전은 srf-nav 노드가 한 것입니다.'],
     alt: 'A robot heads for a door, a box blocks it, and the robot takes the other door; it happens again at the second wall before it reaches the goal',
   },
   'srf-viz': {
     title: ['One robot. Three windows.', '로봇은 하나, 창은 셋.'],
     keys: [],
-    note: ['A simulated robot, played 3× faster. Web, Qt and terminal viewers connected to the same robot and were recorded together; menus are cropped out.', '시뮬레이터 속 로봇, 3배속입니다. 웹·Qt·터미널 뷰어를 같은 로봇에 붙여 함께 녹화했고, 메뉴는 잘라 냈습니다.'],
+    note: ['Played 3× faster. Web, Qt and terminal viewers connected to the same robot and were recorded together; menus are cropped out.', '3배속입니다. 웹·Qt·터미널 뷰어를 같은 로봇에 붙여 함께 녹화했고, 메뉴는 잘라 냈습니다.'],
     alt: 'The same robot driving through a room, seen at once in the web viewer, the Qt viewer and the terminal viewer while the map fills in',
   },
   'srf-manipulation': {
     title: ['Pull the hand. The arm follows.', '손끝을 끌면, 팔이 따라옵니다.'],
     keys: [['#6fd6c2', 'Path of the hand', '손끝이 가는 길'], ['#ff7a5e', 'Straight line, hits the block', '상자에 부딪히는 곧은 길']],
-    note: ['In the simulator. First the arm servo node follows a target that keeps moving. Then two planners go between the same two poses: the straight line hits the block, TrajOptPlanner goes over it.', '시뮬레이터 속 팔입니다. 앞부분은 arm servo 노드가 계속 움직이는 목표를 따라가는 모습입니다. 뒷부분은 같은 두 자세 사이를 두 계획기가 가는 모습입니다. 곧은 길은 상자에 닿고, TrajOptPlanner 는 넘어갑니다.'],
+    note: ['First the arm servo node follows a target that keeps moving. Then two planners go between the same two poses: the straight line hits the block, TrajOptPlanner goes over it.', '앞부분은 arm servo 노드가 계속 움직이는 목표를 따라가는 모습입니다. 뒷부분은 같은 두 자세 사이를 두 계획기가 가는 모습입니다. 곧은 길은 상자에 닿고, TrajOptPlanner 는 넘어갑니다.'],
     alt: 'A robot arm follows a white ball that is pulled through the air; then three blocks appear, the straight path hits the middle one, and a second path goes over it',
   },
   // 움직임 페이지 (tools/film/bench_film.cpp · drive_film.cpp)

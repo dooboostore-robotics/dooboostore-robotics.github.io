@@ -280,6 +280,7 @@ export default (w: Window) => {
         '<p class="sub">' + t('The core simulator knows one interface and nothing about what is attached. Each hardware repo ships its own simulated twin in its <code>sim/</code> folder — the same pattern as srf-viz\'s viewer plugins and srf-engine\'s extensions. Swap the real driver for the twin and the rest of the stack does not notice.', '코어 시뮬레이터는 인터페이스 하나만 알고, 무엇이 붙는지는 모릅니다. 하드웨어 저장소마다 자기 <code>sim/</code> 폴더에 시뮬레이션 짝을 들고 있습니다 — srf-viz 의 뷰어 플러그인, srf-engine 의 확장과 같은 방식입니다. 진짜 드라이버를 짝으로 바꿔도 나머지 스택은 모릅니다.') + '</p>',
         '<div class="cols"><div>' + code(PLUGIN_CODE, 'C++') + '</div><div><ul>',
         li('<b>opencr-srf/sim</b> — the OpenCR board.', '<b>opencr-srf/sim</b> — OpenCR 보드.'),
+        li('<b>openarm-srf/simulator</b> — the two arms of OpenArm.', '<b>openarm-srf/simulator</b> — OpenArm 두 팔.'),
         li('<b>lds03-srf/sim</b> — the LDS-03 lidar, ray cast against the world.', '<b>lds03-srf/sim</b> — LDS-03 라이다, 월드에 광선을 쏩니다.'),
         li('<b>realsense-srf/sim</b> — a D435: color and depth images rendered from the same scene the truth view draws, plus the point cloud.', '<b>realsense-srf/sim</b> — D435: 진실 화면과 같은 장면에서 그린 컬러 · 깊이 영상, 그리고 포인트 클라우드.'),
         li('<b>Mounts</b> say where things attach on a body: <code>CameraMount</code>, <code>LidarMount</code>, <code>DriveMount</code>, <code>ArmMount</code>.', '<b>장착 자리</b>가 몸의 어디에 붙는지 정합니다: <code>CameraMount</code> · <code>LidarMount</code> · <code>DriveMount</code> · <code>ArmMount</code>.'),
