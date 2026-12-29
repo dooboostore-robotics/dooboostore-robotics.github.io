@@ -33,7 +33,7 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
     ],
     points: [
       ['Look at the map as points, boxes or a mesh. The view stays in the address, so a link opens the same view.', '지도를 점, 상자, 면으로 바꿔 봅니다. 보던 화면이 주소에 남아 링크로 그대로 엽니다.'],
-      ['Several robots at once: pick the targets and one ★ reference. Stop, SLAM and map load go to every target; goals go to the reference.', '로봇 여러 대를 한꺼번에: 대상과 ★ 기준 한 대를 고릅니다. 정지·SLAM·지도 불러오기는 모든 대상에게, 목표는 기준 로봇에게 갑니다.'],
+      ['Several robots at once: pick the targets and one ★ reference. Stop, SLAM and map load go to every target; goals go to the reference. Robots you did not pick send almost nothing.', '로봇 여러 대를 한꺼번에: 대상과 ★ 기준 한 대를 고릅니다. 정지·SLAM·지도 불러오기는 모든 대상에게, 목표는 기준 로봇에게 갑니다. 고르지 않은 로봇은 데이터를 거의 보내지 않습니다.'],
       ['<b>Two stop buttons</b>, for every robot or just one. <b>E-STOP</b> cuts the torque: the arm falls and the gripper lets go. <b>E-PAUSE</b> keeps it: the robot holds where it is. For the OpenCR board and OpenArm. It is software: keep the power switch within reach.', '<b>멈춤 단추는 둘</b>이고, 전체나 한 대만 멈춥니다. <b>E-STOP</b>은 토크를 풉니다. 팔은 떨어지고 집게는 놓습니다. <b>E-PAUSE</b>는 토크를 쥔 채 그 자리에 멈춥니다. OpenCR 보드와 OpenArm에서 됩니다. 소프트웨어라서, 전원 스위치는 손 닿는 곳에 두세요.'],
       ['Diagnostics shows every node and what it publishes, subscribes and serves. Apps shows round-trip time, rates and drops per link.', '진단은 노드마다 무엇을 발행·구독·제공하는지, Apps는 연결마다 왕복 지연·속도·버림을 보여 줍니다.'],
       ['Add an App without a restart: pick one found on this network or type its address. “Connect to me” asks an App to attach to this viewer instead, with security on or off.', '다시 켜지 않고 App을 더합니다. 이 네트워크에서 찾은 것을 고르거나 주소를 넣으면 됩니다. “나에게 붙여줘”를 누르면 거꾸로 그 App이 이 뷰어에 붙습니다. 보안을 켜도 꺼도 됩니다.'],
@@ -49,12 +49,15 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
     title: ['At a desk, a real app.', '책상 앞에서는, 앱으로.'],
     sub: ['Maps, costmaps, scans and the robot model in one Qt 6 window.', '지도, costmap, 스캔, 로봇 모델을 Qt 6 창 하나에서.'],
     shots: [
-      { id: 'qt', label: ['3D', '3D'], img: '/assets/tools/qt.jpg', alt: 'Qt viewer, 3D tab: the arena map with costmaps, the point cloud and the reference robot, SLAM / Map panel on the right' },
-      { id: 'qt-map', label: ['Map', '지도'], img: '/assets/tools/qt-map.jpg', alt: 'Qt viewer, Map tab: the arena from above with its costmap, goal markers and the robot' },
+      { id: 'qt', label: ['3D', '3D'], img: '/assets/tools/qt.jpg', alt: 'Qt viewer, 3D map: four robots in one arena, each with its map, point cloud and path, and the table that chooses what to draw for each of them' },
+      { id: 'qt-map', label: ['Map', '지도'], img: '/assets/tools/qt-map.jpg', alt: 'Qt viewer, 2D map: the arena from above with goal markers and the robots on their paths' },
+      { id: 'qt-camera', label: ['Camera', '카메라'], img: '/assets/tools/qt-camera.jpg', alt: 'Qt viewer, RealSense camera tab: color, depth and point cloud of two robots, one below the other' },
+      { id: 'qt-openarm', label: ['OpenArm', 'OpenArm'], img: '/assets/tools/qt-openarm.jpg', alt: 'Qt viewer, OpenArm tab: both arms with a handle at each hand to drag, and the angle, load and torque of every joint' },
     ],
     points: [
       ['TF, URDF meshes, maps and costmaps, scans, paths and logs, in 3D or on the map.', 'TF, URDF 메시, 지도와 costmap, 스캔, 경로, 로그를 3D나 지도 위에.'],
       ['Driving, diagnostics and Apps are built in. SLAM, navigation, arm and device panels come from their own libraries.', '운전·진단·Apps가 기본입니다. SLAM·내비게이션·팔·장치 패널은 각 라이브러리가 더합니다.'],
+      ['Every robot you pick is drawn, with its own map and path. The camera tab shows color, depth and points of each.', '고른 로봇을 모두 그립니다. 지도와 경로도 로봇마다 나옵니다. 카메라 탭에는 로봇마다 색, 깊이, 점 구름이 나옵니다.'],
       ['The same target picker as the web viewer, and tabs you can close and reopen. <code>[</code> and <code>]</code> fold the sides away. Saved maps have a panel of their own.', '웹과 같은 대상 선택기, 닫았다 다시 여는 탭. <code>[</code>와 <code>]</code>로 양옆을 접고, 저장한 지도는 따로 패널이 있습니다.'],
       ['F follows the robot, C shows everything, drag rotates, the wheel zooms.', 'F로 로봇을 따라가고, C로 전체를 보고, 끌면 회전, 휠로 확대.'],
       ['In English or Korean: it follows the system language, and the EN/KO box at the top right switches it while you work.', '영어와 한국어로 나옵니다. 시스템 언어를 따르고, 쓰는 중에도 오른쪽 위 EN/KO 상자로 바꿉니다.'],
