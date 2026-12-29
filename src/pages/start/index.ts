@@ -95,7 +95,7 @@ export default (w: Window) => {
         '<p>' + t('A driver node, a library node and a node you write, in one program the viewers and the <code>srf</code> command attach to. It needs no Qt — a stand-in lidar draws a ring 1.5 m away, and you drive with W/A/S/D in the web viewer.', '드라이버 노드, 라이브러리 노드, 내가 쓴 노드를 한 프로그램에 — 뷰어와 <code>srf</code> 명령이 붙습니다. Qt 도 필요 없습니다. 가짜 라이다가 1.5 m 거리에 둥근 벽을 그리고, 웹 뷰어에서 W/A/S/D 로 몹니다.') + '</p>',
         '<ul>',
         li('Pick only the libraries you need — engine, nav, a lidar driver, the viewer', '필요한 라이브러리만 — 엔진, nav, 라이다 드라이버, 뷰어'),
-        li('Swap the stand-in for <code>lds03_srf::Lds03Device</code> and add <code>OpenCrNode</code> for real hardware', '실제 하드웨어는 가짜를 <code>lds03_srf::Lds03Device</code> 로 바꾸고 <code>OpenCrNode</code> 를 더하면 됩니다'),
+        li('Swap the stand-in for <code>lds03_srf::Lds03Hardware</code> and add <code>OpenCrNode</code> for real hardware', '실제 하드웨어는 가짜를 <code>lds03_srf::Lds03Hardware</code> 로 바꾸고 <code>OpenCrNode</code> 를 더하면 됩니다'),
         li('No submodules? Each library also comes with CMake FetchContent', '서브모듈이 싫으면 라이브러리마다 CMake FetchContent 로도 받습니다'),
         '</ul>',
         '<a class="btn" href="' + repoUrl('srf-examples') + '/tree/main/templates/my-robot" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>templates/my-robot</a>',

@@ -17,7 +17,7 @@ export const SceneStyle = [
   '.run { max-width: 820px; margin: 44px auto 32px; text-align: left; } pre { margin: 0; padding: 24px; font: 16px/1.9 "JetBrains Mono", monospace; color: #f5f5f7; white-space: pre-wrap; overflow-wrap: anywhere; }',
   '@media (max-width: 820px) { .hero { padding-bottom: 56px; } .light, .black { padding: 72px 20px; } dl { grid-template-columns: 1fr; gap: 32px; margin-top: 72px; } pre { padding: 16px; font-size: 13px; } }',
   // 학습 · 트윈: 넓은 장면
-  '@media (min-width: 821px) { .black srf-replay, .scene srf-replay { --film-fade: 28%; --film-max: min(1360px, 128vh); } srf-replay:is([kind=editor-roll], [kind=swarm-command], [kind=swarm-failover]) { --film-fade: 18% !important; } srf-replay[kind=one] { --film-fade: 0% !important; } }', // 버튼과 글자가 가장자리에 있는 화면은 조금 짧게
+  '@media (min-width: 821px) { .black srf-replay, .scene srf-replay { --film-fade: 28%; --film-max: min(1360px, 128vh); } srf-replay:is([kind=swarm-command], [kind=swarm-failover]) { --film-fade: 18% !important; } srf-replay:is([kind=one], [kind=openarm-phone]) { --film-fade: 0% !important; } }', // 버튼과 글자가 가장자리에 있는 화면은 조금 짧게
   '.hero srf-replay { margin: -12px -20px 24px; } .black srf-replay { margin: 64px auto 0; } .black .grey, .light .grey { max-width: 760px; margin-left: auto; margin-right: auto; color: #86868b; } .light .grey { color: #6e6e73; }',
   '.light dl { margin-top: 72px; } .light dl > div { border-color: #d2d2d7; } .light dt { color: #6e6e73; }',
 ].join('\n');

@@ -18,10 +18,17 @@ export const FILMS: Record<string, Film> = {
   },
   // 움직임 페이지의 팔: srf-examples tests/openarm (tools/film/openarm_film.mjs)
   openarm: {
-    title: ['Drag the hand. The arm goes there.', '손끝을 끌면, 팔이 갑니다.'],
-    keys: [['#6aa9ff', 'Where it will go', '팔이 갈 자리'], ['#ff6b6b', 'Out of reach: it stays', '닿지 않는 곳: 안 갑니다']],
+    title: ['Drag the hand. See the way. Send it.', '손끝을 끌고, 길을 보고, 보냅니다.'],
+    keys: [['#ffdc5a', 'The way of the hand', '손이 갈 길'], ['#6aa9ff', 'Where it will go', '팔이 갈 자리'], ['#ff6b6b', 'Out of reach: it stays', '닿지 않는 곳: 안 갑니다']],
     note: ['', ''],
-    alt: 'A pointer drags the hand of each arm of a two-armed robot; a see-through blue arm shows the goal and the arm moves there. A last drag too far down turns red and the arm stays',
+    alt: 'A pointer drags the hand of each arm of a two-armed robot; a yellow line shows the planned way, a see-through blue arm runs along it, and after a press on Execute the arm goes there. A last drag too far down turns red and the arm stays',
+  },
+  // tools/film/openarm_phone_film.mjs
+  'openarm-phone': {
+    title: ['Turn your iPhone. The arm follows.', '아이폰을 돌리면, 팔이 따라옵니다.'],
+    keys: [['#ffb347', 'Left phone, left arm', '왼손의 폰, 왼팔'], ['#4fc3f7', 'Right phone, right arm', '오른손의 폰, 오른팔'], ['#ff6b6b', 'It cannot go further', '더는 못 가는 곳']],
+    note: ['', ''],
+    alt: 'Two iPhones turn left and right of a two-armed robot; when a phone is raised, turned or rolled the hand of its arm goes the same way, and an arm that would touch its own body stops and turns red',
   },
   // 시작 페이지 (tools/film/start_track.py · start_film.cpp)
   start: {
@@ -29,6 +36,13 @@ export const FILMS: Record<string, Film> = {
     keys: [],
     note: ['The film is a recorded run of the recycling mission, 88 seconds shown in 16. Nobody steers. The log has no arm angles, so they are worked out from the recorded fingertip and wrist camera.', '영상은 분리수거 미션을 돌린 기록이고, 88초를 16초로 줄였습니다. 아무도 조종하지 않습니다. 팔 각도는 기록에 없어, 기록된 손끝과 손목 카메라의 자세에서 풀어냈습니다.'],
     alt: 'A small wheeled robot with an arm turns to a can lying on the carpet, picks it up, drives around two boxes and drops it into a bin',
+  },
+  // 메인 페이지 (tools/film/robots_film.cpp)
+  robots: {
+    title: ['Seventy-two robots. One world.', '로봇 72대가, 한 세상에.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'The camera starts at the face of a humanoid robot and pulls back over rows of humanoids, four-legged robots and arms that raise their arms in a wave while drones take off behind them',
   },
   'srf-simulator': {
     title: ['An office. A town. On your laptop.', '사무실도 마을도, 노트북 안에.'],
@@ -56,13 +70,6 @@ export const FILMS: Record<string, Film> = {
     keys: [],
     note: ['', ''],
     alt: 'A pallet load gets two more shapes in the object window; back in the warehouse every roll of the seed changes the loads, the forklift and where everything stands',
-  },
-  // editor-seed 의 뒷부분 (7.5 초부터): 메인 페이지
-  'editor-roll': {
-    title: ['One click. A different warehouse.', '한 번 누르면, 다른 창고.'],
-    keys: [],
-    note: ['', ''],
-    alt: 'Every roll of the seed in the editor changes the pallet loads, the forklift and where everything stands in the warehouse',
   },
   // 드론 떼: srf-examples tests/swarm 의 관제 화면을 찍은 것 (tools/film/swarm_film.cjs)
   'swarm-show': {

@@ -249,15 +249,15 @@ const HWP: Record<string, P> = {
 };
 const HW_SVG =
   '<svg data-stage="hw" viewBox="0 0 760 380" role="img" aria-label="hardware, sensor and control layers">' +
-  '<rect class="ctx" x="210" y="14" width="190" height="160" rx="18"/>' + lbl(222, 34, 'SensorManager', 'ctx-l') +
-  '<rect class="ctx" x="210" y="190" width="190" height="180" rx="18"/>' + lbl(222, 210, 'ControlManager', 'ctx-l') +
+  '<rect class="ctx" x="210" y="14" width="190" height="160" rx="18"/>' + lbl(222, 34, 'devices() · sensors', 'ctx-l') +
+  '<rect class="ctx" x="210" y="190" width="190" height="180" rx="18"/>' + lbl(222, 210, 'devices() · controls', 'ctx-l') +
   ln(HWP.lds, HWP.sensorIn) + ln(HWP.sensorOut, HWP.scanIn) + ln(HWP.scanOut, HWP.slam) + ln(HWP.board, HWP.ctlIn) + ln(HWP.board, HWP.imuIn) + ln(HWP.imuOut, HWP.imuT) +
   (['jsb', 'dd', 'jtc', 'fwd'] as const).map(k => ln(HWP.ctlOut, HWP[k]) + ln(HWP[k + 'Out'], [610, HWP[k][1]])).join('') +
   box('hw-lds', 20, 40, 140, 50, 'LDS-03', 'Hardware') +
   box('hw-sensor', 225, 44, 160, 50, 'Lds03Sensor', 'Sensor · read()') +
   box('hw-scan', 450, 44, 110, 50, 'scan', 'topic', 'chan') +
   box('hw-slam', 620, 44, 120, 50, 'slam · nav') +
-  box('hw-imu', 225, 110, 160, 50, 'OpenCrImu', 'Sensor · read()') +
+  box('hw-imu', 225, 110, 160, 50, 'OpenCrImuSensor', 'Sensor · read()') +
   box('hw-imut', 450, 116, 110, 38, 'imu', 'topic', 'chan') +
   box('hw-board', 20, 250, 140, 50, 'OpenCR', 'Hardware') +
   lbl(90, 322, 'one board, two roles') +
@@ -272,25 +272,24 @@ const HW_CODE = code([
   '// lds03_srf::Lds03Node — a driver node registers its sensor',
   'device_.start();                                     // Hardware: serial link + reader thread',
   'sensor_ = std::make_unique<Lds03Sensor>(context, device_, "scan", "base_scan");',
-  'context.sensors().add(*sensor_, name(), 0.1);       // read() every 0.1 s → publishes scan',
+  'context.devices().add(*sensor_, name(), 0.1);       // read() every 0.1 s → publishes scan',
   '',
   '// opencr_srf::OpenCrNode — the board is a Control (wheels) and a Sensor (IMU)',
-  'controls.add(*control_, name() + "/control", 0.02, 0.02);  // read / write periods',
-  'context.sensors().add(*imu_, name() + "/imu", 0.02);',
+  'context.devices().add(*control_, name() + "/control", 0.02, 0.02);  // read / write periods',
+  'context.devices().add(*imu_, name() + "/imu", 0.02);',
   '',
-  '// the app owns the control loop; controllers run between read and write',
+  '// controllers run between read and write',
   'auto cm = std::make_unique<srf_control::ControllerManagerNode>(context, "controller_manager", params, control);',
-  'controls.set_control_hook([&](double t, double p) { cm->update(t, p); }, 0.01);',
-  'context.sensors().start();',
-  'controls.start();',
+  'context.devices().set_control_hook([&](double t, double p) { cm->update(t, p); }, 0.01);',
+  'context.devices().start();',
 ]);
 const HW_CARDS: Card[] = [
   { title: ['Hardware — the device link', 'Hardware — 장치와의 연결'], body: ['<code>start</code> · <code>stop</code> (its reader thread), <code>connect</code> · <code>disconnect</code>, <code>is_connected</code>. One per serial port, USB device or camera. Knows nothing about topics.', '<code>start</code> · <code>stop</code>(읽기 스레드), <code>connect</code> · <code>disconnect</code>, <code>is_connected</code>. 시리얼 포트·USB 장치·카메라마다 하나. 토픽은 모릅니다.'] },
-  { title: ['Sensor — read, then publish', 'Sensor — 읽고 발행'], body: ['<code>read(time, period)</code> pulls from a Hardware and publishes. The App\'s <code>SensorManager</code> (<code>context.sensors()</code>) runs each at its own period — on simulated time, at the same simulated instant at any speed.', '<code>read(time, period)</code> 가 Hardware 에서 꺼내 발행합니다. App 의 <code>SensorManager</code>(<code>context.sensors()</code>)가 센서마다 제 주기로 — 시뮬레이션 시간이면 배속과 상관없이 같은 시각에 — 돌립니다.'] },
-  { title: ['Control — named values', 'Control — 이름 붙은 값'], body: ['<b>State</b> (<code>joint/position</code>) and <b>command</b> (<code>joint/velocity</code>) interfaces. <code>read()</code> device → state, <code>write()</code> command → device, on the thread of the App\'s <code>ControlManager</code> (<code>context.controls()</code>).', '<b>state</b>(<code>joint/position</code>)와 <b>command</b>(<code>joint/velocity</code>) interface. <code>read()</code> 장치 → state, <code>write()</code> command → 장치. App 이 가진 <code>ControlManager</code> 의 스레드에서.'] },
+  { title: ['Sensor — read, then publish', 'Sensor — 읽고 발행'], body: ['<code>read(time, period)</code> pulls from a Hardware and publishes. <code>context.devices()</code> runs each at its own period — on simulated time, at the same simulated instant at any speed.', '<code>read(time, period)</code> 가 Hardware 에서 꺼내 발행합니다. <code>context.devices()</code> 가 센서마다 제 주기로 — 시뮬레이션 시간이면 배속과 상관없이 같은 시각에 — 돌립니다.'] },
+  { title: ['Control — named values', 'Control — 이름 붙은 값'], body: ['<b>State</b> (<code>joint/position</code>) and <b>command</b> (<code>joint/velocity</code>) interfaces. <code>read()</code> device → state, <code>write()</code> command → device, in a loop of their own in <code>context.devices()</code>: a slow camera does not hold up the arm.', '<b>state</b>(<code>joint/position</code>)와 <b>command</b>(<code>joint/velocity</code>) interface. <code>read()</code> 장치 → state, <code>write()</code> command → 장치. <code>context.devices()</code> 안에서 센서와 따로 돌아, 느린 카메라가 팔을 늦추지 않습니다.'] },
   { title: ['Controllers — between read and write', '컨트롤러 — read 와 write 사이'], body: ['In <code>ControllerManagerNode</code> (the srf-control repo): JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → wheels + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control type names.', '<code>ControllerManagerNode</code>(srf-control 저장소) 안에: JointStateBroadcaster → <code>joint_states</code>, DiffDrive <code>cmd_vel</code> → 바퀴 + <code>odom</code>, JointTrajectory, ForwardCommand. ros2_control 과 같은 타입 이름.'] },
   { title: ['Claims', '점유'], body: ['Two active controllers cannot command the same interface. Switch with stop + start in one <code>switch_controller</code> request.', '활성 컨트롤러 둘이 같은 interface 에 명령할 수 없습니다. <code>switch_controller</code> 한 요청에 stop + start 를 함께.'] },
-  { title: ['One device, two roles', '장치 하나, 역할 둘'], body: ['A Hardware is not a Sensor or a Control; they hold a reference to it. So there is no hardware manager: the driver node owns the device. The OpenCR board is one serial link that drives the wheels and carries an IMU, so <code>OpenCrNode</code> registers <code>OpenCrControl</code> (wheels) and <code>OpenCrImu</code> (Sensor → <code>imu</code>) on the same device.', '하드웨어 매니저는 따로 없고, 장치는 드라이버 노드가 갖습니다. Hardware 는 Sensor 도 Control 도 아니고, 둘이 Hardware 를 참조합니다. OpenCR 보드는 시리얼 연결 하나로 바퀴도 돌리고 IMU 도 실어서, <code>OpenCrNode</code> 가 같은 장치에 <code>OpenCrControl</code>(바퀴)과 <code>OpenCrImu</code>(Sensor → <code>imu</code>)를 함께 등록합니다.'] },
+  { title: ['One device, two roles', '장치 하나, 역할 둘'], body: ['A Hardware is not a Sensor or a Control; they hold a reference to it. So there is no hardware manager: the driver node owns the device. The OpenCR board is one serial link that drives the wheels and carries an IMU, so <code>OpenCrNode</code> registers <code>OpenCrControl</code> (wheels) and <code>OpenCrImuSensor</code> (Sensor → <code>imu</code>) on the same device.', '하드웨어 매니저는 따로 없고, 장치는 드라이버 노드가 갖습니다. Hardware 는 Sensor 도 Control 도 아니고, 둘이 Hardware 를 참조합니다. OpenCR 보드는 시리얼 연결 하나로 바퀴도 돌리고 IMU 도 실어서, <code>OpenCrNode</code> 가 같은 장치에 <code>OpenCrControl</code>(바퀴)과 <code>OpenCrImuSensor</code>(Sensor → <code>imu</code>)를 함께 등록합니다.'] },
   { title: ['Driver nodes register themselves', '드라이버 노드가 알아서 등록'], body: ['<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> add their Sensor / Control when created and remove them when destroyed. Swap them for the simulator; the rest stays.', '<code>Lds03Node</code>, <code>OpenCrNode</code>, <code>RealSenseNode</code> 가 생성될 때 Sensor / Control 을 등록하고 소멸할 때 뺍니다. 시뮬레이터로 바꿔도 나머지는 그대로.'] },
 ];
 
@@ -329,8 +328,7 @@ const MSG_GROUPS: Array<[string, string]> = [
   ['rcl_interfaces', 'Log · Parameter · ParameterValue · ParameterDescriptor · Get/Set/List/DescribeParameters'],
   ['std_srvs', 'SetBool · Trigger'],
   ['control_msgs · trajectory_msgs', 'JointTrajectory · JointTrajectoryPoint · FollowJointTrajectory (goal · feedback · result) · JointTrajectoryControllerState'],
-  ['nvblox_msgs', 'Mesh · MeshBlock · Index3D'],
-  ['srf_msgs', 'MapMarkers (MapMarker · MapZone)'],
+  ['srf_msgs', 'Mesh · MapMarkers (MapMarker · MapZone)'],
 ];
 const MSG_CODE = code([
   'struct BatteryState { double voltage = 0; double percent = 0; };   // a message is a plain struct',
@@ -895,7 +893,7 @@ export default (w: Window) => {
           await f(HWP.lds, HWP.sensorIn); this.flash('hw-sensor');
           await f(HWP.sensorOut, HWP.scanIn); this.flash('hw-scan');
           await f(HWP.scanOut, HWP.slam); this.flash('hw-slam');
-          this.log('hardware', 'SensorManager: Lds03Sensor.read() → publish scan', 'SensorManager: Lds03Sensor.read() → scan 발행');
+          this.log('hardware', 'devices(): Lds03Sensor.read() → publish scan', 'devices(): Lds03Sensor.read() → scan 발행');
         })();
         const imu = (async () => {
           await f(HWP.board, HWP.imuIn); this.flash('hw-imu');
@@ -907,7 +905,7 @@ export default (w: Window) => {
             f(HWP.ctlOut, HWP.jsb).then(() => { this.flash('hw-jsb'); return f(HWP.jsbOut, HWP.js); }).then(() => this.flash('hw-js')),
             f(HWP.ctlOut, HWP.dd).then(() => { this.flash('hw-dd'); return f(HWP.ddOut, HWP.ddR); }).then(() => this.flash('hw-ddr')),
           ]);
-          this.log('hardware', 'ControlManager: read() wheel/position → hook: JSB → joint_states, DiffDrive → odom', 'ControlManager: read() wheel/position → 훅: JSB → joint_states, DiffDrive → odom');
+          this.log('hardware', 'devices(): read() wheel/position → hook: JSB → joint_states, DiffDrive → odom', 'devices(): read() wheel/position → 훅: JSB → joint_states, DiffDrive → odom');
         })();
         await Promise.all([sensor, imu, control]);
       } else if (a === 'hw-two') {
@@ -916,7 +914,7 @@ export default (w: Window) => {
           f(HWP.board, HWP.ctlIn).then(() => this.flash('hw-control')),
           f(HWP.board, HWP.imuIn).then(() => { this.flash('hw-imu'); return f(HWP.imuOut, HWP.imuT); }).then(() => this.flash('hw-imut')),
         ]);
-        this.log('hardware', 'OpenCR is one serial link (Hardware). OpenCrControl reads wheel positions and writes wheel speeds on the ControlManager; OpenCrImu reads the IMU and publishes imu on context.sensors(). Same device, two roles, each on its own period.', 'OpenCR 은 시리얼 연결 하나(Hardware). OpenCrControl 은 ControlManager 에서 바퀴 위치를 읽고 바퀴 속도를 쓰고, OpenCrImu 는 context.sensors() 에서 IMU 를 읽어 imu 를 발행. 장치 하나, 역할 둘, 주기도 각자.', 'ok');
+        this.log('hardware', 'OpenCR is one serial link (Hardware). OpenCrControl reads wheel positions and writes wheel speeds; OpenCrImuSensor reads the IMU and publishes imu. context.devices() runs both. Same device, two roles, each on its own period.', 'OpenCR 은 시리얼 연결 하나(Hardware). OpenCrControl 은 바퀴 위치를 읽고 바퀴 속도를 쓰고, OpenCrImuSensor 는 IMU 를 읽어 imu 를 발행. 둘 다 context.devices() 가 돌림. 장치 하나, 역할 둘, 주기도 각자.', 'ok');
       } else if (a === 'hw-drive') {
         await f(HWP.ddR, HWP.ddOut); this.flash('hw-dd');
         await f(HWP.dd, HWP.ctlOut, 'res'); this.flash('hw-control');

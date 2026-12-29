@@ -48,7 +48,8 @@ export default (w: Window) => {
 
         '<section class="part" id="arm"><p>MoveIt</p><h2>' + t('Arm', '팔') + '</h2></section>',
         film('motion-arm', ['It turns what the camera sees into a 3D map, and plans inside it.', '카메라로 본 것을 3D 지도로 만들고, 그 안에서 길을 찾습니다.']),
-        film('openarm', ['Each arm on its own, and you see where it will go first.', '두 팔을 따로따로. 갈 자리가 먼저 비칩니다.']),
+        film('openarm', ['It shows the way first. The arm goes when you press Execute.', '갈 길을 먼저 보여 줍니다. Execute를 누르면 갑니다.']),
+        film('openarm-phone', ['A phone in each hand, over Wi-Fi. The arms stop before they touch the body.', '양손에 한 대씩, Wi-Fi로. 몸에 닿기 전에 팔이 섭니다.']),
         film('motion-policies', ['A trained policy takes over while the arm keeps running.', '팔을 멈추지 않고, 배운 정책으로 바꿔 끼웁니다.'], change('6.8', '2.7', ['how far the fingertip ends from the target', '손끝이 목표에서 벗어난 거리'])),
         '<section class="light"><h2>' + t('It learns its own body by moving.', '움직여 보고, 제 몸을 알아냅니다.') + '</h2><p class="grey">' + t('Weight, friction, motor delay: all worked out from one recording.', '무게, 마찰, 모터의 늦음까지. 녹화 하나에서 찾아냅니다.') + '</p>' + change('1.12', '0.11', ['between the arm and its twin, best of three arms', '팔과 트윈의 손끝 차이. 세 팔 가운데 가장 잘 된 것']),
         '<div class="cta" style="margin-top: 44px"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/manipulator" target="_blank" rel="noopener">' + t('All the numbers', '잰 값 모두 보기') + '</a><span class="btn" data-path="/package/srf-manipulation">srf-manipulation</span></div></section>',

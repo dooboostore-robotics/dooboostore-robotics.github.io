@@ -17,7 +17,7 @@ type Pair = [string, string];
 // 영상 · 제목 · 한 문장 · 버튼 · 갈 곳
 const SCENES: Array<[string, Pair, Pair, Pair, string]> = [
   ['swarm-show', FILMS['swarm-show'].title, ['Give it words, a photo or a drawing. One person flies them all.', '글자든 사진이든 그림이든. 한 사람이 모두 날립니다.'], ['Drone swarm', '드론 떼 보기'], '/package/srf-drone-swarm'],
-  ['editor-roll', FILMS['editor-roll'].title, ['Build one site with the mouse. Test your robot code in as many as you like.', '현장은 마우스로 하나만 만드세요. 로봇 코드는 얼마든지 다른 현장에서 시험합니다.'], ['Simulator', '시뮬레이터 보기'], '/simulator'],
+  ['robots', FILMS.robots.title, ['Humanoids, four-legged robots, arms and drones, all moving together. The robots come with it.', '사람형, 네발, 팔, 드론이 다 같이 움직입니다. 로봇은 모두 들어 있습니다.'], ['Simulator', '시뮬레이터 보기'], '/simulator'],
   ['twin-meter', FILMS['twin-meter'].title, ['Your real room and your real robot, measured and brought into the simulator. So that what works in there works out here.', '진짜 방과 진짜 로봇을 재서 시뮬레이터로 옮깁니다. 시뮬레이터에서 된 것이 실물에서도 되도록.'], ['Twin', '트윈 보기'], '/twin'],
   ['one', ['One hour of practice. It goes around.', '한 시간 연습하면, 돌아서 갑니다.'], ['Say what good looks like. A thousand robots practise at once on one laptop.', '무엇이 잘한 것인지만 정하세요. 로봇 천 대가 노트북 한 대에서 한꺼번에 연습합니다.'], ['Learning', '학습 보기'], '/learn'],
   ['motion-arm', FILMS['motion-arm'].title, ['Arm or wheels, just say where. If something is in the way, it goes around.', '팔이든 바퀴든 갈 곳만 정하세요. 막히면 돌아갑니다.'], ['Motion', '움직임 보기'], '/motion'],

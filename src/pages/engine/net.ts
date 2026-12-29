@@ -77,7 +77,7 @@ const LAPTOP_YAML = `network:
   security: true                  # on both sides
   secret_key_file: ../secrets/laptop.key
   servers:
-    - {host: 192.168.0.12, port: 9100, public_key: "mC4v…8Xs="}`;
+    robot: {host: 192.168.0.12, port: 9100, public_key: "mC4v…8Xs=", connect: true}`;
 const yaml = (title: string, body: string) => withCopy('<pre><code>' + body + '</code></pre>', title);
 
 // 근거: srf-engine main 의 docs/peer-network.md 5 절 (규격 17)

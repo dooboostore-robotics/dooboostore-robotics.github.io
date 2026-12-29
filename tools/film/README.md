@@ -32,7 +32,7 @@ export HOME=$OUT CFFIXED_USER_HOME=$OUT FILM_ART=$OUT/art FILM_PICTURE=$OUT/my-p
 FILM_SCENE=text $OUT/editor_film 1920 960 1.5 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 26 -pix_fmt yuv420p -movflags +faststart $OUT/text.mp4   # 폰은 900 1080
 ```
 
-편집기의 장면 (`FILM_SCENE`): 비움 = 방 꾸미기, `tune` = 기울이기 · 마찰, `touch` = 옮기고 돌리고 키우기, `paint` = 내 그림 · 재질 입히기 (`FILM_PICTURE`), `text` = 3D 와 YAML 이 함께 바뀜, `usd` = USD 를 끌어다 놓고 관절 움직이기 (`editor-usd`), `make` = 분류 라인의 디버터를 관절로 만들어 돌리기 (`editor-joints`), `god` = 도는 현장에 끼어들기 (`editor-god`, 폰은 배율 1.2), `paint` = `editor-paint` (`FILM_PICTURE` 는 정사각형), `seed` = 모양 · 배치를 더하고 seed 를 다시 뽑기 (`editor-seed`, 7.5 초부터 자른 것이 메인 페이지의 `editor-roll`). `touch` · `text` 는 쓰지 않은 초안이다. 헤더와 부품이 어긋나면 엉뚱한 데서 죽으므로, 누가 고치는 중인 소스 말고 커밋을 따로 떠서 짓는다 (`git clone --shared`).
+편집기의 장면 (`FILM_SCENE`): 비움 = 방 꾸미기, `tune` = 기울이기 · 마찰, `touch` = 옮기고 돌리고 키우기, `paint` = 내 그림 · 재질 입히기 (`FILM_PICTURE`), `text` = 3D 와 YAML 이 함께 바뀜, `usd` = USD 를 끌어다 놓고 관절 움직이기 (`editor-usd`), `make` = 분류 라인의 디버터를 관절로 만들어 돌리기 (`editor-joints`), `god` = 도는 현장에 끼어들기 (`editor-god`, 폰은 배율 1.2), `paint` = `editor-paint` (`FILM_PICTURE` 는 정사각형), `seed` = 모양 · 배치를 더하고 seed 를 다시 뽑기 (`editor-seed`). `touch` · `text` 는 쓰지 않은 초안이다. 헤더와 부품이 어긋나면 엉뚱한 데서 죽으므로, 누가 고치는 중인 소스 말고 커밋을 따로 떠서 짓는다 (`git clone --shared`).
 새 장면은 `editor_scenes.hpp` 에 함수 하나로 쓰고 `editor_film.cpp` 의 `scenes` 에 이름을 단다. 끌기 · 누르기 · 치기는 이미 있는 것을 쓴다: `glide` `click` `pull` `bring` `along` `turn` `grow` `type` `slide` `play`.
 
 **찍을 때**: 사람의 이름 · 집 · 폴더 경로가 화면에 나오지 않게 한다. 예시는 현업에서 쓸 법한 것으로 고른다.
@@ -98,6 +98,8 @@ node $R/run.cjs scan 1920 960 /tmp/scan.mp4
 시작 페이지 영상 (`start`): `start_track.py` 가 미션 기록과 URDF 에서 프레임마다의 자세 (`data/start.txt`) 를 만들고 (팔은 손끝 · 손목 카메라에서 IK), `start_film.cpp` 가 시뮬레이터 렌더러로 그린다: `./start_film data/start.txt <recycling urdf> 1920 960 video | ffmpeg …` (폰은 900 1080). 묶는 것은 `sim_film.cpp` 와 같다.
 
 시뮬레이터 영상은 `sim_film.cpp` (srf-simulator 의 robots · assets · render · core 와 MuJoCo, Qt6Gui, EGL 로 묶는다). 세 월드를 이어 붙인다: `(for n in coworking recycling town; do ./sim_film $n 1920 960 video; done) | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 30 -pix_fmt yuv420p out.mp4`
+
+메인 페이지의 로봇 72대 (`robots`) 는 `robots_film.cpp`: 위의 `build.py` 로 묶어 `robots_film $S/data 1920 960 video | ffmpeg …` (폰은 900 1080, 마지막 인자가 `0.5,6,11` 이면 그 초의 그림만). 넘어진 로봇이 있으면 1 로 끝난다. 사람형은 균형을 잡는 제어가 없으므로 팔은 옆으로 든다 (앞으로 들면 넘어진다).
 
 데이터 페이지 영상 (`data-studio`): 분리수거 앱의 검출 모델을 학습에 안 쓴 시험 사진에 돌리고 (CPU 6 스레드로 7분), 그 상자를 그대로 그린다.
 
@@ -192,9 +194,14 @@ TILT=70 ZOOM=60 node swarm_film.cjs paths 1920 960 paths && python3 swarm_join.p
 ZOOM=-120 BACK=20 node swarm_film.cjs failover 1920 960 fail && python3 swarm_join.py fail 2 swarm-failover.mp4 0 25   # 폰은 ZOOM=-100
 ```
 
-움직임 페이지의 OpenArm 양팔 (`openarm`): `openarm_film.mjs` 가 srf-examples `tests/openarm` 의 웹 화면에서 두 팔의 손끝을 정말로 끌고, 그때의 관절 값을 적어 뷰어의 그리는 코드 (`arm_view.ts`) 로 한 장씩 그린다. 가짜 팔은 `tests/rig.launch.py` (도메인 77), 다리는 `--ros2 ros2_rig` 로, 포트는 떠 있는 것과 겹치지 않게 띄운다.
+움직임 페이지의 OpenArm 양팔 두 편. srf-examples `tests/openarm` 의 시뮬레이터 (`./run-simulator.sh --headless`) 와 웹 화면 (`./run-viz-web.sh`) 을 떠 있는 것과 겹치지 않는 포트로 띄우고, 찍기 전마다 새로 켜서 `./run-move.sh` 로 팔꿈치를 굽힌다 (joint4=1.5, joint1=왼 0.2 · 오른 -0.2). 둘 다 정말로 움직이며 적은 관절 값을 뷰어의 그리는 코드로 한 장씩 그린다.
+
+- `openarm`: `openarm_film.mjs` 가 손끝을 끌고, 계획을 받아, 실행한다.
+- `openarm-phone`: `openarm_phone_film.mjs` 가 폰 두 대의 IMU 를 SensorStream 규약으로 보내 노드 `iphone_imu_arm_teleop` 을 움직인다. 폰의 포트는 `configs/phones.yaml`.
 
 ```bash
-node tools/film/openarm_film.mjs http://localhost:8177/ 1280 640 /tmp/pc      # 폰은 600 720. 세 배로 그리니 줄여서 묶는다. 끝에 시각 (0.2,5,17) 을 주면 그 장면만
-ffmpeg -framerate 30 -i /tmp/pc/%04d.jpg -vf "scale=1920:960:flags=lanczos,fade=in:0:8,fade=out:st=18.5:d=0.33" -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart openarm.mp4   # 폰은 900:1080
+# 폰은 600 720. 끝에 시각 (0.2,5,17) 을 주면 그 장면만. 다른 곳의 srf-examples 는 SRF_EXAMPLES=…
+node tools/film/openarm_film.mjs http://127.0.0.1:8177/ 1280 640 /tmp/pc
+node tools/film/openarm_phone_film.mjs http://127.0.0.1:8177/ 1280 640 /tmp/phone 5778,5779
+ffmpeg -framerate 30 -i /tmp/pc/%04d.jpg -vf "scale=1920:960:flags=lanczos,fade=in:0:8,fade=out:st=<끝 - 0.5>:d=0.33" -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart openarm.mp4   # 폰은 900:1080
 ```
