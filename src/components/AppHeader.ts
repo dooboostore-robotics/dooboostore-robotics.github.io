@@ -1,4 +1,5 @@
 import { elementDefine, eventWindow, emitCustomEvent, innerHtml, onConnectedBody, onConnectedBodyShadow, onConnectedSwcApp, onInitialize, SwcAppInterface, subscribeSwcAppMessageBehaviorConnectedDone, swcAppMessage, subscribeSwcAppRouteChange, updateClass, eventClick, eventClickDelegate } from "@dooboostore/simple-web-component";
+import { linkPath } from '@/utils/link';
 import type { SwcAppMessage } from "@dooboostore/simple-web-component";
 import type { RouterEventType } from "@dooboostore/core-web";
 import { LANG_CHANGED, type Lang } from "@/utils/lang";
@@ -39,9 +40,9 @@ export default (w: Window) => {
                 app-header .brand-name .dim { color: var(--accent-text); font-weight: 700; }
 
                 app-header .links { display: flex; gap: 30px; font-size: 13px; font-weight: 400; color: var(--muted); align-self: stretch; }
-                app-header .links span { cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; position: relative; }
-                app-header .links span:hover { color: var(--text-strong); }
-                app-header .links span.active { color: var(--text-strong); }
+                app-header .links a { color: inherit; text-decoration: none; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; display: flex; align-items: center; position: relative; }
+                app-header .links a:hover { color: var(--text-strong); }
+                app-header .links a.active { color: var(--text-strong); }
                 app-header .links .lbl { font-weight: inherit; color: inherit; }
                 app-header .cta { 
                     padding: 0; width: 34px; height: 34px; border-radius: 17px; 
@@ -96,8 +97,8 @@ export default (w: Window) => {
                     app-header .links { flex: 1 1 0; min-width: 0; gap: 2px; padding: 0 0 0 6px; justify-content: flex-start; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
                         -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 6px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 6px), transparent 100%); }
                     app-header .links::-webkit-scrollbar { display: none; }
-                    app-header .links span { flex: none; padding: 0 11px; font-size: 14px; white-space: nowrap; }
-                            app-header .links span:last-child { padding-right: 6px; } /* + .nav gap 6px = 버튼 오른쪽 여백 12px */
+                    app-header .links a { flex: none; padding: 0 11px; font-size: 14px; white-space: nowrap; }
+                            app-header .links a:last-child { padding-right: 6px; } /* + .nav gap 6px = 버튼 오른쪽 여백 12px */
                     app-header .actions { flex: none; }
                     app-header .dev { display: none; } /* GitHub 은 하단 저작권 줄에 있다 */
                     app-header .cta, app-header .lang-current { width: 40px; min-width: 40px; height: 40px; }
@@ -107,7 +108,7 @@ export default (w: Window) => {
                 @media (max-width: 380px) {
                     app-header .nav { padding: 0 10px; gap: 4px; }
                     app-header .logo-img { height: 32px; }
-                    app-header .links span { padding: 0 9px; font-size: 13px; }
+                    app-header .links a { padding: 0 9px; font-size: 13px; }
                     app-header .dev { margin-right: 6px; }
                     app-header .cta, app-header .lang-current { width: auto; min-width: 38px; height: 38px; }
                     app-header .cta i { font-size: 20px; margin-right: 0; }
@@ -115,24 +116,24 @@ export default (w: Window) => {
                 }
             </style>
             <div class="nav">
-                <div class="logo-container" id="home" data-path="/">
+                <a class="logo-container" id="home" href="/" data-path="/">
                     <img src="/assets/dooboostore-robotics.svg" class="logo-img" alt="dooboostore-robotics logo">
                     <div class="logo-text">
                         <span lang="en" class="brand-name">dooboostore<b class="dim">·robotics</b></span><span lang="ko" class="brand-name">두부가게<b class="dim">·로보틱스</b></span>
                     </div>
-                </div>
+                </a>
                 <div class="links">
-                    <span data-path="/start"><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></span>
-                    <span data-path="/demo"><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></span>
-                    <span data-path="/simulator"><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></span>
-                    <span data-path="/viz"><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></span>
-                    <span data-path="/motion"><b lang="en" class="lbl">Motion</b><b lang="ko" class="lbl">움직임</b></span>
-                    <span data-path="/data-studio"><b lang="en" class="lbl">Data</b><b lang="ko" class="lbl">데이터</b></span>
-                    <span data-path="/learn"><b lang="en" class="lbl">Learn</b><b lang="ko" class="lbl">학습</b></span>
-                    <span data-path="/twin"><b lang="en" class="lbl">Twin</b><b lang="ko" class="lbl">트윈</b></span>
-                    <span data-path="/srf-engine"><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></span>
-                    <span data-path="/tools"><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></span>
-                    <span data-path="/ecosystem">Ecosystem</span>
+                    <a href="/start" data-path="/start"><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></a>
+                    <a href="/demo" data-path="/demo"><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></a>
+                    <a href="/simulator" data-path="/simulator"><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></a>
+                    <a href="/viz" data-path="/viz"><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></a>
+                    <a href="/motion" data-path="/motion"><b lang="en" class="lbl">Motion</b><b lang="ko" class="lbl">움직임</b></a>
+                    <a href="/data-studio" data-path="/data-studio"><b lang="en" class="lbl">Data</b><b lang="ko" class="lbl">데이터</b></a>
+                    <a href="/learn" data-path="/learn"><b lang="en" class="lbl">Learn</b><b lang="ko" class="lbl">학습</b></a>
+                    <a href="/twin" data-path="/twin"><b lang="en" class="lbl">Twin</b><b lang="ko" class="lbl">트윈</b></a>
+                    <a href="/srf-engine" data-path="/srf-engine"><b lang="en" class="lbl">Engine</b><b lang="ko" class="lbl">엔진</b></a>
+                    <a href="/tools" data-path="/tools"><b lang="en" class="lbl">Tools</b><b lang="ko" class="lbl">도구</b></a>
+                    <a href="/ecosystem" data-path="/ecosystem">Ecosystem</a>
                 </div>
                 <div class="actions">
                     <div class="dev">
@@ -159,7 +160,7 @@ export default (w: Window) => {
         // 현재 경로에 해당하는 메뉴 강조 (하위 경로 포함)
         // trigger 'connectedDone': 첫 로드 때 메뉴 렌더(@onConnectedBody) 이후에 현재 경로를 재생
         @subscribeSwcAppRouteChange({ trigger: 'connectedDone' })
-        @updateClass('.links span')
+        @updateClass('.links a')
         highlightNav(route: RouterEventType) {
             this.centerActiveNav();
             return { active: (el: HTMLElement) => !!el.dataset.path && (route.path === el.dataset.path || route.path.startsWith(el.dataset.path + '/')) };
@@ -168,7 +169,7 @@ export default (w: Window) => {
         // 좁은 화면에서 메뉴가 가로 스크롤이면, 지금 메뉴가 보이게 가운데로 (스크롤 영역 안에서만 움직인다). 언어를 바꾸면 라벨 폭이 달라져 다시 맞춘다
         centerActiveNav() {
             const go = () => {
-                const links = this.querySelector('.links') as HTMLElement | null, on = this.querySelector('.links span.active') as HTMLElement | null;
+                const links = this.querySelector('.links') as HTMLElement | null, on = this.querySelector('.links a.active') as HTMLElement | null;
                 if (links && on && links.scrollWidth > links.clientWidth) links.scrollTo({ left: links.scrollLeft + on.getBoundingClientRect().left - links.getBoundingClientRect().left - (links.clientWidth - on.offsetWidth) / 2 });
             };
             setTimeout(go, 80);
@@ -229,11 +230,9 @@ export default (w: Window) => {
         }
 
         @emitCustomEvent('navigate', { attributeName: 'on-emit-navigate' })
-        @eventClickDelegate('.links span, .logo-container')
-        onNavClick(e: any) {
-            const target = e.target.closest('[data-path]');
-            const path = target?.dataset?.path || '/';
-            return { path };
+        @eventClickDelegate('[data-path]')
+        onNavClick(e: MouseEvent) {
+            return { path: linkPath(e) };
         }
     }
     return tagName;

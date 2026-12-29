@@ -6,6 +6,7 @@ import { MOTION_META, repoUrl } from '@/data/repos';
 import { FILMS } from '@/data/films';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 
 // 움직임: 팔 (MoveIt, srf-manipulation) 과 주행 (Navigation, srf-nav) 을 한 페이지에. 영상마다 한 줄, 숫자는 하나 (사용자 2026-12-27).
 // 숫자는 srf-examples tests/manipulator · tests/swarm 의 README (2026-12-27). 영상은 tools/film/bench_film.cpp · drive_film.cpp, 3 배속.
@@ -52,7 +53,7 @@ export default (w: Window) => {
         film('openarm-phone', ['A phone in each hand, over Wi-Fi. The arms stop before they touch the body.', '양손에 한 대씩, Wi-Fi로. 몸에 닿기 전에 팔이 섭니다.']),
         film('motion-policies', ['A trained policy takes over while the arm keeps running.', '팔을 멈추지 않고, 배운 정책으로 바꿔 끼웁니다.'], change('6.8', '2.7', ['how far the fingertip ends from the target', '손끝이 목표에서 벗어난 거리'])),
         '<section class="light"><h2>' + t('It learns its own body by moving.', '움직여 보고, 제 몸을 알아냅니다.') + '</h2><p class="grey">' + t('Weight, friction, motor delay: all worked out from one recording.', '무게, 마찰, 모터의 늦음까지. 녹화 하나에서 찾아냅니다.') + '</p>' + change('1.12', '0.11', ['between the arm and its twin, best of three arms', '팔과 트윈의 손끝 차이. 세 팔 가운데 가장 잘 된 것']),
-        '<div class="cta" style="margin-top: 44px"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/manipulator" target="_blank" rel="noopener">' + t('All the numbers', '잰 값 모두 보기') + '</a><span class="btn" data-path="/package/srf-manipulation">srf-manipulation</span></div></section>',
+        '<div class="cta" style="margin-top: 44px"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/manipulator" target="_blank" rel="noopener">' + t('All the numbers', '잰 값 모두 보기') + '</a><a class="btn" href="/package/srf-manipulation" data-path="/package/srf-manipulation">srf-manipulation</a></div></section>',
 
         '<section class="part" id="drive"><p>Navigation</p><h2>' + t('Driving', '주행') + '</h2></section>',
         film('motion-drive', ['No map to start with. It builds one on the way.', '처음엔 지도도 없습니다. 가면서 그립니다.']),
@@ -66,11 +67,11 @@ export default (w: Window) => {
         film('swarm-show', ['Give it words, a photo or a drawing. It works out who flies where.', '글자든 사진이든 그림이든. 누가 어디로 갈지는 알아서 정합니다.']),
         film('swarm-command', ['Drag to select, drag to line up. Drop in a logo and it goes up.', '끌어서 고르고, 끌어서 줄 세우고, 로고를 넣으면 그대로 뜹니다.']),
         film('swarm-failover', ['Every drone holds the plan, so it keeps flying while it moves to the other leader.', '드론마다 계획을 갖고 있어, 다른 리더에게 옮겨 가는 동안에도 계속 납니다.'], big('10', ['s', '초'], ['how long they carry on with no leader at all. After that, they stop together', '리더 없이도 이어 가는 시간. 넘으면 다 같이 섭니다'])),
-        '<section class="black" style="padding-top: 0"><div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/swarm" target="_blank" rel="noopener">' + t('Run it yourself', '직접 돌려 보기') + '</a><span class="btn" data-path="/package/srf-drone-swarm">srf-drone-swarm</span></div></section>',
+        '<section class="black" style="padding-top: 0"><div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/swarm" target="_blank" rel="noopener">' + t('Run it yourself', '직접 돌려 보기') + '</a><a class="btn" href="/package/srf-drone-swarm" data-path="/package/srf-drone-swarm">srf-drone-swarm</a></div></section>',
 
         '<footer class="light"><h2>' + t('Try the arm yourself.', '팔을 직접 움직여 보세요.') + '</h2><p class="grey">' + t('Press “look around”, then send it somewhere.', '“둘러보기”를 누르고, 갈 곳을 보내면 됩니다.') + '</p>',
-        '<div class="run">' + withCopy('<pre>' + RUN + '</pre>', 'terminal', 'cp-dark') + '</div>',
-        '<div class="cta"><span class="btn primary" data-path="/demo">' + t('Drive one in the browser', '브라우저에서 몰아 보기') + '</span><span class="btn" data-path="/package/srf-nav">srf-nav</span></div></footer>',
+        '<div class="run">' + withCopy('<pre>' + hl(RUN) + '</pre>', 'terminal', 'cp-dark') + '</div>',
+        '<div class="cta"><a class="btn primary" href="/demo" data-path="/demo">' + t('Drive one in the browser', '브라우저에서 몰아 보기') + '</a><a class="btn" href="/package/srf-nav" data-path="/package/srf-nav">srf-nav</a></div></footer>',
       ].join('');
     }
   }

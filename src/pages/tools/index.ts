@@ -5,6 +5,7 @@ import { PageStyle } from '@/styles/PageStyle';
 import { TOOLS_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { COPY_BTN, copyFrom, withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 import { OUT_AGRAPH, OUT_AINFO, OUT_ALIST, OUT_ARUN, OUT_BAG_INFO, OUT_ECHO, OUT_HZ, OUT_LIST, OUT_PARAM, OUT_RELAY, OUT_TINFO } from './captures';
 
 // 도구 소개: 시뮬레이터 · 뷰어(web/Qt/터미널) · srf 명령 · 녹화(srf::bag).
@@ -13,7 +14,7 @@ import { OUT_AGRAPH, OUT_AINFO, OUT_ALIST, OUT_ARUN, OUT_BAG_INFO, OUT_ECHO, OUT
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
-const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + esc(s) + '</code></pre>', 'terminal');
+const cmd = (s: string, lang = 'bash') => withCopy('<pre class="cmd"><code>' + hl(s, lang) + '</code></pre>', lang === 'cpp' ? 'C++' : 'terminal');
 
 
 // srf 명령 — 버튼을 누르면 실제 출력이 터미널에 찍힌다
@@ -121,19 +122,19 @@ export default (w: Window) => {
         li('If the power goes, only about the last second is lost. The rest still opens.', '전원이 끊겨도 마지막 1초쯤만 잃습니다. 나머지는 그대로 열립니다.'),
         li('To record inside the robot process (nothing is lost when WiFi drops), add the <code>srf::bag::Recorder</code> extension to your <code>srf_engine::App</code>.', '로봇 프로세스 안에서 기록하려면(WiFi 가 끊겨도 잃지 않게) <code>srf_engine::App</code> 에 <code>srf::bag::Recorder</code> 확장을 붙입니다.'),
         '</ul>',
-        '<div class="links"><span data-path="/package/srf"><i class="fa-solid fa-book-open"></i>srf</span><span data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</span><a href="' + repoUrl('srf') + '/blob/main/docs/bag.md" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>bag.md</a></div></section>',
+        '<div class="links"><a href="/package/srf" data-path="/package/srf"><i class="fa-solid fa-book-open"></i>srf</a><a href="/package/srf-viz" data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</a><a href="' + repoUrl('srf') + '/blob/main/docs/bag.md" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>bag.md</a></div></section>',
         '<section id="bridge"><div class="kicker">ros2-bridge-srf</div>',
         '<h2>' + t('Talk to ROS 2 when you need it.', '필요할 땐 ROS 2 와도.') + '</h2>',
         '<p class="sub">' + t('The engine knows nothing about ROS. The bridge links rclcpp only where you use it, and connects srf topics, services and actions to rviz2, nav2, rosbag2 and the <code>ros2</code> CLI.', '엔진은 ROS 를 모릅니다. 브리지가 쓰는 곳에서만 rclcpp 를 링크해서 srf 의 토픽·서비스·액션을 rviz2, nav2, rosbag2, <code>ros2</code> CLI 에 잇습니다.') + '</p>',
         '<div class="flow"><span class="fbox">' + t('srf robot', 'srf 로봇') + '<small>' + t('no ROS installed', 'ROS 설치 없음') + '</small></span><span class="farr">PeerNetwork<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox hl">srf_ros2_bridge_node<small>App + Ros2Bridge</small></span><span class="farr">DDS<i class="fa-solid fa-arrow-right-long"></i></span><span class="fbox">rviz2 · nav2 · ros2 CLI<small>rosbag2</small></span></div>',
         '<div class="modes">',
         '<div class="mode"><h3>' + t('① Standalone, on the PC', '① PC 에서 따로') + '</h3><p>' + t('The robot stays ROS-free; the bridge attaches over the network like any viewer. One extra hop (~0.1 ms on loopback).', '로봇은 ROS 없이 두고, 브리지가 뷰어처럼 네트워크로 붙습니다. 홉 하나 더(루프백 ~0.1 ms).') + '</p>' + cmd('./build/srf_ros2_bridge_node --server 127.0.0.1:9000 &\nros2 topic list\nros2 topic echo /scan --qos-reliability best_effort') + '</div>',
-        '<div class="mode"><h3>' + t('② Inside the app', '② 앱 안에서') + '</h3><p>' + t('An <code>srf_engine::Extension</code> in the same process — no serialization or TCP, one copy for the conversion.', '같은 프로세스 안의 <code>srf_engine::Extension</code> — 직렬화도 TCP 도 없이 변환에 복사 한 번.') + '</p>' + cmd('srf_engine::App app(create_nodes,\n    srf_engine::extensions(std::make_unique<Ros2Bridge>()));') + '</div>',
+        '<div class="mode"><h3>' + t('② Inside the app', '② 앱 안에서') + '</h3><p>' + t('An <code>srf_engine::Extension</code> in the same process — no serialization or TCP, one copy for the conversion.', '같은 프로세스 안의 <code>srf_engine::Extension</code> — 직렬화도 TCP 도 없이 변환에 복사 한 번.') + '</p>' + cmd('srf_engine::App app(create_nodes,\n    srf_engine::extensions(std::make_unique<Ros2Bridge>()));', 'cpp') + '</div>',
         '</div><ul class="facts">',
         li('Default topics on the ROS side: <code>/scan</code>, <code>/odom</code>, <code>/imu</code>, <code>/joint_states</code>, <code>/map</code>, <code>/tf</code>, <code>/tf_static</code>, <code>/cmd_vel</code>.', 'ROS 쪽 기본 토픽: <code>/scan</code>, <code>/odom</code>, <code>/imu</code>, <code>/joint_states</code>, <code>/map</code>, <code>/tf</code>, <code>/tf_static</code>, <code>/cmd_vel</code>.'),
         li('rviz2\'s <b>2D Goal Pose</b> drives srf navigation (NavigateToPose action bridge, when <code>nav2_msgs</code> is installed).', 'rviz2 의 <b>2D Goal Pose</b> 로 srf 내비게이션을 몹니다(<code>nav2_msgs</code> 가 있으면 NavigateToPose 액션 브리지).'),
         li('Built and tested with ROS 2 Lyrical on Ubuntu 26.04; on macOS use the <code>ros:lyrical</code> Docker image.', 'Ubuntu 26.04 + ROS 2 Lyrical 에서 빌드·테스트. macOS 는 <code>ros:lyrical</code> Docker 이미지로.'),
-        '</ul><div class="links"><span data-path="/package/ros2-bridge-srf"><i class="fa-solid fa-right-left"></i>ros2-bridge-srf</span></div></section>',
+        '</ul><div class="links"><a href="/package/ros2-bridge-srf" data-path="/package/ros2-bridge-srf"><i class="fa-solid fa-right-left"></i>ros2-bridge-srf</a></div></section>',
         '</div>',
       ].join('');
     }
@@ -178,7 +179,7 @@ const STYLE = [
   '.cmd code { background: none; padding: 0; color: inherit; }',
   '.tui { background: #0d1117; color: #c9d1d9; border-radius: 12px; padding: 12px; font-size: 10.5px; line-height: 1.3; }',
   '.links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-weight: 600; font-size: 14px; }',
-  '.links span, .links a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
+  '.links a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
   '.term-wrap { background: #0d1117; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }',
   '.term-bar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px 0 16px; background: #161b22; }',
   '.term-bar span { width: 11px; height: 11px; border-radius: 50%; background: #30363d; }',

@@ -1,7 +1,10 @@
 import { Marked } from 'marked';
 import { markedHighlight } from 'marked-highlight';
 import hljs from 'highlight.js';
+import { registerLanguages } from '@/utils/highlight';
 import { ValidUtils } from '@dooboostore/core-web';
+
+registerLanguages();
 
 // mermaid 원문은 `>`를 살려야 함 (-->, --- 등). & 와 < 만 이스케이프.
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');

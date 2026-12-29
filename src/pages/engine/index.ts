@@ -5,20 +5,15 @@ import { PageStyle } from '@/styles/PageStyle';
 import { ENGINE_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 import { NET_STYLE, netHtml, pluginHtml, securityHtml } from './net';
-import hljs from 'highlight.js/lib/core';
-import cpp from 'highlight.js/lib/languages/cpp';
-import yaml from 'highlight.js/lib/languages/yaml';
-
-hljs.registerLanguage('cpp', cpp);
-hljs.registerLanguage('yaml', yaml);
 
 // srf-engine 소개: 큰 그림(누르면 아래 놀이터의 그 개념으로) + 개념별로 직접 눌러 보는 놀이터 + 실행 모델 · 여러 프로세스 · ROS 2 대응.
 // 내용은 srf-engine docs/README.md (Engine Guide) 기준 — 문서가 바뀌면 같이 고칠 것.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 
 type P = [number, number];
-const code = (lines: string[]) => hljs.highlight(lines.join('\n'), { language: 'cpp' }).value;
+const code = (lines: string[]) => hl(lines.join('\n'), 'cpp');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // SVG 조각 — 라벨은 코드 이름이라 언어와 무관
@@ -343,7 +338,7 @@ const MSG_CODE = code([
 
 // ── 참조: App 설정 파일 (srf-engine include/srf_engine/app_config.hpp · docs/README.md "App settings")
 // 파일마다 상자 하나 — 상자 제목이 파일 경로
-const yml = (lines: string[]) => hljs.highlight(lines.join('\n'), { language: 'yaml' }).value;
+const yml = (lines: string[]) => hl(lines.join('\n'), 'yaml');
 const CFG_FILES: Array<[string, string]> = [
   ['artifacts/pak/configs/app.yaml', yml([
     '# a list of settings files (relative paths start at this file)',
@@ -1266,7 +1261,6 @@ export default (w: Window) => {
         '<div class="ros"><b>ROS 2</b> ' + esc(x.ros) + '</div>' +
         '</div>').join('');
       return [
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, NET_STYLE, PageStyle, '</style>',
         '<div class="wrap">',
         '<div class="kicker">srf-engine</div>',
@@ -1354,7 +1348,7 @@ export default (w: Window) => {
         
         '<h3 id="topic-switch">' + t('A switch for every topic', '토픽마다 있는 스위치') + '</h3>',
         '<p class="sub">' + t('Every topic a node publishes can be turned off while it runs. Nothing goes to subscribers, other Apps or recordings until you turn it back on. If the last speed command was not zero, one zero goes out first, so the robot stops.', '노드가 내는 토픽은 전부 돌아가는 중에 끌 수 있습니다. 끄면 다시 켤 때까지 구독자·다른 App·녹화 어디에도 가지 않습니다. 마지막 속도 명령이 0이 아니었다면 0을 한 번 보내고 꺼지므로 로봇은 섭니다.') + '</p>',
-        withCopy('<pre><code>srf param list controller_server            # enable_cmd_vel, enable_local_plan, enable_rosout …\nsrf param set lds03 enable_scan false       # nothing leaves this node on scan any more</code></pre>', 'terminal'),
+        withCopy('<pre><code>' + hl('srf param list controller_server            # enable_cmd_vel, enable_local_plan, enable_rosout …\nsrf param set lds03 enable_scan false       # nothing leaves this node on scan any more') + '</code></pre>', 'terminal'),
         '<p class="sub" style="margin-top:14px">' + t('The name is <code>enable_&lt;topic&gt;</code>; <code>tf</code> is <code>publish_tf</code>, as in ROS 2. To start with it off, give <code>enable_scan: false</code> in the settings file. The viewers show it as a switch.', '이름은 <code>enable_&lt;토픽&gt;</code> 이고 <code>tf</code> 만 ROS 2 처럼 <code>publish_tf</code> 입니다. 처음부터 꺼 두려면 설정 파일에 <code>enable_scan: false</code> 를 적습니다. 뷰어에는 스위치로 보입니다.') + '</p>',
 
         '<h3 id="app-config">' + t('App settings files', 'App 설정 파일') + '</h3>',

@@ -6,6 +6,7 @@ import { FILMS } from '@/data/films';
 import { LEARN_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 
 // 학습 (srf-gym). 숫자는 srf-examples tests/rl_recycling/ml/rl_nav 의 run 20261224-055335 와 그 정책 셋을 시험 장면 500 개에서 다시 돌린 것 (2026-12-24).
 // 17 일 = 610 번 × 1,024 대 × 24 걸음 × 0.1 초. 다시 배우면 assets/learn 의 영상 · components/Replay.ts 의 숫자 · 여기를 같이 바꾼다.
@@ -91,7 +92,7 @@ const VERSUS: Text[][] = [
   [['In srf today', '지금 srf에서'], ['Driving around boxes', '상자 피해 달리기'], ['Picking up cans, bottles and cartons', '캔·병·종이팩 집기'], ['Finding those on the floor', '바닥에서 그것들 찾기']],
 ];
 const rows = (list: Text[][]) => list.map(([k, ...cells]) => '<tr><th>' + t(k[0], k[1]) + '</th>' + cells.filter(c => c[0]).map((c, _, all) => '<td' + (all.length < cells.length ? ' colspan="' + cells.length + '"' : '') + '>' + t(c[0], c[1]) + '</td>').join('') + '</tr>').join('');
-const cards = (list: Card[]) => '<div class="four">' + list.map(([k, v, code]) => '<div><h3>' + t(k[0], k[1]) + '</h3><p>' + t(v[0], v[1]) + '</p><pre>' + code.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre></div>').join('') + '</div>';
+const cards = (list: Card[]) => '<div class="four">' + list.map(([k, v, code]) => '<div><h3>' + t(k[0], k[1]) + '</h3><p>' + t(v[0], v[1]) + '</p><pre>' + hl(code, 'python') + '</pre></div>').join('') + '</div>';
 const facts = (rows: Array<[Text, Text]>) => '<div class="facts">' + rows.map(([k, v]) => '<div><b>' + t(k[0], k[1]) + '</b><p>' + t(v[0], v[1]) + '</p></div>').join('') + '</div>';
 const STYLE = [
   '.facts { max-width: 1000px; margin: 72px auto 0; text-align: left; } .facts > div { display: grid; grid-template-columns: 260px 1fr; gap: 28px; padding: 22px 0; border-top: 1px solid #424245; } .light .facts > div { border-color: #d2d2d7; } .facts b { font-size: 19px; font-weight: 600; } .facts p { margin: 0; font-size: 19px; line-height: 1.5; color: #a1a1a6; text-wrap: pretty; } .light .facts p { color: #515154; }',
@@ -119,7 +120,7 @@ export default (w: Window) => {
         '<header class="hero"><srf-replay kind="rooms" autoplay></srf-replay>',
         '<h1>' + t('17 days of practice in 66 minutes.', '17일치 연습을 66분 만에.') + '</h1>',
         '<p>' + t('Tuning by hand all night? Let the robot practise instead.', '손으로 튜닝하느라 밤새우셨죠. 이제 로봇이 직접 연습합니다.') + '</p>',
-        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-gym') + '" target="_blank" rel="noopener">' + t('Get srf-gym', 'srf-gym 받기') + '</a><span class="btn" data-path="/twin">' + t('See the twin', '트윈 보기') + '</span></div>',
+        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-gym') + '" target="_blank" rel="noopener">' + t('Get srf-gym', 'srf-gym 받기') + '</a><a class="btn" href="/twin" data-path="/twin">' + t('See the twin', '트윈 보기') + '</a></div>',
         '<small>' + t('4 to 8× speed. One maze, 500 layouts of start, goal and boxes it never trained on.', '4~8배속. 미로는 하나이고, 출발·목표·상자 자리가 다른, 배울 때 보지 못한 배치 500개.') + '</small></header>',
 
         '<section class="light"><h2>' + t('One laptop is enough.', '노트북 한 대면 됩니다.') + '</h2><p class="grey">' + t('Getting lost, bumping and trying again all happen on your own GPU. Nothing real gets broken.', '헤매고, 부딪히고, 다시 해 보는 일은 전부 노트북 안에서. 진짜 로봇은 부서지지 않습니다.') + '</p>',
@@ -153,20 +154,20 @@ export default (w: Window) => {
         '<section class="black" id="imitation"><h2>' + t(FILMS['learn-demos'].title[0], FILMS['learn-demos'].title[1]) + '</h2><p class="grey">' + t('This is imitation learning. Picking up a can is hard to put into points, but easy to show.', '모방 학습입니다. 캔 집기는 점수로 매기기는 어려워도, 보여 주기는 쉽습니다.') + '</p>',
         '<srf-replay kind="learn-demos"></srf-replay>' + facts(SHOW),
         '<p class="plain">' + t('In the film a script that knows where everything is does the showing; these are twelve of its successful picks.', '영상에서 시범을 보이는 것은 물건의 자리를 아는 스크립트이고, 성공한 집기 가운데 열두 개입니다.') + '</p>',
-        '<div class="run">' + withCopy('<pre>' + DEMOS + '</pre>', 'terminal', 'cp-dark') + '</div>',
-        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + VLA + '" target="_blank" rel="noopener">' + t('Make demonstrations', '시범 만들어 보기') + '</a><span class="btn" data-path="/data-studio">' + t('Sort recordings in data-studio', 'data-studio에서 녹화 고르기') + '</span></div></section>',
+        '<div class="run">' + withCopy('<pre>' + hl(DEMOS) + '</pre>', 'terminal', 'cp-dark') + '</div>',
+        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + VLA + '" target="_blank" rel="noopener">' + t('Make demonstrations', '시범 만들어 보기') + '</a><a class="btn" href="/data-studio" data-path="/data-studio">' + t('Sort recordings in data-studio', 'data-studio에서 녹화 고르기') + '</a></div></section>',
 
         '<section class="black" id="report"><h2>' + t('Is it learning? Read the report.', '잘 배우고 있나? 보고서를 보세요.') + '</h2><p class="grey">' + t('While it learns to drive, it takes the same test of 500 layouts again and again, and the report is written anew each time. It is one file you open in a browser.', '달리기를 배우는 동안 같은 시험 500판을 거듭 치르고, 그때마다 보고서가 새로 나옵니다. 브라우저로 여는 파일 하나입니다.') + '</p>',
         '<div class="bars grow">' + STAGES.map(([k, n]) => '<div><span>' + t(k[0], k[1]) + '</span><i><u style="width:' + n / 5 + '%"></u></i><b>' + n + '</b></div>').join('') + '</div><p class="plain">' + t('Arrivals out of 500.', '500판 가운데 도착한 수.') + '</p>' + facts(REPORT),
         '<h2 class="again">' + t('Made to be used every day.', '매일 쓰기 편하게.') + '</h2>',
-        '<div class="run">' + withCopy('<pre>' + GYM_CODE.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>', 'tests/rl_recycling/ml', 'cp-dark') + '</div>' + facts(EASY) + '<p class="plain">' + t('For pictures the same commands work, and stopping, going on and the ONNX check are shared too. What goes into that report is up to the task.', '이미지 학습도 명령이 같고, 이어 배우기와 ONNX 확인도 함께 씁니다. 그쪽 보고서에 무엇을 담을지는 과제가 정합니다.') + '</p></section>',
+        '<div class="run">' + withCopy('<pre>' + hl(GYM_CODE) + '</pre>', 'tests/rl_recycling/ml', 'cp-dark') + '</div>' + facts(EASY) + '<p class="plain">' + t('For pictures the same commands work, and stopping, going on and the ONNX check are shared too. What goes into that report is up to the task.', '이미지 학습도 명령이 같고, 이어 배우기와 ONNX 확인도 함께 씁니다. 그쪽 보고서에 무엇을 담을지는 과제가 정합니다.') + '</p></section>',
 
         '<section class="light"><h2>' + t('Three ways to learn.', '배우는 길은 셋.') + '</h2>',
         '<table><thead><tr><th></th><th>' + t('Reinforcement', '강화학습') + '</th><th>' + t('Imitation', '모방 학습') + '</th><th>' + t('From pictures', '이미지 학습') + '</th></tr></thead><tbody>' + rows(VERSUS) + '</tbody></table></section>',
 
         '<footer class="black"><h2>' + t('Train. Score. Take it out.', '가르치고, 채점하고, 꺼내세요.') + '</h2><p class="grey">' + t('What it learned comes out as one ONNX file that the C++ robot reads.', '배운 것은 ONNX 파일 하나로 나오고, C++ 로봇이 그대로 읽습니다.') + '</p>',
-        '<div class="run">' + withCopy('<pre>' + RUN.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>', 'terminal', 'cp-dark') + '</div>',
-        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + ML + '" target="_blank" rel="noopener">' + t('Set it up', '준비 방법 보기') + '</a><span class="btn" data-path="/package/srf-gym">srf-gym</span></div></footer>',
+        '<div class="run">' + withCopy('<pre>' + hl(RUN) + '</pre>', 'terminal', 'cp-dark') + '</div>',
+        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + ML + '" target="_blank" rel="noopener">' + t('Set it up', '준비 방법 보기') + '</a><a class="btn" href="/package/srf-gym" data-path="/package/srf-gym">srf-gym</a></div></footer>',
 
       ].join('');
     }

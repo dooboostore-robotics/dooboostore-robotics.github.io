@@ -5,6 +5,7 @@ import { SceneStyle } from '@/styles/SceneStyle';
 import { TWIN_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 
 // 트윈 (srf-twin). 숫자는 srf-examples examples/physical-ai-ws 의 README "잰 값" (2026-12-23), 영상은 그 녹화 8 개를 다시 튼 자취로 그린 것 (assets/learn/twin.mp4).
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
@@ -45,7 +46,7 @@ export default (w: Window) => {
         '<header class="hero"><srf-replay kind="twin" autoplay></srf-replay>',
         '<h1>' + t('A simulator that drives like your robot.', '내 로봇처럼 움직이는 시뮬레이터.') + '</h1>',
         '<p>' + t('It worked in simulation and failed on the robot? The simulator was guessing. Now it measures the real thing.', '시뮬에선 됐는데 실물은 안 됐죠. 시뮬레이터가 짐작했기 때문입니다. 이제는 진짜를 재서 맞춥니다.') + '</p>',
-        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-twin') + '" target="_blank" rel="noopener">' + t('Get srf-twin', 'srf-twin 받기') + '</a><span class="btn" data-path="/learn">' + t('See the learning', '학습 보기') + '</span></div>',
+        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-twin') + '" target="_blank" rel="noopener">' + t('Get srf-twin', 'srf-twin 받기') + '</a><a class="btn" href="/learn" data-path="/learn">' + t('See the learning', '학습 보기') + '</a></div>',
         '<small>' + t('Above: the same commands, replayed at 3.6× speed. A second simulator with hidden physics plays the real robot.', '위 영상: 같은 명령을 다시 튼 자취, 3.6배속. 진짜 역할은 물리값을 숨긴 두 번째 시뮬레이터가 맡았습니다.') + '</small></header>',
 
         // 이 페이지의 뼈대 = 트윈의 목적: real-to-sim (몸 · 움직임 · 방을 재서 시뮬로) → sim-to-real (거기서 시험하고 가르쳐 실물로)
@@ -70,16 +71,16 @@ export default (w: Window) => {
         '<section class="light">' + '<div class="kick">' + t('Sim to real · Try it first', 'Sim-to-Real · 먼저 해 보기') + '</div>' + '<h2>' + t('Save it. Open it. Drive in it.', '저장하고, 불러와서, 달립니다.') + '</h2><p class="grey">' + t('The measured room and the measured robot are saved as files. One command opens both in the simulator. Try things there first, as often as you like, before the real robot moves.', '잰 방과 잰 로봇이 파일로 남습니다. 명령 하나로 둘 다 시뮬레이터에서 열립니다. 실물을 움직이기 전에, 거기서 몇 번이든 먼저 해 보세요.') + '</p>',
         '<srf-replay kind="twin-load"></srf-replay>',
         '<table><tbody><tr><td><code>world/world.yaml</code></td><td>' + t('The room: what cameras see, and what the robot bumps into', '방: 카메라에 보이는 모습과 로봇이 부딪히는 벽') + '</td></tr><tr><td><code>robot.urdf</code></td><td>' + t('The robot: where wheels, camera and lidar really sit', '로봇: 바퀴, 카메라, 라이다의 실제 자리') + '</td></tr><tr><td><code>guide.yaml</code></td><td>' + t('Every measured value, with how sure it is', '잰 값 전부와, 얼마나 확실한지') + '</td></tr></tbody></table>',
-        '<div class="run">' + withCopy('<pre>' + ROOM_RUN + '</pre>', 'terminal', 'cp-dark') + '</div>',
+        '<div class="run">' + withCopy('<pre>' + hl(ROOM_RUN) + '</pre>', 'terminal', 'cp-dark') + '</div>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/twin" target="_blank" rel="noopener">' + t('Read the steps', '단계 읽어 보기') + '</a></div></section>',
 
         '<section class="black">' + '<div class="kick">' + t('Sim to real · Teach it', 'Sim-to-Real · 가르치기') + '</div>' + '<h2>' + t('Train around what was measured.', '잰 값을 중심으로 가르칩니다.') + '</h2><p class="grey">' + t('Guess the ranges, and the robot learns for a robot that does not exist. Give training the measured values, and it practises on robots close to yours: each value, plus or minus twice its uncertainty.', '범위를 짐작으로 정하면 세상에 없는 로봇으로 배우게 됩니다. 잰 값을 넘기면 내 로봇과 닮은 로봇들로 연습합니다. 잰 값마다 불확실한 정도의 두 배까지 흔들면서요.') + '</p>',
-        '<div class="run">' + withCopy('<pre>' + TRAIN + '</pre>', 'robot_cfg.py', 'cp-dark') + '</div>',
-        '<div class="cta"><span class="btn primary" data-path="/learn">' + t('See the learning', '학습 보기') + '</span></div></section>',
+        '<div class="run">' + withCopy('<pre>' + hl(TRAIN, 'python') + '</pre>', 'robot_cfg.py', 'cp-dark') + '</div>',
+        '<div class="cta"><a class="btn primary" href="/learn" data-path="/learn">' + t('See the learning', '학습 보기') + '</a></div></section>',
 
         '<footer class="light"><h2>' + t('See the gap for yourself.', '얼마나 닮았는지, 눈으로.') + '</h2><p class="grey">' + t('Drive the robot in the left window. The twin follows on the right and shows how far off it is, before and after calibration.', '왼쪽 창의 로봇을 몰면 오른쪽 트윈이 따라 합니다. 맞추기 전과 후에 얼마나 다른지 숫자로 보여 줍니다.') + '</p>',
-        '<div class="run">' + withCopy('<pre>' + RUN + '</pre>', 'terminal', 'cp-dark') + '</div>',
-        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/examples/physical-ai-ws" target="_blank" rel="noopener">' + t('Set it up', '준비 방법 보기') + '</a><span class="btn" data-path="/package/srf-twin">srf-twin</span></div></footer>',
+        '<div class="run">' + withCopy('<pre>' + hl(RUN) + '</pre>', 'terminal', 'cp-dark') + '</div>',
+        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/examples/physical-ai-ws" target="_blank" rel="noopener">' + t('Set it up', '준비 방법 보기') + '</a><a class="btn" href="/package/srf-twin" data-path="/package/srf-twin">srf-twin</a></div></footer>',
       ].join('');
     }
   }

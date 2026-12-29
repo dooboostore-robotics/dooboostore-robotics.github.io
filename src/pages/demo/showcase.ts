@@ -1,5 +1,6 @@
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 
 // 3D 지도 · 카메라 SLAM · 3D 내비게이션 · 여러 대 조종: 데모 페이지 아래에 붙는 소개 (예전에는 /tools 에 있었다).
 // 그림과 터미널 출력은 recycling-ws · multi-control-ws 시뮬레이터에 붙어서 실제로 받은 것 (assets/tools/).
@@ -7,7 +8,7 @@ import { withCopy } from '@/utils/copy';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
-const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + esc(s) + '</code></pre>', 'terminal');
+const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + hl(s) + '</code></pre>', 'terminal');
 
 type Shot = { id: string; label: [string, string]; img?: string | [string, string]; html?: string; alt: string };
 
@@ -50,7 +51,7 @@ export const showcaseHtml = (): string => {
             li('<b>Ground robots and drones.</b> The same nodes map a room from a TurtleBot and a town from a drone.', '<b>바닥 로봇도, 드론도.</b> 같은 노드가 TurtleBot 으로 방을, 드론으로 마을을 지도로 만듭니다.') +
             li('<b>Checked against the truth.</b> <code>sim.sh</code> drives each robot, saves and reloads the map and navigates on it. In the TurtleBot run here the map said 0.314 m and 72.5°; the simulator said 0.323 m and 72.1°.', '<b>정답과 맞춰 봅니다.</b> <code>sim.sh</code> 가 로봇마다 몰고, 지도를 저장했다 다시 불러오고, 그 위에서 주행합니다. 여기 TurtleBot 주행에서 지도는 0.314 m · 72.5°, 시뮬레이터 정답은 0.323 m · 72.1° 였습니다.') +
             '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh              # TurtleBot\n./run-simulator-vizweb.sh --robot drone-lidar\nSIM_ROBOT=drone ./sim.sh               # auto check') +
-            '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-map"><i class="fa-solid fa-book-open"></i>srf-map</span></div></div></div></section>' +
+            '<div class="links"><a href="/package/srf-cartographer" data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</a><a href="/package/srf-map" data-path="/package/srf-map"><i class="fa-solid fa-book-open"></i>srf-map</a></div></div></div></section>' +
 
             '<section id="pcslam"><div class="kicker">srf-cartographer · scan · points</div>' +
             '<h2>' + t('No lidar: one depth camera is enough.', '라이다 없이: 깊이 카메라 하나면 됩니다.') + '</h2>' +
@@ -60,7 +61,7 @@ export const showcaseHtml = (): string => {
             li('<b>3D from the same sensor.</b> srf-cartographer stacks the point cloud that localizes the robot into the 3D map too, with no extra node. A 2D lidar sees one line at its own height.', '<b>3D 는 같은 센서로.</b> srf-cartographer 가 위치를 잡는 그 point cloud 를 3D 지도로도 쌓습니다. 노드가 더 필요 없습니다. 2D 라이다는 자기 높이의 한 줄만 봅니다.') +
             li('<b>Measured against the truth.</b> <code>slam_trial</code> drives the simulator, records the pose next to the true one and lays the map over the real room.', '<b>정답과 맞춰 잽니다.</b> <code>slam_trial</code> 이 시뮬레이터를 몰며 자세를 진실값 옆에 적고, 지도를 실제 방에 겹쳐 봅니다.') +
             '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh --robot turtlebot-camera') +
-            '<div class="links"><span data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>' +
+            '<div class="links"><a href="/package/srf-cartographer" data-path="/package/srf-cartographer"><i class="fa-solid fa-book-open"></i>srf-cartographer</a><a href="/package/srf-examples" data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</a></div></div></div></section>' +
 
             '<section id="nav3d"><div class="kicker">srf-nav · srf-localization</div>' +
             '<h2>' + t('Navigation in 3D: plan and fly at height.', '3D 내비게이션: 높이까지 계획하고 날아갑니다.') + '</h2>' +
@@ -71,7 +72,7 @@ export const showcaseHtml = (): string => {
             li('<b>Localization in 3D.</b> The cartographer fixes x, y and heading against the map; the EKF adds height and vertical speed. In the drone run here it held its altitude within 8 cm while flying, and reached a goal 0.5 m lower within 6 cm.', '<b>3D 위치 추정.</b> cartographer 가 지도에 맞춰 x · y · 방향을 바로잡고, EKF 가 높이와 위아래 속도를 더합니다. 여기 드론 주행에서 나는 동안 고도를 8 cm 안으로 지켰고, 0.5 m 낮은 목표에 6 cm 안으로 도착했습니다.') +
             li('<b>The viewer speaks 3D.</b> Voxel costmaps and paths drawn at their height, a 3D goal tool (drag a goal, Shift-drag its height), drone teleop and the robot\'s x y z.', '<b>뷰어도 3D 로.</b> 복셀 costmap 과 경로를 그 높이에 그리고, 3D 목표 도구(목표를 끌어 놓고 Shift+끌기로 높이), 드론 teleop, 로봇 x y z 표시가 있습니다.') +
             '</ul>' + cmd('cd srf-examples/tests/points-map-surface\n./run-simulator-vizweb.sh --robot drone-lidar\n# viewer: Navigation tab → 이동, click a goal') +
-            '<div class="links"><span data-path="/package/srf-nav"><i class="fa-solid fa-book-open"></i>srf-nav</span><span data-path="/package/srf-localization"><i class="fa-solid fa-book-open"></i>srf-localization</span><span data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</span></div></div></div></section>';
+            '<div class="links"><a href="/package/srf-nav" data-path="/package/srf-nav"><i class="fa-solid fa-book-open"></i>srf-nav</a><a href="/package/srf-localization" data-path="/package/srf-localization"><i class="fa-solid fa-book-open"></i>srf-localization</a><a href="/package/srf-viz" data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</a></div></div></div></section>';
         })(),
 
         '<section id="multi"><div class="kicker">multi-control-ws · srf-engine · srf-viz</div>',
@@ -88,7 +89,7 @@ export const showcaseHtml = (): string => {
         li('<b>The hub does not relay.</b> With <code>relay = false</code> the viewer passes topics neither between robots nor their subscriptions, so one robot\'s command never feeds another.', '<b>허브는 중계하지 않습니다.</b> <code>relay = false</code> 면 뷰어가 로봇 사이로 토픽도 구독도 넘기지 않아서, 한 로봇의 명령이 다른 로봇으로 새지 않습니다.'),
         li('<b>Same topic, two robots.</b> The gateway keys frames by app, so two robots\' <code>diagnostics</code> or <code>tf</code> never overwrite each other; Diagnostics groups them by robot, and one stop button halts every connected robot.', '<b>같은 토픽, 로봇 둘.</b> 게이트웨이가 프레임을 앱별로 구분해서 두 로봇의 <code>diagnostics</code> · <code>tf</code> 가 서로 덮어쓰지 않습니다. Diagnostics 는 로봇별로 묶이고, 정지 버튼 하나가 붙은 모든 로봇을 세웁니다.'),
         '</ul>' + cmd('cd srf-examples/examples/multi-control-ws\n./run-viz-web.sh            # real robots connect here\n./run-simulators.sh        # or two simulated ones\n./run-mission.sh           # four simulated robots in the arena: Fleet → plan, start') +
-        '<div class="links"><span data-path="/package/srf-engine"><i class="fa-solid fa-book-open"></i>srf-engine</span><span data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</span><span data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</span></div></div></div></section>',
+        '<div class="links"><a href="/package/srf-engine" data-path="/package/srf-engine"><i class="fa-solid fa-book-open"></i>srf-engine</a><a href="/package/srf-viz" data-path="/package/srf-viz"><i class="fa-solid fa-display"></i>srf-viz</a><a href="/package/srf-examples" data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>srf-examples</a></div></div></div></section>',
   ].join('');
 };
 
@@ -112,6 +113,6 @@ export const SHOWCASE_STYLE = [
   '.sc .cmd { background: var(--code-bg); padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.sc .cmd code { background: none; padding: 0; color: inherit; }',
   '.sc .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-weight: 600; font-size: 14px; }',
-  '.sc .links span, .sc .links a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
+  '.sc .links a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
   '@media (max-width: 1000px) { .sc .vgrid ul { grid-template-columns: 1fr; } .sc section { padding-top: 88px; } }',
 ].join('\n');

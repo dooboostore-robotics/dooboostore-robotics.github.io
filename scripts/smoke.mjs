@@ -48,6 +48,10 @@ for (const r of new Set([...baked('/').matchAll(/data-path="([^"]+)/g)].map(m =>
   else if (r !== '/' && home.includes(films(r)[0])) failures.push(`/ — ${r} opens with the film ${films(r)[0]} that home already shows`);
 }
 
+// 0) 사이트맵의 페이지마다 다른 페이지에서 가는 진짜 링크가 있다 (검색 로봇은 <a href> 만 따라간다)
+const linked = new Set(routes.flatMap(r => [...baked(r).matchAll(/<a [^>]*href="(\/[^"#]*)"/g)].map(m => m[1])));
+for (const r of routes) if (!linked.has(r)) failures.push(`${r} — no <a href> leads here`);
+
 // 0) 구운 HTML 이 가리키는 그림 · 영상이 모두 있는지 — loading="lazy" 라 화면에 들어와야 부르는 것은 아래의 404 검사에 걸리지 않는다
 for (const f of readdirSync(DIST, { recursive: true }).filter(f => f.endsWith('.html')))
   for (const u of new Set([...readFileSync(path.join(DIST, f), 'utf8').matchAll(/(?:src|poster|href)="(\/assets\/[^"?#]+)/g)].map(m => m[1])))
@@ -58,6 +62,8 @@ for (const r of routes) await step(`visit ${r}`, async () => {
   await page.goto(origin + r); await page.waitForTimeout(1500);
   const blank = await page.evaluate(() => [...document.querySelectorAll('*')].filter(e => /^app-.*-page$/.test(e.localName) && !e.offsetHeight).map(e => e.localName)); // pageFactories 에 안 넣은 페이지는 빈 채로 뜬다
   if (blank.length) throw new Error(`empty page: ${blank}`);
+  const plain = await page.locator('.cp pre:not(:has(span))').evaluateAll(l => l.filter(e => !e.closest('.readme-content')).map(e => e.textContent.trim().slice(0, 40))); // utils/highlight 의 hl 을 안 쓴 코드 블록
+  if (plain.length) throw new Error(`code without colours: ${plain}`);
 });
 
 // 2) 언어 전환 + 헤더 이동 + 페이지 안 링크
@@ -65,11 +71,15 @@ await step('lang + nav', async () => {
   await page.goto(origin + '/'); await page.waitForTimeout(1500);
   await page.locator('app-header #lang-btn').click(); await page.locator('app-header .lang-opt[data-lang="ko"]').click();
   if (await page.locator('app-header .lang-current').innerText() !== 'KO') throw new Error('language button did not switch to KO');
-  await page.locator('app-header .links span[data-path="/ecosystem"]').click(); await page.waitForTimeout(1000);
+  await page.evaluate(() => { window.sameDocument = true; }); // <a href> 여도 문서를 새로 부르지 않고 옮긴다 (SPA)
+  await page.locator('app-header .links a[data-path="/ecosystem"]').click(); await page.waitForTimeout(1000);
   if (!(await page.locator('app-ecosystem-page .repo').count())) throw new Error('ecosystem cards missing after header nav');
   await page.locator('app-header .logo-container').click(); await page.waitForTimeout(1000);
   await page.locator('app-home-page .btn[data-path="/ecosystem"]').first().click(); await page.waitForTimeout(1000);
   if (!(await page.locator('app-ecosystem-page').count())) throw new Error('home CTA did not open the ecosystem');
+  await page.locator('srf-next .btn').click(); await page.waitForTimeout(1000);
+  if (!page.url().endsWith('/start')) throw new Error('next-step link did not open /start');
+  if (!(await page.evaluate(() => window.sameDocument))) throw new Error('a link reloaded the whole page');
 });
 
 // 스크롤: 링크로 들어가면 맨 위 (router.go), 브라우저 뒤로 · 앞으로면 그 페이지에서 보던 자리 (router 의 scrollRestoration — README 가 늦게 와도)

@@ -4,24 +4,17 @@ import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
 import { FILMS } from '@/data/films';
 import { SIMULATOR_META, repoUrl } from '@/data/repos';
-import hljs from 'highlight.js/lib/core';
-import cpp from 'highlight.js/lib/languages/cpp';
-import bash from 'highlight.js/lib/languages/bash';
-import yaml from 'highlight.js/lib/languages/yaml';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 import { FLOW_STYLE, a, col, flow, grid, n } from '@/pages/engine/net';
 
 // srf-simulator 소개 페이지. 숫자와 이름은 libs/srf-simulator (include/, README, data/) 에서 센 것.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 
-hljs.registerLanguage('cpp', cpp);
-hljs.registerLanguage('bash', bash);
-hljs.registerLanguage('yaml', yaml);
-
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
-const code = (s: string, title: string) => { const lang = title === 'C++' ? 'cpp' : title.endsWith('.yaml') ? 'yaml' : 'bash'; return withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hljs.highlight(s, { language: lang }).value + '</code></pre>', title); };
+const code = (s: string, title: string) => { const lang = title === 'C++' ? 'cpp' : title.endsWith('.yaml') ? 'yaml' : 'bash'; return withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hl(s, lang) + '</code></pre>', title); };
 
 type Shot = { id: string; label: [string, string]; img: string; alt: string };
 const SHOTS: Shot[] = [
@@ -185,7 +178,6 @@ export default (w: Window) => {
         ['150', 'objects', '가지 물건'], ['134', 'textures', '장의 텍스처'], ['13', 'worlds', '개의 월드'],
       ];
       return [
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, FLOW_STYLE, PageStyle, '</style>',
         '<srf-replay kind="srf-simulator" autoplay wide></srf-replay><div class="wrap">',
         '<h1>' + t('A world to run the real robot in.', '진짜 로봇 코드를 돌리는 작은 세상.') + '</h1>',
@@ -251,7 +243,7 @@ export default (w: Window) => {
         li('<b>A fleet mission runs on it</b>: four TurtleBots in an acrylic arena, a shared map pushed to each as it connects, and a dispatcher giving orders — the same screens you would use on four real robots.', '<b>관제 미션도 그대로 돕니다</b>: 아크릴 경기장의 TurtleBot 네 대, 붙을 때 공유 지도를 넣어 주고 배차가 주문을 나눠 줍니다 — 실제 로봇 넷에 쓸 화면 그대로.'),
         li('Each App keeps its files in its own folder, <code>&lt;artifacts&gt;/&lt;App name&gt;/</code> — its maps among them.', 'App 마다 자기 폴더 <code>&lt;artifacts&gt;/&lt;App 이름&gt;/</code> 에 파일을 둡니다 — 지도도 거기 있습니다.'),
         '</ul></div>',
-        '<div class="links"><span data-path="/demo"><i class="fa-solid fa-robot"></i>' + t('Several robots, one viewer', '여러 대 조종') + '</span></div></section>',
+        '<div class="links"><a href="/demo" data-path="/demo"><i class="fa-solid fa-robot"></i>' + t('Several robots, one viewer', '여러 대 조종') + '</a></div></section>',
 
         '<section id="config"><div class="kicker">YAML · URDF</div>',
         '<h2>' + t('Write it down. It appears.', '글로 적으면, 생깁니다.') + '</h2>',
@@ -349,9 +341,9 @@ export default (w: Window) => {
 
         '<section><h2>' + t('Open it and drive.', '열고, 바로 몰아 보세요.') + '</h2>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-simulator') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-simulator</a>' +
-        '<span class="btn" data-path="/package/srf-simulator"><i class="fa-solid fa-book-open"></i>README</span>' +
-        '<span class="btn" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run it', '돌려 보기') + '</span>' +
-        '<span class="btn" data-path="/demo"><i class="fa-solid fa-gamepad"></i>' + t('Try it in the browser', '브라우저에서 해 보기') + '</span></div></section>',
+        '<a class="btn" href="/package/srf-simulator" data-path="/package/srf-simulator"><i class="fa-solid fa-book-open"></i>README</a>' +
+        '<a class="btn" href="/start" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run it', '돌려 보기') + '</a>' +
+        '<a class="btn" href="/demo" data-path="/demo"><i class="fa-solid fa-gamepad"></i>' + t('Try it in the browser', '브라우저에서 해 보기') + '</a></div></section>',
         '</div>',
       ].join('');
     }
@@ -416,7 +408,7 @@ const STYLE = [
   '.cmd { background: var(--code-bg); padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.cmd code, .cmd code.hljs { background: none; padding: 0; color: inherit; font-size: inherit; }',
   '.links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-weight: 600; font-size: 14px; }',
-  '.links > span { color: var(--accent-text); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }',
+  '.links > a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
   '.cta { display: flex; flex-wrap: wrap; gap: 10px; }',
   '.btn { padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }',
   '.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',

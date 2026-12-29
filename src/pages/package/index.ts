@@ -39,7 +39,7 @@ export default (w: Window) => {
 
     @innerHtml('.header-actions', { root: 'shadow' })
     renderHeader() {
-      return `<div class="back-btn" id="go-back"><i class="fa-solid fa-arrow-left"></i> ${t('Back to Ecosystem', '생태계로 돌아가기')}</div>`;
+      return `<a class="back-btn" id="go-back" href="/ecosystem" data-path="/ecosystem"><i class="fa-solid fa-arrow-left"></i> ${t('Back to Ecosystem', '생태계로 돌아가기')}</a>`;
     }
 
     @innerHtml('.summary', { root: 'shadow' })
@@ -85,10 +85,6 @@ export default (w: Window) => {
       }
     }
 
-    @eventClickDelegate('#go-back')
-    @swcAppRouteGo
-    onBack() { return '/ecosystem'; }
-
     @onConnectedBodyShadow
     render() {
       return `
@@ -97,7 +93,7 @@ export default (w: Window) => {
         :host { display: block; background: var(--bg); min-height: 100vh; color: var(--text); font-family: 'Pretendard', sans-serif; }
         .container { max-width: 1000px; margin: 0 auto; padding: 60px 40px; word-break: keep-all; }
         .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; min-height: 40px; }
-        .back-btn { display: inline-flex; align-items: center; color: var(--muted); font-weight: 700; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; gap: 8px; }
+        .back-btn { text-decoration: none; display: inline-flex; align-items: center; color: var(--muted); font-weight: 700; cursor: pointer; transition: color .15s, border-color .15s, background-color .15s; gap: 8px; }
         .back-btn:hover { color: var(--accent-text); transform: translateX(-6px); }
         .summary { margin-bottom: 28px; }
         .pkg-name { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-strong); margin-bottom: 14px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 12px; overflow-wrap: anywhere; }

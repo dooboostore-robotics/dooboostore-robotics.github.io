@@ -1,7 +1,8 @@
-import { elementDefine, eventClickDelegate, matchedElement, onConnectedBodyShadow, swcAppRouteGo } from '@dooboostore/simple-web-component';
+import { elementDefine, eventClickDelegate, onConnectedBodyShadow, swcAppRouteGo } from '@dooboostore/simple-web-component';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { SceneStyle } from '@/styles/SceneStyle';
 import { t } from '@/utils/lang';
+import { linkPath } from '@/utils/link';
 
 // 페이지 맨 아래에서 다음 메뉴로 잇는 한 줄과 버튼. 버튼은 "다음" 대신 거기서 할 일을 비유로 말한다.
 // 차례는 AppHeader 의 메뉴와 같게 둔다: [지금 페이지, 다음 페이지, 잇는 말, 버튼]
@@ -18,7 +19,7 @@ const STEPS: Array<[string, string, [string, string], [string, string]]> = [
   ['/tools', '/ecosystem', ['Now for your own robot.', '이제 내 로봇을 만들 차례입니다.'], ['Browse the parts shop', '부품 가게 둘러보기']],
   ['/ecosystem', '/start', ['Got your parts?', '부품을 다 골랐다면.'], ['Turn the key', '시동 걸기']],
 ];
-const STYLE = 'section { padding: 88px 20px 104px; border-top: 1px solid #2c2c2e; } p { margin: 0 0 20px; color: #a1a1a6; } button.btn { font-family: inherit; height: 52px; padding: 0 28px; gap: 12px; border-radius: 26px; font-size: 19px; font-weight: 600; } .btn i { font-size: 15px; transition: transform .2s; } .btn:hover i { transform: translateX(4px); } button:focus-visible { outline: 3px solid #f5f5f7; outline-offset: 3px; } @media (max-width: 820px) { section { padding: 64px 20px 72px; } }';
+const STYLE = 'section { padding: 88px 20px 104px; border-top: 1px solid #2c2c2e; } p { margin: 0 0 20px; color: #a1a1a6; } .btn { font-family: inherit; height: 52px; padding: 0 28px; gap: 12px; border-radius: 26px; font-size: 19px; font-weight: 600; } .btn i { font-size: 15px; transition: transform .2s; } .btn:hover i { transform: translateX(4px); } a:focus-visible { outline: 3px solid #f5f5f7; outline-offset: 3px; } @media (max-width: 820px) { section { padding: 64px 20px 72px; } }';
 
 export default (w: Window) => {
   const tagName = 'srf-next';
@@ -28,7 +29,7 @@ export default (w: Window) => {
   class NextStep extends w.HTMLElement {
     @eventClickDelegate('[data-path]')
     @swcAppRouteGo
-    onNavigate(@matchedElement el: HTMLElement) { return el.dataset.path; }
+    onNavigate(e: MouseEvent) { return linkPath(e); }
 
     @onConnectedBodyShadow
     render() {
@@ -36,7 +37,7 @@ export default (w: Window) => {
       if (!step) return '';
       const [, to, line, label] = step;
       return '<style>' + GlobalStyle + SceneStyle + STYLE + '</style><section><p>' + t(line[0], line[1]) + '</p>' +
-        '<button class="btn primary" data-path="' + to + '">' + t(label[0], label[1]) + '<i class="fa-solid fa-arrow-right"></i></button></section>';
+        '<a class="btn primary" href="' + to + '" data-path="' + to + '">' + t(label[0], label[1]) + '<i class="fa-solid fa-arrow-right"></i></a></section>';
     }
   }
 

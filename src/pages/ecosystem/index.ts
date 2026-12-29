@@ -8,12 +8,12 @@ import { LIBS, WORRIES_STYLE, worriesHtml } from '@/data/worries';
 
 // 카드마다 사이트 안 패키지 페이지(/package/<id>, README)로 간다. 공개 전 저장소는 "곧 공개"
 const card = (r: Repo) => `
-  <div class="repo${r.public ? ' public' : ''}${r.shot ? ' wide' : ''}" data-path="/package/${r.id}">${r.shot ? `<img class="shot" src="${r.shot}" alt="${r.id} screenshot" loading="lazy"><div class="txt">` : ''}
+  <a class="repo${r.public ? ' public' : ''}${r.shot ? ' wide' : ''}" href="/package/${r.id}" data-path="/package/${r.id}">${r.shot ? `<img class="shot" src="${r.shot}" alt="${r.id} screenshot" loading="lazy"><div class="txt">` : ''}
     <div class="head"><i class="fa-solid ${r.icon}"></i><span class="name">${r.id}</span>
       ${r.public ? `<span class="badge on">${t('Public', '공개')}</span>` : `<span class="badge">${t('Coming soon', '곧 공개')}</span>`}</div>
     <p>${t(r.en, r.ko)}</p>
     <div class="go"><i class="fa-solid fa-book-open"></i> ${t('Read the docs', '문서 보기')} <i class="fa-solid fa-arrow-right"></i></div>
-  ${r.shot ? '</div>' : ''}</div>`;
+  ${r.shot ? '</div>' : ''}</a>`;
 
 export default (w: Window) => {
   const tagName = 'app-ecosystem-page';

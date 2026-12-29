@@ -1,7 +1,9 @@
 // 사이트 전체가 쓰는 저장소 정보의 단일 출처.
 // 홈 카드, 생태계 페이지, 페이지 메타(title/description/og), SSG 경로 목록, sitemap 이 모두 여기서 나온다.
+import { FILMS } from './films';
 
 export const SITE_URL = 'https://dooboostore-robotics.github.io';
+export const SITE_IMAGE = '/assets/lib/robots.jpg'; // 링크를 나눌 때 뜨는 그림. 페이지의 것은 PageMeta.image
 export const SITE_NAME = 'dooboostore-robotics';
 export const ORG_URL = 'https://github.com/dooboostore-robotics';
 export const SITE_REPO_URL = `${ORG_URL}/dooboostore-robotics.github.io`;
@@ -175,7 +177,7 @@ export const repoUrl = (id: string) => `${ORG_URL}/${id}`;
 // README 안 상대 링크·이미지를 바꿀 기준 (utils/markdown)
 export const repoBase = (id: string) => ({ blob: `${ORG_URL}/${id}/blob/main`, raw: `https://raw.githubusercontent.com/${ORG_URL.replace('https://github.com/', '')}/${id}/main` });
 
-export type PageMeta = { path: string; title: string; description: string };
+export type PageMeta = { path: string; title: string; description: string; image?: string };
 
 export const HOME_META: PageMeta = {
   path: '/',
@@ -191,6 +193,7 @@ export const ENGINE_META: PageMeta = {
 
 export const START_META: PageMeta = {
   path: '/start',
+  image: '/assets/lib/start.jpg',
   title: 'Quick start — a robot moving in the simulator in four steps',
   description: 'Clone srf-examples, build the recycling robot and run it in the simulator with the web viewer; then start a robot project of your own with srf-engine.',
 };
@@ -203,36 +206,42 @@ export const TOOLS_META: PageMeta = {
 
 export const SIMULATOR_META: PageMeta = {
   path: '/simulator',
+  image: '/assets/lib/srf-simulator.jpg',
   title: 'srf-simulator — a MuJoCo world for the real robot stack: several robots, plugins, 147 objects, an editor',
   description: 'srf-simulator runs the same robot stack as the real robot in a MuJoCo world: several robots at once (one App each), hardware as plugins, robots by maker, 147 ready-made objects and an editor to build worlds by mouse — furniture, cans, cartons, bins, acrylic walls.',
 };
 
 export const VIZ_META: PageMeta = {
   path: '/viz',
+  image: '/assets/lib/srf-viz.jpg',
   title: 'srf-viz — three viewers for one robot or many: browser, desktop and terminal',
   description: 'srf-viz attaches to a robot or the simulator over the network and draws only what the robot publishes: a web viewer with 2D and 3D maps, costmaps, goals and diagnostics, a Qt desktop viewer, and a terminal viewer. Every panel is a plugin of the library that owns the data.',
 };
 
 export const DATA_STUDIO_META: PageMeta = {
   path: '/data-studio',
+  image: '/assets/lib/data-studio.jpg',
   title: 'data-studio — a model drafts the boxes, you review them, the robot learns from them',
   description: 'data-studio is a local web app for robot learning data. It cuts recordings into imitation-learning episodes and labels pictures: Grounding DINO, YOLO, an HTTP detector or SAM2 draft the boxes, a person corrects them, and reviewed images are exported as a train / val / test dataset split by step. Any robot, any camera.',
 };
 
 export const LEARN_META: PageMeta = {
   path: '/learn',
+  image: '/assets/lib/learn-pictures.jpg',
   title: 'Learn — 17 days of robot practice in 66 minutes, on a laptop',
   description: 'srf-gym trains robot policies in the simulator: 1,024 robots practise at once on one laptop GPU, are scored on layouts they have never seen, and what they learned comes out as one ONNX file for the C++ robot.',
 };
 
 export const TWIN_META: PageMeta = {
   path: '/twin',
+  image: '/assets/lib/twin-meter.jpg',
   title: 'Twin — a simulator that drives like your robot',
   description: 'Real-to-sim and sim-to-real for robots: srf-twin records two motions of a robot, finds its weights, friction and motor habits, and makes a simulated copy that moves like it. twin-meter turns a room the robot drove through into a simulator world. Measured so far with a second simulator in the role of the real robot.',
 };
 
 export const MOTION_META: PageMeta = {
   path: '/motion',
+  image: '/assets/lib/openarm.jpg',
   title: 'Motion — say where, it finds the way',
   description: 'Arm planning with MoveIt names and Nav2-style driving in plain C++: the arm looks around, builds a 3D map and goes around what is in the way; the robot maps a room while it drives through it. Planners, controllers and trained policies can be swapped while it runs. And 48 simulated drones flown by one person, with a spare leader when one dies.',
 };
@@ -251,11 +260,12 @@ export const ECOSYSTEM_META: PageMeta = {
 
 // 패키지 상세 — SSG 때 <head>에 그대로 박힌다 (README 첫 줄 설명은 en)
 export const repoMeta = (id: string): PageMeta => {
-  const r = findRepo(id);
+  const en = (findRepo(id)?.en ?? `Documentation for ${id}.`).replace(/<[^>]+>/g, '');
   return {
     path: `/package/${id}`,
     title: `${id} — dooboostore-robotics`,
-    description: (r?.en ?? `Documentation for ${id}.`).replace(/<[^>]+>/g, ''),
+    description: en.length <= 220 ? en : en.match(/^.{60,220}[.!?](?=\s)/)?.[0] ?? en.slice(0, 200).replace(/\s+\S*$/, '…'), // 검색 결과는 이보다 길면 자른다
+    image: FILMS[id] && `/assets/lib/${id}.jpg`,
   };
 };
 

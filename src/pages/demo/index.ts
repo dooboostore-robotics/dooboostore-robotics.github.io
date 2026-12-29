@@ -36,7 +36,7 @@ export default (w: Window) => {
         '</ul></div>',
         '<div><h2 class="st">' + t('Nothing to install', '설치 없이, 브라우저에서') + '</h2>',
         '<p class="note">' + t('This page does what srf does, in a few hundred lines of JavaScript. A robot does the same with srf-cartographer, srf-nav and the web viewer, against the MuJoCo simulator or a TurtleBot3.', 'srf 가 하는 일을 몇백 줄의 JavaScript 로 옮긴 페이지입니다. 로봇은 같은 일을 srf-cartographer, srf-nav, 웹 뷰어로 하고, MuJoCo 시뮬레이터나 TurtleBot3 위에서 돕니다.') + '</p>',
-        '<div class="next"><span class="btn primary" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run the real one', '진짜로 돌려 보기') + '</span><span class="btn" data-path="/viz"><i class="fa-solid fa-display"></i>' + t('Viewers', '뷰어') + '</span></div>',
+        '<div class="next"><a class="btn primary" href="/start" data-path="/start"><i class="fa-solid fa-rocket"></i>' + t('Run the real one', '진짜로 돌려 보기') + '</a><a class="btn" href="/viz" data-path="/viz"><i class="fa-solid fa-display"></i>' + t('Viewers', '뷰어') + '</a></div>',
         '</div></div>',
         '<div class="sc">' + showcaseHtml() + '</div>',
         '</div>',

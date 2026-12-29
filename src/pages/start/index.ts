@@ -1,19 +1,16 @@
 import { basePage } from '@/pages/BasePage';
 import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
-import hljs from 'highlight.js/lib/core';
-import bash from 'highlight.js/lib/languages/bash';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
 import { START_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { ROAD, WORRIES_STYLE, worriesHtml } from '@/data/worries';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 import { FILMS } from '@/data/films';
 
 // 퀵스타트: 명령은 srf-examples README 의 Getting started / Start your own robot project 와 같게 둔다 — 그쪽이 바뀌면 같이.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
-hljs.registerLanguage('bash', bash);
-const hl = (s: string) => hljs.highlight(s, { language: 'bash' }).value;
 const li = (en: string, ko: string) => '<li><i class="fa-solid fa-check"></i>' + t(en, ko) + '</li>';
 const file = (head: string, body: string) => withCopy('<pre><code class="hljs language-bash">' + hl(body) + '</code></pre>', head, 'cp-dark file');
 
@@ -67,7 +64,6 @@ export default (w: Window) => {
     @onConnectedBodyShadow
     render() {
       return [
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<srf-replay kind="start" autoplay wide></srf-replay><div class="wrap">',
         '<h1>' + t('A robot moving on your screen, in four steps.', '화면 속 로봇이 움직이기까지, 네 단계.') + '</h1>',
@@ -83,10 +79,10 @@ export default (w: Window) => {
         STEPS.map((s, i) => '<div class="step"><div class="no">' + (i + 1) + '</div><div><h2>' + t(s.title[0], s.title[1]) + '</h2><p>' + t(s.note[0], s.note[1]) + '</p>' + file(s.head, s.code) + (s.see ? '<p class="small">' + t(s.see[0], s.see[1]) + '</p>' : '') + '</div></div>').join(''),
 
         '<div class="done"><h3>' + t('It runs. Now look inside.', '돌아갑니다. 이제 안을 들여다볼 차례.') + '</h3><div class="next">',
-        '<span class="btn primary" data-path="/srf-engine"><i class="fa-solid fa-gears"></i>' + t('How the engine works', '엔진이 도는 방식') + '</span>',
-        '<span class="btn" data-path="/viz"><i class="fa-solid fa-display"></i>' + t('Viewers', '뷰어') + '</span>',
-        '<span class="btn" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('srf command, recording', 'srf 명령 · 녹화') + '</span>',
-        '<span class="btn" data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>' + t('srf-examples README', 'srf-examples README') + '</span>',
+        '<a class="btn primary" href="/srf-engine" data-path="/srf-engine"><i class="fa-solid fa-gears"></i>' + t('How the engine works', '엔진이 도는 방식') + '</a>',
+        '<a class="btn" href="/viz" data-path="/viz"><i class="fa-solid fa-display"></i>' + t('Viewers', '뷰어') + '</a>',
+        '<a class="btn" href="/tools" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('srf command, recording', 'srf 명령 · 녹화') + '</a>',
+        '<a class="btn" href="/package/srf-examples" data-path="/package/srf-examples"><i class="fa-solid fa-robot"></i>' + t('srf-examples README', 'srf-examples README') + '</a>',
         '</div></div>',
 
         '<section><div class="starter"><div>',

@@ -6,6 +6,7 @@ import { ALL_REPOS, HOME_META, repoUrl } from '@/data/repos';
 import { FILMS } from '@/data/films';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 
 // 메인: 지도가 자라는 영상 → 페이지마다 가장 센 장면 하나: 큰 장면 여섯 (드론 떼 · 시뮬레이터 · 트윈 · 학습 · 움직임 · 뷰어) → 타일 둘 → ROS 없이 → 설치 네 줄.
 // 눌러서 들어간 페이지의 첫 화면과 같은 영상 · 그림을 쓰지 않는다 (scripts/smoke.mjs 가 본다). 네모로 붙여 놓은 느낌이 나지 않게, 바탕이 검은 영상은 그대로 띄우고, 아닌 것은 휴대폰에서는 화면 끝까지, PC 에서는 가운데에 두고 양옆이 바탕으로 사라지게 한다. 데모는 데모 페이지에만 있다.
@@ -57,22 +58,22 @@ export default (w: Window) => {
         '<video src="/assets/home/map.mp4" poster="/assets/home/map.jpg" muted loop playsinline' + (still ? ' controls' : ' autoplay') + ' aria-label="A TurtleBot drives around a room and the 3D map fills in"></video>',
         '<h1>' + t('Still wiring your robot together?', '로봇 하나 움직이려고 아직도 밤새세요?') + '</h1>',
         '<p>' + t('Maps, driving and arms, already built. Runs on your laptop, without ROS.', '지도, 주행, 팔까지 다 만들어 둔 로봇 소프트웨어. ROS 없이, 노트북에서 바로.') + '</p>',
-        '<div class="cta"><span class="btn primary" data-path="/start">' + t('Run it today', '오늘 돌려 보기') + '</span><a class="btn" href="' + repoUrl('srf') + '" target="_blank" rel="noopener">GitHub</a></div>',
+        '<div class="cta"><a class="btn primary" href="/start" data-path="/start">' + t('Run it today', '오늘 돌려 보기') + '</a><a class="btn" href="' + repoUrl('srf') + '" target="_blank" rel="noopener">GitHub</a></div>',
         '</header>',
 
-        SCENES.map(([kind, title, line, go, path]) => '<section class="scene"><h2>' + t(title[0], title[1]) + '</h2><p>' + t(line[0], line[1]) + '</p><div class="cta"><span class="btn primary" data-path="' + path + '">' + t(go[0], go[1]) + '</span></div><srf-replay kind="' + kind + '"></srf-replay></section>').join(''),
+        SCENES.map(([kind, title, line, go, path]) => '<section class="scene"><h2>' + t(title[0], title[1]) + '</h2><p>' + t(line[0], line[1]) + '</p><div class="cta"><a class="btn primary" href="' + path + '" data-path="' + path + '">' + t(go[0], go[1]) + '</a></div><srf-replay kind="' + kind + '"></srf-replay></section>').join(''),
 
-        '<div class="tiles">' + TILES.map(([kind, title, line, go, path]) => '<section style="background:' + (BACK[kind] ?? '#000') + '"><h3>' + t(title[0], title[1]) + '</h3><p>' + t(line[0], line[1]) + '</p><div class="cta"><span class="btn" data-path="' + path + '">' + t(go[0], go[1]) + '</span></div>' + '<srf-replay kind="' + kind + '"></srf-replay>' + '</section>').join('') + '</div>',
+        '<div class="tiles">' + TILES.map(([kind, title, line, go, path]) => '<section style="background:' + (BACK[kind] ?? '#000') + '"><h3>' + t(title[0], title[1]) + '</h3><p>' + t(line[0], line[1]) + '</p><div class="cta"><a class="btn" href="' + path + '" data-path="' + path + '">' + t(go[0], go[1]) + '</a></div>' + '<srf-replay kind="' + kind + '"></srf-replay>' + '</section>').join('') + '</div>',
 
         '<section class="light"><h2>' + t('Without ROS. And with it.', 'ROS 없이도, ROS와 함께도.') + '</h2><p>' + t('It runs on its own, and talks to the ROS 2 you already have.', '혼자서도 돌고, 쓰던 ROS 2와도 이야기합니다.') + '</p>',
         '<dl><div><dt>' + t('ROS to install', '설치할 ROS') + '</dt><dd>' + t('None', '0개') + '</dd></div>',
         '<div><dt>' + t('Simulator speed, up to', '시뮬레이터 속도, 최대') + '</dt><dd>' + t('200×', '200배') + '</dd></div>',
         '<div><dt>' + t('Open repositories, take what you need', '필요한 것만 골라 쓰는 공개 저장소') + '</dt><dd>' + t(String(REPOS), REPOS + '개') + '</dd></div></dl>',
-        '<div class="cta end"><span class="btn primary" data-path="/srf-engine">' + t('Engine', '엔진 보기') + '</span><span class="btn" data-path="/tools">' + t('ROS 2 bridge', 'ROS 2 브리지') + '</span></div></section>',
+        '<div class="cta end"><a class="btn primary" href="/srf-engine" data-path="/srf-engine">' + t('Engine', '엔진 보기') + '</a><a class="btn" href="/tools" data-path="/tools">' + t('ROS 2 bridge', 'ROS 2 브리지') + '</a></div></section>',
 
         '<footer class="black"><h2>' + t('Four lines.', '네 줄이면 됩니다.') + '</h2><p>' + t('The first build takes a few minutes.', '첫 빌드는 몇 분 걸립니다.') + '</p>',
-        '<div class="run">' + withCopy('<pre>' + RUN + '</pre>', 'terminal', 'cp-dark') + '</div>',
-        '<div class="cta"><span class="btn primary" data-path="/start">' + t('Get started', '시작하기') + '</span><span class="btn" data-path="/ecosystem">' + t('All libraries', '전체 라이브러리') + '</span></div>',
+        '<div class="run">' + withCopy('<pre>' + hl(RUN) + '</pre>', 'terminal', 'cp-dark') + '</div>',
+        '<div class="cta"><a class="btn primary" href="/start" data-path="/start">' + t('Get started', '시작하기') + '</a><a class="btn" href="/ecosystem" data-path="/ecosystem">' + t('All libraries', '전체 라이브러리') + '</a></div>',
         '</footer>',
       ].join('');
     }

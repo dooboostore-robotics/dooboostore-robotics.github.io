@@ -20,12 +20,12 @@ export const ROAD: Worry[] = [
   { name: ['“Now put it on the robot.”', '“이제 로봇에 넣어야지.”'], text: ['<b>Switch it on, or off.</b> Run the same mission both ways and keep the better one.', '<b>켜고 끄기만 하세요.</b> 같은 미션을 두 번 돌려 보고 나은 쪽을 씁니다.'], path: '/package/srf-examples' },
 ];
 
-export const worriesHtml = (list: Worry[]) => '<ul class="worries">' + list.map(l => '<li data-path="' + l.path + '"><h3>' + t(l.name[0], l.name[1]) + '</h3><p>' + t(l.text[0], l.text[1]) + '</p></li>').join('') + '</ul>';
+export const worriesHtml = (list: Worry[]) => '<ul class="worries">' + list.map(l => '<li><a href="' + l.path + '" data-path="' + l.path + '"><h3>' + t(l.name[0], l.name[1]) + '</h3><p>' + t(l.text[0], l.text[1]) + '</p></a></li>').join('') + '</ul>';
 
 export const WORRIES_STYLE = [
   '.worries { list-style: none; margin: 0; padding: 0; }',
-  '.worries li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 40px; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); cursor: pointer; }',
+  '.worries a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 40px; align-items: baseline; padding: 26px 0; border-top: 1px solid var(--line); cursor: pointer; text-decoration: none; }',
   '.worries h3 { margin: 0; font-size: clamp(21px, 2.1vw, 28px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: var(--text-strong); transition: color .2s; } .worries li:hover h3 { color: var(--accent-text); }',
   '.worries p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted); } .worries p b { color: var(--text-strong); font-weight: 600; }',
-  '@media (max-width: 768px) { .worries li { grid-template-columns: 1fr; padding: 22px 0; } }',
+  '@media (max-width: 768px) { .worries a { grid-template-columns: 1fr; padding: 22px 0; } }',
 ].join('\n');

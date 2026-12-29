@@ -1,4 +1,5 @@
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 import { t } from '@/utils/lang';
 
 // 흐름 그림 조각 (n 상자 · a 화살표 · flow 한 줄 · col 세로 묶음) 은 시뮬레이터 페이지도 쓴다.
@@ -47,7 +48,7 @@ export const netHtml = () => '<section id="network"><div class="kicker">' + t('I
   part(['Just the front lidar', '앞쪽 라이다만 골라 받기'],
     ['Two lidars on one robot, both on <code>scan</code>? Write the App, a colon and the node. The other one never reaches your callback.', '로봇 하나에 라이다가 둘이고 둘 다 <code>scan</code> 으로 보내나요? App 이름 뒤에 콜론과 노드 이름을 적으면 됩니다. 다른 하나는 콜백에 오지 않습니다.'],
     flow(col(n('lidar_front', ['App pak · scan', 'App pak · scan'], 'on'), n('lidar_rear', ['App pak · scan', 'App pak · scan'], 'dim')), a(['pak:lidar_front', 'pak:lidar_front']), n(['your node', '내 노드'], ['gets the front one only', '앞쪽 것만 받음'], 'on')) +
-    '<div class="ky one">' + withCopy('<pre><code>' + PICK_CODE + '</code></pre>', 'terminal') + '</div>',
+    '<div class="ky one">' + withCopy('<pre><code>' + hl(PICK_CODE) + '</code></pre>', 'terminal') + '</div>',
     ['The same text works in <code>subscribe</code>, <code>srf topic echo</code> · <code>hz</code> · <code>relay</code> and <code>srf bag record</code>. Commands still go to a whole App. It guards against mix-ups; it is not a security feature.', '<code>subscribe</code>, <code>srf topic echo</code> · <code>hz</code> · <code>relay</code>, <code>srf bag record</code> 에서 똑같이 씁니다. 명령을 보낼 때는 App 까지만 고릅니다. 헷갈리지 않게 하는 기능이지 보안 기능은 아닙니다.']) +
 
   part(['Point clouds at 10 Hz on a slow link', '느린 회선에서도 점구름 10 Hz'],
@@ -78,7 +79,7 @@ const LAPTOP_YAML = `network:
   secret_key_file: ../secrets/laptop.key
   servers:
     robot: {host: 192.168.0.12, port: 9100, public_key: "mC4v…8Xs=", connect: true}`;
-const yaml = (title: string, body: string) => withCopy('<pre><code>' + body + '</code></pre>', title);
+const file = (title: string, body: string) => withCopy('<pre><code>' + hl(body, title === 'terminal' ? 'bash' : 'yaml') + '</code></pre>', title);
 
 // 근거: srf-engine main 의 docs/peer-network.md 5 절 (규격 17)
 export const securityHtml = () => '<section id="security"><div class="kicker">' + t('Security', '보안') + '</div>' +
@@ -92,7 +93,7 @@ export const securityHtml = () => '<section id="security"><div class="kicker">' 
 
   part(['The secret key never travels', '비밀키는 밖으로 나가지 않습니다'],
     ['Make a key on each machine and swap only the public halves. There is no shared password to leak.', '기계마다 열쇠를 만들고 공개키만 서로 적어 줍니다. 새어 나갈 공용 암호가 없습니다.'],
-    '<div class="ky">' + yaml('terminal', 'srf key new secrets/robot.key     # on the robot, prints its public key\nsrf key new secrets/laptop.key    # on the laptop') + yaml('robot · app.yaml', ROBOT_YAML) + yaml('laptop · app.yaml', LAPTOP_YAML) + '</div>',
+    '<div class="ky">' + file('terminal', 'srf key new secrets/robot.key     # on the robot, prints its public key\nsrf key new secrets/laptop.key    # on the laptop') + file('robot · app.yaml', ROBOT_YAML) + file('laptop · app.yaml', LAPTOP_YAML) + '</div>',
     ['Turn it on for both sides: an App with security on and one with it off do not attach to each other. To shut an App out, delete its line and restart the robot\'s App.', '양쪽 모두 켜야 합니다. 켠 App 과 끈 App 은 서로 붙지 않습니다. 어떤 App 을 내보내려면 그 줄을 지우고 로봇의 App 을 다시 켭니다.']) +
 
   part(['Set it up right', '이렇게 쓰세요'],
@@ -111,7 +112,7 @@ const OWN_CODE = `class StraightPlanner final : public srf_nav::NavPlannerPlugin
 
 srf_nav::PlannerRegistry registry = srf_nav::builtin_planners();
 registry.add("my_app::StraightPlanner", [] { return std::make_unique<my_app::StraightPlanner>(); });
-srf_nav::PlannerServerNode planner(context, global, "planner_server", {}, registry);`.replace(/</g, '&lt;');
+srf_nav::PlannerServerNode planner(context, global, "planner_server", {}, registry);`;
 
 // 근거: srf-engine main 의 docs/plugins.md (2026-12-28). 틀 전체 위에 있는 것은 srf-nav 의 플래너 · 제어기와 srf-manipulation 의 플래너뿐이다
 export const pluginHtml = () => '<section id="plugins"><div class="kicker">' + t('Plugins', '플러그인') + '</div>' +
@@ -120,12 +121,12 @@ export const pluginHtml = () => '<section id="plugins"><div class="kicker">' + t
   part(['One call, and the next goal uses it', '한 번 부르면, 다음 목표부터'],
     ['No rebuild, no restart. The path planner and the controller for driving, and the planner of the arm, all switch the same way.', '다시 빌드하지도, 다시 켜지도 않습니다. 주행의 플래너와 제어기, 팔의 플래너가 모두 같은 방법으로 바뀝니다.'],
     flow(n('set_plugin', ['ThetaStarPlanner', 'ThetaStarPlanner']), a(), col(n('NavfnPlanner', ['finishes what it was doing', '하던 일은 끝까지'], 'dim'), n('ThetaStarPlanner', ['in use from now on', '이제부터 쓰는 것'], 'on'), n(['your own planner', '내가 만든 플래너'], ['waiting in the list', '목록에서 대기'])), a(), n(['next goal', '다음 목표'], ['planned the new way', '새 방법으로 찾은 길'], 'on')) +
-    '<div class="ky one">' + withCopy('<pre><code>' + SWITCH_CODE + '</code></pre>', 'terminal') + '</div>',
+    '<div class="ky one">' + withCopy('<pre><code>' + hl(SWITCH_CODE) + '</code></pre>', 'terminal') + '</div>',
     ['If the new one cannot be prepared, the answer says why and the current one stays. A goal that names its own planner keeps it. The choice is not saved: after a restart the settings decide again. SLAM (srf-cartographer) switches its parts in its own way.', '새 것을 준비하지 못하면 답에 까닭이 오고, 쓰던 것이 그대로 남습니다. 플래너를 직접 적은 목표는 적은 것을 씁니다. 고른 것은 저장되지 않아, 다시 켜면 설정을 따릅니다. SLAM(srf-cartographer) 은 자기 방식으로 바꿉니다.']) +
 
   part(['Yours goes in the same list', '내 알고리즘도 같은 목록에'],
     ['Write one class, add its name, hand the list to the node. The library stays untouched.', '클래스 하나를 쓰고, 이름을 더하고, 목록을 노드에 넘깁니다. 라이브러리는 고치지 않습니다.'],
-    '<div class="ky one">' + withCopy('<pre><code>' + OWN_CODE + '</code></pre>', 'C++') + '</div>',
+    '<div class="ky one">' + withCopy('<pre><code>' + hl(OWN_CODE, 'cpp') + '</code></pre>', 'C++') + '</div>',
     ['The full class is in <a href="https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/plugins.md" target="_blank" rel="noopener">docs/plugins.md</a>, and srf-nav builds and runs it in its tests.', '전체 코드는 <a href="https://github.com/dooboostore-robotics/srf-engine/blob/main/docs/plugins_KO.md" target="_blank" rel="noopener">docs/plugins_KO.md</a> 에 있고, srf-nav 의 테스트에서 빌드해 돌리는 코드입니다.']) +
   '</section>';
 

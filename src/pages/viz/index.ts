@@ -6,6 +6,7 @@ import { PageStyle } from '@/styles/PageStyle';
 import { VIZ_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 import { TUI_APPS, TUI_DIAG, TUI_MAIN } from '../tools/captures';
 
 // srf-viz 소개 페이지: 웹 · Qt · 터미널 뷰어. 그림과 터미널 출력은 simulator 에 붙어서 실제로 받은 것 (assets/tools/, ../tools/captures.ts).
@@ -13,7 +14,7 @@ import { TUI_APPS, TUI_DIAG, TUI_MAIN } from '../tools/captures';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
-const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + esc(s) + '</code></pre>', 'terminal');
+const cmd = (s: string) => withCopy('<pre class="cmd"><code>' + hl(s) + '</code></pre>', 'terminal');
 
 type Shot = { id: string; label: [string, string]; img?: string | [string, string]; html?: string; alt: string };
 
@@ -82,7 +83,7 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
 ];
 
 // srf-viz docs/web.md 의 예 그대로 (그리기 부분은 뺐다)
-const PANEL_JS = esc(`import { row, setLevel } from './util.js';
+const PANEL_JS = hl(`import { row, setLevel } from './util.js';
 
 export function init(host, entry) {
   const volts = row(host.addPanel('Battery'), 'voltage');
@@ -91,7 +92,7 @@ export function init(host, entry) {
     const { voltage } = JSON.parse(msg.data);
     setLevel(volts, \`\${voltage.toFixed(2)} V\`, voltage < 11 ? 'bad' : 'ok');
   }, { kind: 2, qos: 'latched' });
-}`);
+}`, 'javascript');
 
 export default (w: Window) => {
   const tagName = 'app-viz-page';
@@ -131,9 +132,9 @@ export default (w: Window) => {
         '<section id="panel"><h2>' + t('Your own panel, in one file.', '내 패널도, 파일 하나로.') + '</h2><p class="sub">' + t('A battery gauge takes a few lines. Plain JavaScript needs no build. TypeScript works too, and is built into one file that the viewer loads.', '배터리 표시쯤은 몇 줄이면 됩니다. JavaScript 는 빌드 없이 그대로 쓰고, TypeScript 로 써도 파일 하나로 빌드돼 뷰어가 불러옵니다.') + '</p>' + withCopy('<pre class="cmd"><code>' + PANEL_JS + '</code></pre>', 'battery.js') + '<p class="sub small"><a href="' + repoUrl('srf-viz') + '/blob/main/docs/web.md" target="_blank" rel="noopener">' + t('How to write a panel', '패널 만드는 법') + '</a></p></section>',
         '<p class="note">' + t('srf_viz_web on its own shows an empty grid with driving, diagnostics and apps; maps and the robot model are plugins that your project\'s viewer adds.', 'srf_viz_web만 띄우면 빈 격자와 운전·진단·앱만 보입니다. 지도와 로봇 모델은 프로젝트의 뷰어가 플러그인으로 더합니다.') + '</p>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-viz') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>srf-viz</a>' +
-        '<span class="btn" data-path="/package/srf-viz"><i class="fa-solid fa-book-open"></i>README</span>' +
-        '<span class="btn" data-path="/demo"><i class="fa-solid fa-gamepad"></i>' + t('3D maps, SLAM and several robots', '3D 지도 · SLAM · 여러 대 조종') + '</span>' +
-        '<span class="btn" data-path="/simulator"><i class="fa-solid fa-cube"></i>' + t('The simulator', '시뮬레이터') + '</span></div>',
+        '<a class="btn" href="/package/srf-viz" data-path="/package/srf-viz"><i class="fa-solid fa-book-open"></i>README</a>' +
+        '<a class="btn" href="/demo" data-path="/demo"><i class="fa-solid fa-gamepad"></i>' + t('3D maps, SLAM and several robots', '3D 지도 · SLAM · 여러 대 조종') + '</a>' +
+        '<a class="btn" href="/simulator" data-path="/simulator"><i class="fa-solid fa-cube"></i>' + t('The simulator', '시뮬레이터') + '</a></div>',
         '</div>',
       ].join('');
     }
@@ -197,7 +198,7 @@ const STYLE = [
   '.cmd { background: var(--code-bg); padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.cmd code, .cmd code.hljs { background: none; padding: 0; color: inherit; font-size: inherit; }',
   '.links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-weight: 600; font-size: 14px; }',
-  '.links > span { color: var(--accent-text); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }',
+  '.links > a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
   '.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 44px; }',
   '.btn { padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }',
   '.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',

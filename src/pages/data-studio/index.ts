@@ -1,24 +1,19 @@
 import { basePage } from '@/pages/BasePage';
 import { elementDefine, onConnectedBodyShadow } from '@dooboostore/simple-web-component';
-import hljs from 'highlight.js/lib/core';
-import bash from 'highlight.js/lib/languages/bash';
-import json from 'highlight.js/lib/languages/json';
 import { FILMS } from '@/data/films';
 import { GlobalStyle } from '@/styles/GlobalStyle';
 import { PageStyle } from '@/styles/PageStyle';
 import { DATA_STUDIO_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
+import { hl } from '@/utils/highlight';
 
 // data-studio 소개 페이지. 내용은 libs/data-studio (README · docs/ · CHANGELOG) 에서 가져온 것.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
 
-hljs.registerLanguage('bash', bash);
-hljs.registerLanguage('json', json);
-
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const li = (en: string, ko: string) => '<li>' + t(en, ko) + '</li>';
-const code = (s: string, title: string, lang = 'bash') => withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hljs.highlight(s, { language: lang }).value + '</code></pre>', title);
+const code = (s: string, title: string, lang = 'bash') => withCopy('<pre class="cmd"><code class="hljs language-' + lang + '">' + hl(s, lang) + '</code></pre>', title);
 
 const SHOTS = [
   { id: 'boxes', label: ['Boxes on a simulator image', '시뮬레이터 그림 위의 상자'], img: '/assets/tools/data-studio-boxes.jpg', alt: 'oriented boxes drawn on a camera image' },
@@ -72,7 +67,6 @@ export default (w: Window) => {
         ['4', 'drafters', '가지 초안 모델'], ['8 : 1 : 1', 'train : val : test, by step', '학습 : 검증 : 시험, 스텝 단위'], ['MIT', 'license', '라이선스'],
       ];
       return [
-        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">',
         '<style>', GlobalStyle, STYLE, PageStyle, '</style>',
         '<srf-replay kind="data-studio" autoplay wide></srf-replay><div class="wrap">',
         '<h1>' + t(FILMS['data-studio'].title[0], FILMS['data-studio'].title[1]) + '</h1>',
@@ -127,7 +121,7 @@ export default (w: Window) => {
         '<section id="session"><div class="kicker">docs/session-format.md</div>',
         '<h2>' + t('Any robot can feed it.', '어떤 로봇이든 먹일 수 있습니다.') + '</h2>',
         '<p class="sub">' + t('A session is one folder of images from one run — the only contract between a collector (the program that drives the robot and saves images) and data-studio. A plain folder of photos is a valid session.', '세션은 한 번의 수집에서 나온 이미지 폴더 하나입니다. 수집기(로봇을 움직이고 이미지를 저장하는 프로그램)와 data-studio 사이의 유일한 약속이고, 사진이 든 평범한 폴더도 세션입니다.') + '</p>',
-        '<div class="cols"><div>' + code(SESSION_CODE, 'session', 'bash') + '</div><div><ul>',
+        '<div class="cols"><div>' + code(SESSION_CODE, 'session', 'text') + '</div><div><ul>',
         li('Images are <code>.jpg</code> / <code>.png</code>, at <code>&lt;step&gt;/&lt;camera&gt;/</code>, <code>&lt;step&gt;/</code> or directly in the folder. An image\'s key is its path inside the session.', '이미지는 <code>.jpg</code> / <code>.png</code> 이고 <code>&lt;스텝&gt;/&lt;카메라&gt;/</code>, <code>&lt;스텝&gt;/</code>, 또는 폴더 바로 아래에 둡니다. 이미지의 키는 세션 안 경로입니다.'),
         li('Reference collectors live in srf-examples <code>recycling-ws/data-maker</code>: one moves the real robot and saves its wrist camera, the other saves simulator images with free ground truth.', '참고 수집기는 srf-examples <code>recycling-ws/data-maker</code> 에 있습니다: 하나는 실제 로봇을 움직이며 손목 카메라를 저장하고, 다른 하나는 시뮬레이터 이미지와 공짜 정답을 저장합니다.'),
         li('<code>labels.jsonl</code> is written by data-studio (the old copy stays as <code>.bak</code>). A simulator may write it itself with <code>"source": "auto"</code>; the labeler then shows those images as drafts.', '<code>labels.jsonl</code> 은 data-studio 가 씁니다(이전 것은 <code>.bak</code> 으로 남음). 시뮬레이터가 <code>"source": "auto"</code> 로 직접 써 두면 라벨러가 그 이미지를 초안으로 보여 줍니다.'),
@@ -163,9 +157,9 @@ export default (w: Window) => {
         '<section>',
         '<h2>' + t('Boxes and demonstrations, in one tool.', '상자도 시연도, 도구 하나로.') + '</h2>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('data-studio') + '" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>data-studio</a>' +
-        '<span class="btn" data-path="/package/data-studio"><i class="fa-solid fa-book-open"></i>README</span>' +
-        '<span class="btn" data-path="/simulator"><i class="fa-solid fa-cube"></i>' + t('Data from the simulator', '시뮬레이터로 데이터 만들기') + '</span>' +
-        '<span class="btn" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('All tools', '도구 전체') + '</span></div></section>',
+        '<a class="btn" href="/package/data-studio" data-path="/package/data-studio"><i class="fa-solid fa-book-open"></i>README</a>' +
+        '<a class="btn" href="/simulator" data-path="/simulator"><i class="fa-solid fa-cube"></i>' + t('Data from the simulator', '시뮬레이터로 데이터 만들기') + '</a>' +
+        '<a class="btn" href="/tools" data-path="/tools"><i class="fa-solid fa-screwdriver-wrench"></i>' + t('All tools', '도구 전체') + '</a></div></section>',
         '</div>',
       ].join('');
     }
@@ -229,7 +223,7 @@ const STYLE = [
   '.cmd { background: var(--code-bg); padding: 12px 14px; font-size: 12.5px; line-height: 1.6; color: var(--code-text); }',
   '.cmd code, .cmd code.hljs { background: none; padding: 0; color: inherit; font-size: inherit; }',
   '.links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; font-weight: 600; font-size: 14px; }',
-  '.links > span { color: var(--accent-text); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }',
+  '.links > a { color: var(--accent-text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }',
   '.cta { display: flex; flex-wrap: wrap; gap: 10px; }',
   '.btn { padding: 12px 18px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--text-strong); display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }',
   '.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }',
