@@ -7,7 +7,7 @@ import { VIZ_META, repoUrl } from '@/data/repos';
 import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
 import { hl } from '@/utils/highlight';
-import { TUI_APPS, TUI_DIAG, TUI_MAIN } from '../tools/captures';
+import { TUI_APPS, TUI_DIAG, TUI_MAIN, TUI_OPENARM } from '../tools/captures';
 
 // srf-viz 소개 페이지: 웹 · Qt · 터미널 뷰어. 그림과 터미널 출력은 simulator 에 붙어서 실제로 받은 것 (assets/tools/, ../tools/captures.ts).
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
@@ -24,10 +24,10 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
     title: ['Opens on your phone.', '휴대폰에서도 열립니다.'],
     sub: ['Nothing to install. A browser is the whole viewer.', '설치할 것 없이, 브라우저면 됩니다.'],
     shots: [
-      { id: 'web-3d', label: ['3D', '3D'], img: '/assets/viz/web-3d.jpg', alt: 'web viewer, 3D view: two simulated robots with their planned path inside a room mapped in color' },
+      { id: 'web-3d', label: ['3D', '3D'], img: '/assets/viz/web-3d.jpg', alt: 'web viewer, 3D view: a room mapped in color by a simulated robot, and the Navigation panel' },
       { id: 'web-fleet', label: ['Four robots', '로봇 네 대'], img: '/assets/tools/web-3d.jpg', alt: 'web viewer, 3D view: the arena as a colored point cloud with four robots and their names' },
       { id: 'web-2d', label: ['2D map', '2D 지도'], img: '/assets/tools/web-2d.jpg', alt: 'web viewer, 2D map: four simulated TurtleBots with their planned paths in an arena, goals G1 to G4 and the Fleet panel' },
-      { id: 'web-targets', label: ['Targets', '대상 선택'], img: '/assets/tools/web-targets.jpg', alt: 'web viewer, the header target picker: tick the robots that receive commands and star the reference one' },
+      { id: 'web-targets', label: ['Targets', '대상 선택'], img: '/assets/tools/web-targets.jpg', alt: 'web viewer, the header target picker: tick the robots that receive commands and star the reference one; every robot has an E-PAUSE and an E-STOP button, and there is one of each for all' },
       { id: 'web-diag', label: ['Diagnostics', '진단'], img: '/assets/tools/web-diagnostics.jpg', alt: 'web viewer, diagnostics panel listing every node of the reference robot as OK' },
       { id: 'web-apps', label: ['Apps', '앱'], img: '/assets/tools/web-apps.jpg', alt: 'web viewer, Apps tab with a card per app, per-link round-trip time, rates, queue and drops, and target and reference buttons' },
     ],
@@ -69,12 +69,13 @@ const VIEWERS: Array<{ id: string; icon: string; name: [string, string]; title: 
     shots: [
       { id: 'tui-main', label: ['Main', '메인'], html: TUI_MAIN, alt: 'terminal viewer, main screen: app and topic list, a 2D map drawn in braille characters, and the menu' },
       { id: 'tui-diag', label: ['Diagnostics', '진단'], html: TUI_DIAG, alt: 'terminal viewer, diagnostics screen with the status of every node' },
+      { id: 'tui-openarm', label: ['OpenArm', 'OpenArm'], html: TUI_OPENARM, alt: 'terminal viewer, OpenArm screen: angle, load and torque of every joint of both arms, and the buttons to move, stop and let go' },
       { id: 'tui-apps', label: ['Apps', '앱'], html: TUI_APPS, alt: 'terminal viewer, Apps screen with each app\'s links and traffic' },
     ],
     points: [
       ['Apps and topics on the left, the 2D map in the middle, the menu and the targets on the right.', '왼쪽에 앱과 토픽, 가운데에 2D 지도, 오른쪽에 메뉴와 대상.'],
       ['Map, driving, topics, log, diagnostics and Apps are built in. Libraries add navigation, SLAM, TF, markers and devices.', '지도·운전·토픽·로그·진단·Apps가 기본입니다. 내비게이션·SLAM·TF·마커·장치 화면은 각 라이브러리가 더합니다.'],
-      ['One letter opens a screen: g map, h diagnostics, a Apps. ? shows the keys, q quits.', '글자 하나로 화면을 엽니다: g 지도, h 진단, a Apps. ?는 도움말, q는 종료.'],
+      ['Tab goes to the tabs, ← → open the next one. ? shows the keys, q quits.', 'Tab으로 탭 줄에 가고, ← →로 옆 탭을 엽니다. ?는 도움말, q는 종료.'],
       ['In English or Korean, and <code>L</code> switches it while it runs.', '영어와 한국어로 나옵니다. 켜 둔 채 <code>L</code>로 바꿉니다.'],
     ],
     run: './build/tui/srf_viz_tui --server 127.0.0.1:9000',

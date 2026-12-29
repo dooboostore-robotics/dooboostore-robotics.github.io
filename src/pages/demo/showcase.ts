@@ -36,7 +36,7 @@ const MAP3D: Shot[] = [
   { id: 'm3-tb2', label: ['Same run, 2D', '같은 주행, 2D'], img: '/assets/tools/map3d-turtlebot-2d.jpg', alt: 'web viewer 2D tab: the 2D map from the same run' },
   { id: 'm3-drone', label: ['Drone 3D', '드론 3D'], img: '/assets/tools/map3d-drone.jpg', alt: 'web viewer 3D tab: a house and the street built from a drone with a 3D lidar and a camera, flying at 2.4 m' },
   { id: 'm3-simdrone', label: ['Drone in the simulator', '시뮬레이터의 드론'], img: '/assets/tools/sim-drone.jpg', alt: 'simulator truth view: the drone over a small town, its camera color and depth images and the drone teleop buttons' },
-  { id: 'm3-simarm', label: ['Arm robot', '팔 로봇'], img: '/assets/tools/sim-arm.jpg', alt: 'simulator truth view: the TurtleBot3 with an arm in a room, the gripper camera color and depth images and the joint sliders' },
+  { id: 'm3-simarm', label: ['Arm robot', '팔 로봇'], img: '/assets/tools/sim-arm.jpg', alt: 'simulator truth view: the TurtleBot3 with an arm in a room, and the color and depth images of its wrist camera' },
 ];
 export const showcaseHtml = (): string => {
   return [
