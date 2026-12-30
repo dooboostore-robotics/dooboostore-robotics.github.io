@@ -16,8 +16,8 @@
    | 도구 | 하는 일 | 앱 (빌드 폴더) | 타깃 | 바꿀 파일 | 더 줄 것 |
    |---|---|---|---|---|---|
    | `editor_film` | 월드 편집기의 창 | `libs/srf-simulator` | `srf_simulator_editor` | `src/main.cpp` | `-I<srf-simulator>/src` |
-   | `drive_dump` · `fly_dump` | 주행 · 드론을 기록 | `tests/twin` | `simulator` | `simulator/main.cpp` | `-I<tests/twin> --also twin_engine` |
-   | `bench_dump` · `bench_film` · `drive_film` | 팔을 기록 · 기록을 그린다 | `tests/manipulator` | `compare` | `tools/compare.cpp` | `-I<tests/manipulator>` |
+   | `drive_dump` · `fly_dump` | 주행 · 드론을 기록 | `examples/twin` | `simulator` | `simulator/main.cpp` | `-I<examples/twin> --also twin_engine` |
+   | `bench_dump` · `bench_film` · `drive_film` | 팔을 기록 · 기록을 그린다 | `examples/manipulator` | `compare` | `tools/compare.cpp` | `-I<examples/manipulator>` |
 
 2. **훑어본다**: `FILM_EVERY=12` (editor_film) 나 시각 하나로 몇 장만 뽑아 장면을 먼저 눈으로 본다
 3. **뽑는다**: `video` 로 돌리면 raw RGB 가 stdout 으로 나온다. ffmpeg 에 물려 mp4 로, 포스터는 그 영상의 한 장으로
@@ -45,7 +45,7 @@ FILM_SCENE=text $OUT/editor_film 1920 960 1.5 video | ffmpeg -f rawvideo -pix_fm
 `srf-examples` 가 이 저장소 옆에 있어야 한다. 중간 파일은 `data/` 에 쌓이고 git 에는 안 올라간다.
 
 ```bash
-R=$(pwd)/tools/film; X=$(pwd)/../srf-examples; ML=$X/tests/rl_recycling/ml; PH=$X/examples/physical-ai-ws
+R=$(pwd)/tools/film; X=$(pwd)/../srf-examples; ML=$X/examples/rl_recycling/ml; PH=$X/examples/physical-ai-ws
 mkdir -p $R/data
 
 # 1. 로봇 모델 → data/hi.*, lo.*
@@ -76,7 +76,7 @@ node $R/run.cjs twin 1920 1080 /tmp/twin.mp4    # 영상 + 화면 숫자 (twin.c
 뷰어 영상 (진짜 방, `scan`): 저장한 지도 폴더 하나면 된다. 용량은 뽑은 뒤 `ffmpeg -crf 30` 으로 줄였다.
 
 ```bash
-python3 $R/scan.py $X/tests/rgbd-slam/artifacts/maps/walk_1223_1402_v5   # → data/scan.*
+python3 $R/scan.py $X/examples/rgbd-slam/artifacts/maps/walk_1223_1402_v5   # → data/scan.*
 node $R/run.cjs scan 1920 960 /tmp/scan.mp4
 ```
 
@@ -118,7 +118,7 @@ python3 $R/boxes_film.py $R/data/boxes.json 1920 960 video | ffmpeg -f rawvideo 
 여섯 모습 비교 (`srf-point-cloud-reconstruction`): 진짜 미로의 저장된 지도에서 미로만 오려 낸다 (둘레 사무실은 파일에도 안 들어간다) → kind looks. 영상과, 페이지에서 끌어 보는 그림 여섯 장.
 
 ```bash
-A=$X/tests/rgbd-slam/artifacts
+A=$X/examples/rgbd-slam/artifacts
 python3 $R/looks_real.py $A/maps/maze_1223_1245_v1 $A/work-splat/out/real1 $A/work-splat/out/real1/full.ply
 node $R/run.cjs looks 1920 960 /tmp/looks.mp4     # 폰은 900 1080
 node $R/run.cjs looks 1500 1000 - each            # → assets/looks/*.webp
@@ -130,7 +130,7 @@ node $R/run.cjs looks 1500 1000 - each            # → assets/looks/*.webp
 ./editor_film 1920 960 1 video | ffmpeg -f rawvideo -pix_fmt rgb24 -s 1920x960 -r 30 -i - -crf 25 -pix_fmt yuv420p out.mp4   # 폰은 900 1080 1.5, 미리 보기는 FILM_EVERY=12
 ```
 
-방 재기 영상 (`twin-meter`): `tests/twin` 의 twin-meter 를 시뮬레이터에 붙여 돌리며 1초마다 표면을 남기고 (`film/s_NNNN.ply`, 자취 body.log · surfaces.log — 원본에는 없는 기능이라 사본에 넣어 썼다), `measure_film.cpp` 가 그 표면과 원래 방을 시뮬레이터 렌더러로 그린다. 견주는 그림 두 장도 여기서 나온다.
+방 재기 영상 (`twin-meter`): `examples/twin` 의 twin-meter 를 시뮬레이터에 붙여 돌리며 1초마다 표면을 남기고 (`film/s_NNNN.ply`, 자취 body.log · surfaces.log — 원본에는 없는 기능이라 사본에 넣어 썼다), `measure_film.cpp` 가 그 표면과 원래 방을 시뮬레이터 렌더러로 그린다. 견주는 그림 두 장도 여기서 나온다.
 
 ```bash
 ./measure_film <기록 폴더> room.yaml <waffle_pi urdf> 1920 960 video        # 폰은 900 1080
@@ -143,11 +143,11 @@ node $R/run.cjs looks 1500 1000 - each            # → assets/looks/*.webp
 node episodes.cjs 1920 960 1.3333333 | ffmpeg -f mjpeg -r 30 -i - -crf 26 -pix_fmt yuv420p out.mp4   # 폰은 900 1080 1.25
 ```
 
-트윈 페이지의 앞뒤 영상: `calib_film.cpp` (`twin-body`, 로봇을 재는 단계) 와 `load_film.cpp` (`twin-load`, 저장한 월드와 잰 몸을 열어 달리기). tests/twin 의 simulator 와 같은 라이브러리로 묶고 `tests/twin` 을 include 경로에 넣는다. 경로는 모두 절대 경로로 준다.
+트윈 페이지의 앞뒤 영상: `calib_film.cpp` (`twin-body`, 로봇을 재는 단계) 와 `load_film.cpp` (`twin-load`, 저장한 월드와 잰 몸을 열어 달리기). examples/twin 의 simulator 와 같은 라이브러리로 묶고 `examples/twin` 을 include 경로에 넣는다. 경로는 모두 절대 경로로 준다.
 
 ```bash
-./calib_film <tests/twin/configs/app.yaml> <…/worlds/room.yaml> <true.log> 1920 960 video                    # 폰은 900 1080
-./load_film <tests/twin/artifacts/twin-meter/날짜_시각> <…/configs/app.yaml> <body.log> 1920 960 video
+./calib_film <examples/twin/configs/app.yaml> <…/worlds/room.yaml> <true.log> 1920 960 video                    # 폰은 900 1080
+./load_film <examples/twin/artifacts/twin-meter/날짜_시각> <…/configs/app.yaml> <body.log> 1920 960 video
 ```
 
 편집기에서 기울이고 마찰을 바꾸는 영상 (`simulator-tune`): 위의 `editor_film.cpp` 그대로이고 장면만 다르다. `tune_world.yaml` 을 연다. 닿는 둘 가운데 큰 마찰이 쓰이므로 널빤지의 마찰을 처음부터 낮게 둔다.
@@ -173,8 +173,8 @@ python truth_film.py 1920 960 <data1> <data2> … | ffmpeg …                  
 
 움직임 페이지의 영상 (`motion-*`, 모두 3배속): 시뮬레이터는 제 속도로 돌려 기록하고 그릴 때 3배로 감는다 (빨리 돌리면 사진과 팔 자세의 때가 어긋나 지도에 없는 물건이 생긴다).
 
-- 팔 (`motion-arm` · `motion-planners` · `motion-policies`): `bench_dump.cpp` 가 `tests/manipulator` 의 시험대를 돌려 기록하고 `bench_film.cpp` 가 그린다. 그 앱의 `compare` 와 같은 설정으로 묶는다. 물건은 `random.yaml` 의 seed 2, 정책 비교의 목표는 `--seed 2 --targets 8` 의 앞 넷
-- 주행 (`motion-drive` · `motion-routes`): `tests/twin` 의 simulator 를 `--headless --world configs/worlds/room.yaml --port 9471` 로 띄우고 `drive_dump.cpp` 가 붙어 기록한다. 앱의 빌드 폴더가 오래됐으면 새 폴더에 짓는다 (헤더와 어긋나 죽는다)
+- 팔 (`motion-arm` · `motion-planners` · `motion-policies`): `bench_dump.cpp` 가 `examples/manipulator` 의 시험대를 돌려 기록하고 `bench_film.cpp` 가 그린다. 그 앱의 `compare` 와 같은 설정으로 묶는다. 물건은 `random.yaml` 의 seed 2, 정책 비교의 목표는 `--seed 2 --targets 8` 의 앞 넷
+- 주행 (`motion-drive` · `motion-routes`): `examples/twin` 의 simulator 를 `--headless --world configs/worlds/room.yaml --port 9471` 로 띄우고 `drive_dump.cpp` 가 붙어 기록한다. 앱의 빌드 폴더가 오래됐으면 새 폴더에 짓는다 (헤더와 어긋나 죽는다)
 - 드론 (`motion-fly`): `fly_dump.cpp` + `fly_world.yaml`. srf-nav 의 노드를 한 프로그램에서 돌리고, 벽에 닿으면 실패로 끝난다
 - 그리기: `drive_film.cpp drive|planners|fly`. 점을 얹는 것은 `dots.hpp`
 
@@ -185,7 +185,7 @@ python truth_film.py 1920 960 <data1> <data2> … | ffmpeg …                  
 
 시뮬레이터 페이지의 로봇 사진 (`assets/simulator/robot-*.jpg` · `robots.jpg`): `robot_photos.py` 가 로봇마다 월드를 써서 `srf_simulator_world --picture` 로 두 번 찍어 자리를 맞추고, `robot_group.py` 가 단체 사진의 월드를 쓴다 (그 사진은 `tools/world.cpp` 의 그림 크기를 2560x1280 으로 바꾼 사본으로 찍었다). Microduck 의 모양 파일은 비상업용이라 사진을 싣지 않는다.
 
-움직임 페이지의 드론 떼 (`swarm-*`): srf-examples 의 사본에서 `tests/swarm` 을 짓고 (포트는 다른 것과 겹치지 않게) 조장 둘 · `swarm_simulator --headless` · 웹 화면 (8195) 을 띄운 뒤 `swarm_film.cjs` 를 `tests/swarm` 에 두고 찍는다. 그 폴더의 `up.sh` 에 조장 1 을 켜는 함수 `l1` 과 `l1.pid` 가 있어야 한다. 배터리가 닳으니 한 편마다 새로 띄운다. 컴퓨터가 바쁘면 조장이 살아난 뒤 돌아오는 것이 늦어진다: 48/48 로 끝났는지, "Too close" 가 뜨지 않았는지 보고 쓴다.
+움직임 페이지의 드론 떼 (`swarm-*`): srf-examples 의 사본에서 `examples/swarm` 을 짓고 (포트는 다른 것과 겹치지 않게) 조장 둘 · `swarm_simulator --headless` · 웹 화면 (8195) 을 띄운 뒤 `swarm_film.cjs` 를 `examples/swarm` 에 두고 찍는다. 그 폴더의 `up.sh` 에 조장 1 을 켜는 함수 `l1` 과 `l1.pid` 가 있어야 한다. 배터리가 닳으니 한 편마다 새로 띄운다. 컴퓨터가 바쁘면 조장이 살아난 뒤 돌아오는 것이 늦어진다: 48/48 로 끝났는지, "Too close" 가 뜨지 않았는지 보고 쓴다.
 
 ```bash
 ZOOM=-120 SEC=36 node swarm_film.cjs show 1920 960 show && python3 swarm_join.py show 3 swarm-show.mp4              # 폰은 900 1080, ZOOM=-60
@@ -200,7 +200,7 @@ ZOOM=-120 BACK=20 node swarm_film.cjs failover 1920 960 fail && python3 swarm_jo
 node formation_film.cjs http://127.0.0.1:8291/ out && ffmpeg -framerate 30 -start_number <west - 30> -i out/w/%05d.jpg -crf 25 -pix_fmt yuv420p -movflags +faststart snake-formation.mp4   # 폰은 out/m
 ```
 
-움직임 페이지의 OpenArm 양팔 두 편. srf-examples `tests/openarm` 의 시뮬레이터 (`./run-simulator.sh --headless`) 와 웹 화면 (`./run-viz-web.sh`) 을 떠 있는 것과 겹치지 않는 포트로 띄우고, 찍기 전마다 새로 켜서 `./run-move.sh` 로 팔꿈치를 굽힌다 (joint4=1.5, joint1=왼 0.2 · 오른 -0.2). 둘 다 정말로 움직이며 적은 관절 값을 뷰어의 그리는 코드로 한 장씩 그린다.
+움직임 페이지의 OpenArm 양팔 두 편. srf-examples `examples/openarm` 의 시뮬레이터 (`./run-simulator.sh --headless`) 와 웹 화면 (`./run-viz-web.sh`) 을 떠 있는 것과 겹치지 않는 포트로 띄우고, 찍기 전마다 새로 켜서 `./run-move.sh` 로 팔꿈치를 굽힌다 (joint4=1.5, joint1=왼 0.2 · 오른 -0.2). 둘 다 정말로 움직이며 적은 관절 값을 뷰어의 그리는 코드로 한 장씩 그린다.
 
 - `openarm`: `openarm_film.mjs` 가 손끝을 끌고, 계획을 받아, 실행한다.
 - `openarm-phone`: `openarm_phone_film.mjs` 가 폰 두 대의 IMU 를 SensorStream 규약으로 보내 노드 `iphone_imu_arm_teleop` 을 움직인다. 폰의 포트는 `configs/phones.yaml`.

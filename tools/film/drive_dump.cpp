@@ -1,4 +1,4 @@
-// 주행 영상에 쓸 것을 적는다: tests/twin 의 시뮬레이터 (./simulator --headless) 에 네트워크로 붙어 갈 곳을 차례로 보내고, 로봇이 아는 것을 받아 적는다
+// 주행 영상에 쓸 것을 적는다: examples/twin 의 시뮬레이터 (./simulator --headless) 에 네트워크로 붙어 갈 곳을 차례로 보내고, 로봇이 아는 것을 받아 적는다
 //   drive_dump <host:port> <DIR>
 // DIR/log.txt 의 줄: J 시각 x y yaw · S 시각 3D 지도 파일 · C 시각 비용 지도 파일 · P 시각 길의 x y … · G 시각 목표 x y · E 시각 일 · N 계획기 x y … (같은 두 자리를 계획기 넷이)
 #include <chrono>

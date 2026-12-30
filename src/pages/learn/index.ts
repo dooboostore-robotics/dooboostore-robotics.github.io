@@ -8,14 +8,14 @@ import { t } from '@/utils/lang';
 import { withCopy } from '@/utils/copy';
 import { hl } from '@/utils/highlight';
 
-// 학습 (srf-gym). 숫자는 srf-examples tests/rl_recycling/ml/rl_nav 의 run 20261224-055335 와 그 정책 셋을 시험 장면 500 개에서 다시 돌린 것 (2026-12-24).
+// 학습 (srf-gym). 숫자는 srf-examples examples/rl_recycling/ml/rl_nav 의 run 20261224-055335 와 그 정책 셋을 시험 장면 500 개에서 다시 돌린 것 (2026-12-24).
 // 17 일 = 610 번 × 1,024 대 × 24 걸음 × 0.1 초. 다시 배우면 assets/learn 의 영상 · components/Replay.ts 의 숫자 · 여기를 같이 바꾼다.
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
-const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/tests/rl_recycling/ml\n./run-training.sh rl_nav\n./run-evaluate.sh rl_nav <model.pt>\n./run-make-onnx.sh <model.pt> <folder>';
-const ML = '/tree/main/tests/rl_recycling/ml';
+const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/examples/rl_recycling/ml\n./run-training.sh rl_nav\n./run-evaluate.sh rl_nav <model.pt>\n./run-make-onnx.sh <model.pt> <folder>';
+const ML = '/tree/main/examples/rl_recycling/ml';
 const VLA = '/tree/main/examples/recycling-ws/ml/vla';
 const DEMOS = '# recycling-ws\n./ml/vla/setting-venv.sh\nVERSION=v11 VLA_EPISODES=1000 ./ml/vla/make-data.sh\nVERSION=v11 STEPS=20000 BATCH=16 ./ml/vla/train-smolvla.sh\n./run-vla-server.sh smolvla-v11/020000';
-const DETECT = '/tree/main/tests/rl_recycling/ml/object-detect';
+const DETECT = '/tree/main/examples/rl_recycling/ml/object-detect';
 type Text = [string, string];
 
 // 이미지 학습: ml/object-detect/README.md (runs/v1, 2026-12-24) · srf_gym/supervised.py
@@ -160,7 +160,7 @@ export default (w: Window) => {
         '<section class="black" id="report"><h2>' + t('Is it learning? Read the report.', '잘 배우고 있나? 보고서를 보세요.') + '</h2><p class="grey">' + t('While it learns to drive, it takes the same test of 500 layouts again and again, and the report is written anew each time. It is one file you open in a browser.', '달리기를 배우는 동안 같은 시험 500판을 거듭 치르고, 그때마다 보고서가 새로 나옵니다. 브라우저로 여는 파일 하나입니다.') + '</p>',
         '<div class="bars grow">' + STAGES.map(([k, n]) => '<div><span>' + t(k[0], k[1]) + '</span><i><u style="width:' + n / 5 + '%"></u></i><b>' + n + '</b></div>').join('') + '</div><p class="plain">' + t('Arrivals out of 500.', '500판 가운데 도착한 수.') + '</p>' + facts(REPORT),
         '<h2 class="again">' + t('Made to be used every day.', '매일 쓰기 편하게.') + '</h2>',
-        '<div class="run">' + withCopy('<pre>' + hl(GYM_CODE) + '</pre>', 'tests/rl_recycling/ml', 'cp-dark') + '</div>' + facts(EASY) + '<p class="plain">' + t('For pictures the same commands work, and stopping, going on and the ONNX check are shared too. What goes into that report is up to the task.', '이미지 학습도 명령이 같고, 이어 배우기와 ONNX 확인도 함께 씁니다. 그쪽 보고서에 무엇을 담을지는 과제가 정합니다.') + '</p></section>',
+        '<div class="run">' + withCopy('<pre>' + hl(GYM_CODE) + '</pre>', 'examples/rl_recycling/ml', 'cp-dark') + '</div>' + facts(EASY) + '<p class="plain">' + t('For pictures the same commands work, and stopping, going on and the ONNX check are shared too. What goes into that report is up to the task.', '이미지 학습도 명령이 같고, 이어 배우기와 ONNX 확인도 함께 씁니다. 그쪽 보고서에 무엇을 담을지는 과제가 정합니다.') + '</p></section>',
 
         '<section class="light"><h2>' + t('Three ways to learn.', '배우는 길은 셋.') + '</h2>',
         '<table><thead><tr><th></th><th>' + t('Reinforcement', '강화학습') + '</th><th>' + t('Imitation', '모방 학습') + '</th><th>' + t('From pictures', '이미지 학습') + '</th></tr></thead><tbody>' + rows(VERSUS) + '</tbody></table></section>',

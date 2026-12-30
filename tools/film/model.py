@@ -1,5 +1,5 @@
 import os,struct,numpy as np,xml.etree.ElementTree as ET
-H=os.path.dirname(os.path.abspath(__file__)); B=H+'/../../../srf-examples/tests/rl_recycling/engine/description/rl_recycling_description/'
+H=os.path.dirname(os.path.abspath(__file__)); B=H+'/../../../srf-examples/examples/rl_recycling/engine/description/rl_recycling_description/'
 r=ET.parse(B+'urdf/turtlebot3_manipulation.urdf').getroot()
 Q={'joint1':0,'joint2':-1.05,'joint3':.35,'joint4':.70}
 def T(e):

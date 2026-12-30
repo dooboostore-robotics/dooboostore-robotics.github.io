@@ -1,4 +1,4 @@
-// 트윈 영상 뒷부분: twin-meter 가 저장한 것 (artifacts/twin-meter/<날짜_시각>) 을 시뮬레이터가 여는 그대로 열어 (tests/twin/simulator/app.cpp: world.yaml + 잰 몸) 물리로 몬다.
+// 트윈 영상 뒷부분: twin-meter 가 저장한 것 (artifacts/twin-meter/<날짜_시각>) 을 시뮬레이터가 여는 그대로 열어 (examples/twin/simulator/app.cpp: world.yaml + 잰 몸) 물리로 몬다.
 //   load_film <저장한 폴더> <configs/app.yaml> <로봇이 다녔던 자취 body.log> <w> <h> video|<초> > raw.rgb
 // 끝에 바라보는 점은 그 방의 한가운데 (world.yaml 의 hit 상자들). 가는 길은 잴 때 다닌 자취를 뒤따른다 (순수 추종). 카메라는 로봇 뒤에서 따라가다 끝에 솟는다
 #include <algorithm>

@@ -1,5 +1,5 @@
 // 아이폰 두 대로 OpenArm 두 팔을 움직이는 영상: node tools/film/openarm_phone_film.mjs <뷰어 주소> <폭> <높이> <나올 폴더> <왼폰 포트,오른폰 포트> [뽑을 시각 (초),…]
-// srf-examples 의 tests/openarm 이 시뮬레이터로 떠 있어야 한다. 만드는 법: README.md
+// srf-examples 의 examples/openarm 이 시뮬레이터로 떠 있어야 한다. 만드는 법: README.md
 // 1) 폰 두 대의 IMU 를 SensorStream 규약으로 보내고 노드 iphone_imu_arm_teleop 을 켠다. 팔 · 목표 · 폰의 방향을 적는다. 2) 뷰어의 그리는 코드 (ArmScene.ts · ArmWays.ts) 로 그 기록을 한 장씩 그린다. 폰의 그림만 여기서 그린다
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 
 const [, , url, W, H, out, ports, only] = process.argv, FPS = 30, DPR = 2;
 const examples = process.env.SRF_EXAMPLES ?? new URL('../../../srf-examples/', import.meta.url).pathname;
-const front = examples.replace(/\/?$/, '/') + 'tests/openarm/viz/web/front/';
+const front = examples.replace(/\/?$/, '/') + 'examples/openarm/viz/web/front/';
 const { build } = createRequire(front)('esbuild');
 mkdirSync(out, { recursive: true });
 

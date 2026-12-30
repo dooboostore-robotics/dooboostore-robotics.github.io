@@ -1,5 +1,5 @@
 // OpenArm 양팔의 손끝을 끌고, 갈 길을 보고, 보내는 영상: node tools/film/openarm_film.mjs <뷰어 주소> <폭> <높이> <나올 폴더> [뽑을 시각 (초),…]
-// srf-examples 의 tests/openarm 이 시뮬레이터로 떠 있어야 한다. 만드는 법: README.md
+// srf-examples 의 examples/openarm 이 시뮬레이터로 떠 있어야 한다. 만드는 법: README.md
 // 1) 뷰어의 그리는 코드 (arm_view.ts) 에서 정말로 끌고, 계획받고, 실행한다. 그동안의 joint_states 와 계획을 적는다. 2) 같은 코드로 그 기록을 한 장씩 그린다: 화면이 느려도 끊기지 않는다
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 
 const [, , url, W, H, out, only] = process.argv, tall = +H > +W, FPS = 30, DPR = 3;
 const examples = process.env.SRF_EXAMPLES ?? new URL('../../../srf-examples/', import.meta.url).pathname;
-const front = examples.replace(/\/?$/, '/') + 'tests/openarm/viz/web/front/';
+const front = examples.replace(/\/?$/, '/') + 'examples/openarm/viz/web/front/';
 const { build } = createRequire(front)('esbuild');
 mkdirSync(out, { recursive: true });
 

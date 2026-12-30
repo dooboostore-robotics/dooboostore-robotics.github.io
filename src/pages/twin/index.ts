@@ -9,8 +9,8 @@ import { hl } from '@/utils/highlight';
 
 // 트윈 (srf-twin). 숫자는 srf-examples examples/physical-ai-ws 의 README "잰 값" (2026-12-23), 영상은 그 녹화 8 개를 다시 튼 자취로 그린 것 (assets/learn/twin.mp4).
 // 이 파일은 템플릿 리터럴 없이 문자열 연결로 쓴다.
-// 방 재기 숫자는 tests/twin 의 twin-meter 를 시뮬레이터에 붙여 돌린 기록 하나 (2026-12-26, tools/film/measure_film.cpp)
-const ROOM_RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/tests/twin\n# measure\n./run-simulator-twin-meter.sh\n# drive in it\n./run-simulator.sh --measured last';
+// 방 재기 숫자는 examples/twin 의 twin-meter 를 시뮬레이터에 붙여 돌린 기록 하나 (2026-12-26, tools/film/measure_film.cpp)
+const ROOM_RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/examples/twin\n# measure\n./run-simulator-twin-meter.sh\n# drive in it\n./run-simulator.sh --measured last';
 const RUN = 'git clone --recursive https://github.com/dooboostore-robotics/srf-examples.git\ncd srf-examples/examples/physical-ai-ws\n./run-twin.sh --demo approach';
 
 const TRAIN = 'NAME = "my_robot"\nCALIBRATION = "fit.json"\nSIGMAS = 2.0';
@@ -72,7 +72,7 @@ export default (w: Window) => {
         '<srf-replay kind="twin-load"></srf-replay>',
         '<table><tbody><tr><td><code>world/world.yaml</code></td><td>' + t('The room: what cameras see, and what the robot bumps into', '방: 카메라에 보이는 모습과 로봇이 부딪히는 벽') + '</td></tr><tr><td><code>robot.urdf</code></td><td>' + t('The robot: where wheels, camera and lidar really sit', '로봇: 바퀴, 카메라, 라이다의 실제 자리') + '</td></tr><tr><td><code>guide.yaml</code></td><td>' + t('Every measured value, with how sure it is', '잰 값 전부와, 얼마나 확실한지') + '</td></tr></tbody></table>',
         '<div class="run">' + withCopy('<pre>' + hl(ROOM_RUN) + '</pre>', 'terminal', 'cp-dark') + '</div>',
-        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/tests/twin" target="_blank" rel="noopener">' + t('Read the steps', '단계 읽어 보기') + '</a></div></section>',
+        '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + '/tree/main/examples/twin" target="_blank" rel="noopener">' + t('Read the steps', '단계 읽어 보기') + '</a></div></section>',
 
         '<section class="black">' + '<div class="kick">' + t('Sim to real · Teach it', 'Sim-to-Real · 가르치기') + '</div>' + '<h2>' + t('Train around what was measured.', '잰 값을 중심으로 가르칩니다.') + '</h2><p class="grey">' + t('Guess the ranges, and the robot learns for a robot that does not exist. Give training the measured values, and it practises on robots close to yours: each value, plus or minus twice its uncertainty.', '범위를 짐작으로 정하면 세상에 없는 로봇으로 배우게 됩니다. 잰 값을 넘기면 내 로봇과 닮은 로봇들로 연습합니다. 잰 값마다 불확실한 정도의 두 배까지 흔들면서요.') + '</p>',
         '<div class="run">' + withCopy('<pre>' + hl(TRAIN, 'python') + '</pre>', 'robot_cfg.py', 'cp-dark') + '</div>',

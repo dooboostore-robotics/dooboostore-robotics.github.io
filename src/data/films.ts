@@ -16,7 +16,7 @@ export const FILMS: Record<string, Film> = {
     note: ['Pictures the model was not trained on, chosen because two or more things are in view and the light is neither very dark nor very bright. The boxes are exactly what the detector of the recycling robot in srf-examples drew. data-studio can take its drafts from any detector like this over HTTP.', '학습에 쓰지 않은 사진 가운데 물건이 둘 이상 보이고 너무 어둡거나 밝지 않은 것입니다. 상자는 srf-examples 분리수거 로봇의 검출 모델이 그린 그대로입니다. data-studio는 이런 모델을 HTTP로 연결해 초안을 받습니다.'],
     alt: 'Boxes appear one by one around a can, a bottle, cartons, a cardboard box and a bin in one camera picture; the view pulls back and boxes spread over nearly two hundred pictures',
   },
-  // 움직임 페이지의 팔: srf-examples tests/openarm (tools/film/openarm_film.mjs)
+  // 움직임 페이지의 팔: srf-examples examples/openarm (tools/film/openarm_film.mjs)
   openarm: {
     title: ['Drag the hand. See the way. Send it.', '손끝을 끌고, 길을 보고, 보냅니다.'],
     keys: [['#ffdc5a', 'The way of the hand', '손이 갈 길'], ['#6aa9ff', 'Where it will go', '팔이 갈 자리'], ['#ff6b6b', 'Out of reach: it stays', '닿지 않는 곳: 안 갑니다']],
@@ -78,7 +78,7 @@ export const FILMS: Record<string, Film> = {
     note: ['', ''],
     alt: 'Four numbered robots drive in one line along the walls of a room; number 2 leaves for a charger, the two behind it move up and become 2 and 3, and the charged robot joins again at the end as number 4',
   },
-  // 드론 떼: srf-examples tests/swarm 의 관제 화면을 찍은 것 (tools/film/swarm_film.cjs)
+  // 드론 떼: srf-examples examples/swarm 의 관제 화면을 찍은 것 (tools/film/swarm_film.cjs)
   'swarm-show': {
     title: ['48 drones. One show.', '드론 48대가, 하나의 쇼로.'],
     keys: [],

@@ -1,4 +1,4 @@
-// 팔 시험대 (srf-examples/tests/manipulator) 를 제 속도로 돌리며 영상에 쓸 것을 적는다: 관절 · 카메라로 쌓은 3D 지도 · 계획한 길 · 닿음
+// 팔 시험대 (srf-examples/examples/manipulator) 를 제 속도로 돌리며 영상에 쓸 것을 적는다: 관절 · 카메라로 쌓은 3D 지도 · 계획한 길 · 닿음
 //   bench_dump --config configs/app.yaml --world configs/worlds/random.yaml --seed 2 --out DIR             둘러보기 → 같은 길을 계획기마다
 //   bench_dump --config configs/app.yaml --policies fast폴더,gentle폴더 --out DIR                          빈 작업대에서 같은 목표를 MoveIt → 정책 → 정책
 // DIR/log.txt 의 줄: J 시각 관절 다섯 (joint1-4 · gripper_left) · S 시각 surface 파일 · E 시각 일 (말로) · P 시각 길의 손끝 x y z … · G 시각 목표 x y z

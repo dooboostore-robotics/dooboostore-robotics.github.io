@@ -1,6 +1,6 @@
 import { GlobalStyle } from '@/styles/GlobalStyle';
 
-// 브라우저 안에서 srf 를 흉내 낸 작은 시뮬레이션 (진짜 srf 엔진은 돌지 않는다). tests/points-map-surface 를 본떴다.
+// 브라우저 안에서 srf 를 흉내 낸 작은 시뮬레이션 (진짜 srf 엔진은 돌지 않는다). examples/points-map-surface 를 본떴다.
 // 왼쪽: 진실 — three.js 로 그린 월드 (방: TurtleBot, 마을: 드론). 오른쪽: srf-viz 웹 화면을 본뜬 뷰어 —
 // 로봇이 라이다 · 깊이 카메라로 잰 것만 보인다 (2D 맵 · 색 있는 3D 점 지도 · 경로).
 // 속성: mode="simple" (메인: 패널 없이 자율 탐색) | "full" (데모 페이지), scene="room" | "town".
