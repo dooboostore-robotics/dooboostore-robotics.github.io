@@ -71,6 +71,13 @@ export const FILMS: Record<string, Film> = {
     note: ['', ''],
     alt: 'A pallet load gets two more shapes in the object window; back in the warehouse every roll of the seed changes the loads, the forklift and where everything stands',
   },
+  // 움직임 페이지의 한 줄 편대: srf-examples examples/multi-snake-formation-driving (tools/film/formation_film.cjs)
+  'snake-formation': {
+    title: ['One leaves to charge. The line closes up.', '한 대가 충전하러 가면, 줄이 당겨 옵니다.'],
+    keys: [['#54d18c', 'Leads', '맨 앞'], ['#8a97a8', 'Off to charge', '충전하러']],
+    note: ['', ''],
+    alt: 'Four numbered robots drive in one line along the walls of a room; number 2 leaves for a charger, the two behind it move up and become 2 and 3, and the charged robot joins again at the end as number 4',
+  },
   // 드론 떼: srf-examples tests/swarm 의 관제 화면을 찍은 것 (tools/film/swarm_film.cjs)
   'swarm-show': {
     title: ['48 drones. One show.', '드론 48대가, 하나의 쇼로.'],

@@ -194,6 +194,12 @@ TILT=70 ZOOM=60 node swarm_film.cjs paths 1920 960 paths && python3 swarm_join.p
 ZOOM=-120 BACK=20 node swarm_film.cjs failover 1920 960 fail && python3 swarm_join.py fail 2 swarm-failover.mp4 0 25   # 폰은 ZOOM=-100
 ```
 
+움직임 페이지의 한 줄 편대 (`snake-formation`): srf-examples `examples/multi-snake-formation-driving` 의 사본에서 `configs/worlds/lab.yaml` 의 로봇을 robot1 ~ robot4 로 바꾸고 (자리는 스크립트 머리), 통제실과 `run-simulator.sh --headless` 를 겹치지 않는 포트로 새로 띄운 뒤 찍는다. 앞의 준비 동작은 잘라 낸다: "west" 로 찍힌 장 번호 - 30 부터.
+
+```bash
+node formation_film.cjs http://127.0.0.1:8291/ out && ffmpeg -framerate 30 -start_number <west - 30> -i out/w/%05d.jpg -crf 25 -pix_fmt yuv420p -movflags +faststart snake-formation.mp4   # 폰은 out/m
+```
+
 움직임 페이지의 OpenArm 양팔 두 편. srf-examples `tests/openarm` 의 시뮬레이터 (`./run-simulator.sh --headless`) 와 웹 화면 (`./run-viz-web.sh`) 을 떠 있는 것과 겹치지 않는 포트로 띄우고, 찍기 전마다 새로 켜서 `./run-move.sh` 로 팔꿈치를 굽힌다 (joint4=1.5, joint1=왼 0.2 · 오른 -0.2). 둘 다 정말로 움직이며 적은 관절 값을 뷰어의 그리는 코드로 한 장씩 그린다.
 
 - `openarm`: `openarm_film.mjs` 가 손끝을 끌고, 계획을 받아, 실행한다.

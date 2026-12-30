@@ -58,6 +58,7 @@ export default (w: Window) => {
         '<section class="part" id="drive"><p>Navigation</p><h2>' + t('Driving', '주행') + '</h2></section>',
         film('motion-drive', ['No map to start with. It builds one on the way.', '처음엔 지도도 없습니다. 가면서 그립니다.']),
         film('srf-nav', ['The door it chose just closed. It takes the other one.', '고른 문이 막히면, 다른 문으로 갑니다.']),
+        film('snake-formation', ['Back from the charger, it joins at the end. One screen on a PC gives out the numbers and the places.', '충전을 마치면 맨 뒤에 붙습니다. 번호와 자리는 PC 화면 하나가 정합니다.'], '<div class="cta"><a class="btn" href="' + repoUrl('srf-examples') + '/tree/main/examples/multi-snake-formation-driving" target="_blank" rel="noopener">' + t('Run it yourself', '직접 돌려 보기') + '</a></div>'),
         film('motion-routes', ['On wheels: the shortest, the smoothest or the easiest to turn. Switch while it runs.', '바퀴로 갈 때. 짧게, 부드럽게, 돌기 쉽게. 도는 중에 바꿉니다.'], '', '2D'),
         '<section class="black" style="padding-top: 0"><p class="grey">' + t('The arm works the same way: pick a planner in the MoveIt panel and the next goal uses it.', '팔도 똑같습니다. MoveIt 패널에서 플래너를 고르면 다음 목표부터 그것을 씁니다.') + '</p><div class="cta"><a class="btn" href="' + repoUrl('srf-engine') + '/blob/main/docs/plugins.md" target="_blank" rel="noopener">' + t('Add your own algorithm', '내 알고리즘 넣기') + '</a></div></section>',
         film('motion-fly', ['In the air, height is part of the way.', '공중에서는, 높이도 길입니다.'], '', '3D'),
