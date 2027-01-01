@@ -211,3 +211,10 @@ node tools/film/openarm_film.mjs http://127.0.0.1:8177/ 1280 640 /tmp/pc
 node tools/film/openarm_phone_film.mjs http://127.0.0.1:8177/ 1280 640 /tmp/phone 5778,5779
 ffmpeg -framerate 30 -i /tmp/pc/%04d.jpg -vf "scale=1920:960:flags=lanczos,fade=in:0:8,fade=out:st=<끝 - 0.5>:d=0.33" -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart openarm.mp4   # 폰은 900:1080
 ```
+
+움직임 페이지의 걷기 (`chameleon`): 이것만 화면 녹화다. srf-examples `examples/chameleon` 의 시뮬레이터 창 (왼쪽) 과 웹 화면 (오른쪽) 을 같은 시각으로 나란히 둔 2532x832 녹화 (6분 21초) 에서 가장자리를 잘라 내고 16배로 감았다. 덧그린 것은 없다.
+
+```bash
+ffmpeg -i both.mp4 -filter_complex "[0]split[a][b];[a]crop=720:720:46:85,setpts=PTS/16,scale=960:960[l];[b]crop=720:720:1463:97,setpts=PTS/16,scale=960:960[r];[l][r]hstack,fps=30" -an -crf 32 -pix_fmt yuv420p -movflags +faststart chameleon.mp4
+ffmpeg -i both.mp4 -filter_complex "[0]split[a][b];[a]crop=812:432:0:230,setpts=PTS/16,scale=900:480[l];[b]crop=810:540:1415:150,setpts=PTS/16,scale=900:600[r];[l][r]vstack,fps=30" -an -crf 33 -pix_fmt yuv420p -movflags +faststart chameleon-m.mp4
+```

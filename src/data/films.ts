@@ -78,6 +78,13 @@ export const FILMS: Record<string, Film> = {
     note: ['', ''],
     alt: 'Four numbered robots drive in one line along the walls of a room; number 2 leaves for a charger, the two behind it move up and become 2 and 3, and the charged robot joins again at the end as number 4',
   },
+  // 움직임 페이지의 걷기: srf-examples examples/chameleon 의 시뮬레이터 창과 웹 화면을 같은 시각으로 녹화한 것 (tools/film/README.md)
+  chameleon: {
+    title: ['Four arms. Now they are legs.', '팔 네 개가, 다리가 됩니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'Left the simulator, right the web viewer: a robot standing on four arms walks through a small maze while its map fills in, picks up a can with a front leg, puts it in the basket on its back and walks home',
+  },
   // 드론 떼: srf-examples examples/swarm 의 관제 화면을 찍은 것 (tools/film/swarm_film.cjs)
   'swarm-show': {
     title: ['48 drones. One show.', '드론 48대가, 하나의 쇼로.'],

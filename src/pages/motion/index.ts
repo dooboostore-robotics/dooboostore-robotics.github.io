@@ -18,7 +18,7 @@ const film = (kind: string, line: Pair, more = '', kick = '') => '<section class
 const big = (n: string, unit: Pair, what: Pair) => '<div class="change"><b>' + n + '</b><em>' + t(...unit) + '</em><span>' + t(...what) + '</span></div>';
 const change = (from: string, to: string, what: Pair) => '<div class="change"><s>' + from + '</s><i class="fa-solid fa-arrow-right"></i><b>' + to + '</b><em>mm</em><span>' + t(...what) + '</span></div>';
 const STYLE = [
-  ':host { --film-radius: 0; } .black srf-replay { margin: 40px auto 0; } .black { padding: 110px 0; } .black > :not(srf-replay) { margin-left: 20px; margin-right: 20px; } .black > dl { width: min(1200px, 100% - 40px); margin: 72px auto 0; }',
+  ':host { --film-radius: 0; } .black srf-replay { margin: 40px auto 0; } .black { padding: 110px 0; } .black > :not(srf-replay) { margin-left: 20px; margin-right: 20px; } .black > dl { width: min(1200px, 100% - 40px); margin: 0 auto; }',
   '.part { padding: 150px 20px 0; } .part h2 { font-size: clamp(52px, 8vw, 120px); } .part p { color: #6fd6c2; font-weight: 600; } .part + .black { padding-top: 56px; }',
   '.change { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin: 36px auto 0; font-variant-numeric: tabular-nums; } .change s { font-size: clamp(30px, 4vw, 56px); font-weight: 600; color: #86868b; text-decoration: none; } .change i { font-size: 24px; color: #86868b; } .change b { font-size: clamp(64px, 9vw, 128px); font-weight: 600; letter-spacing: -.03em; line-height: 1; color: #6fd6c2; } .light .change b { color: #0b7a69; } .change em { font-style: normal; font-size: 24px; font-weight: 600; margin-left: -8px; } .change span { flex-basis: 100%; font-size: 17px; color: #86868b; } .light .change span { color: #6e6e73; }',
   '.black srf-replay[kind="srf-nav"] { filter: contrast(1.12); }',  // 이 영상만 바탕이 짙은 회색이라 네모로 뜬다: 검게 누른다
@@ -66,8 +66,8 @@ export default (w: Window) => {
 
         // 걷기: srf-examples examples/chameleon 의 README (2027-01-02). 시뮬레이터에서만 돌렸고 실물은 없다: 그 말을 빼지 않는다
         '<section class="part" id="walk"><p>Legs</p><h2>' + t('Walking', '걷기') + '</h2></section>',
-        '<section class="black"><h2>' + t('Four arms. Now they are legs.', '팔 네 개가, 다리가 됩니다.') + '</h2><p class="grey">' + t('It walks up to a can, picks it up with a front leg, drops it in the basket on its back and carries it home. In the simulator so far: the real robot has not been built yet.', '캔까지 걸어가 앞다리로 집고, 등의 바구니에 싣고, 처음 자리로 돌아옵니다. 아직 시뮬레이터에서만입니다. 실물은 만들지 않았습니다.') + '</p>',
-        '<dl><div><dt>' + t('Can brought home', '캔을 가져온 횟수') + '</dt><dd>' + t('3 of 3', '3번 중 3번') + '</dd></div>',
+        film('chameleon', ['It maps the maze, picks up a can with a front leg and carries it home on its back. Simulator, 16× speed: the real robot has not been built yet.', '미로의 지도를 만들고, 앞다리로 캔을 집어, 등에 싣고 돌아옵니다. 시뮬레이터, 16배속. 실물은 아직 만들지 않았습니다.']),
+        '<section class="black" style="padding-top: 0"><dl><div><dt>' + t('Can brought home', '캔을 가져온 횟수') + '</dt><dd>' + t('3 of 3', '3번 중 3번') + '</dd></div>',
         '<div><dt>' + t('Walking, two feet at a time', '두 발씩 걷는 빠르기') + '</dt><dd>17 cm/s</dd></div>',
         '<div><dt>' + t('Width in a narrow place, from 57 cm', '좁은 곳에서의 너비, 57 cm에서') + '</dt><dd>42 cm</dd></div></dl></section>',
         '<section class="light"><h2>' + t('Steady or fast. You choose.', '안정하게, 아니면 빠르게.') + '</h2><p class="grey">' + t('One foot at a time, it always stands on three. Two at a time, it crosses them and goes faster. In a narrow place it pulls its legs in by itself. No training: rules and inverse kinematics.', '한 발씩 걸으면 늘 세 발로 섭니다. 두 발씩 엇갈려 걸으면 더 빠릅니다. 좁은 곳에서는 스스로 다리를 모읍니다. 학습이 아니라 규칙과 역기구학입니다.') + '</p>',
