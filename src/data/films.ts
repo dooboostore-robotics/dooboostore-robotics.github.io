@@ -189,6 +189,12 @@ export const FILMS: Record<string, Film> = {
     note: ['The real page in a browser, with four recordings of an arm robot that picks up a carton. A script moves the arm, the pointer and the keys. Waiting for a recording to open is left out.', '브라우저에 띄운 실제 화면입니다. 녹화 네 개는 팔 로봇이 상자를 집는 장면이고, 팔과 화살표와 키는 스크립트가 움직입니다. 녹화가 열리기를 기다리는 시간은 뺐습니다.'],
     alt: 'The editor with three camera pictures and a time line; the playhead moves through a recording, the arm grips a carton, the piece turns green as a success, and the next recording opens',
   },
+  // 학습 페이지의 학습 보드 (tools/film/board_film.cjs). 카멜레온 걷기를 배우던 2027-01-03 의 화면: 다시 찍으면 숫자도 같이 바꾼다
+  'learn-board': {
+    title: ['Is it learning? Look at the board.', '잘 배우고 있나? 보드를 보세요.'], keys: [],
+    note: ['The real board in a browser; a script presses the tabs and scrolls. It shows our four-armed robot learning, in the simulator, to walk over sills and stairs. It is not done yet: 44% got past both obstacles, and up the stairs none did.', '브라우저에 띄운 실제 보드이고, 탭을 누르고 굴리는 것은 스크립트입니다. 팔 넷으로 걷는 로봇이 시뮬레이터에서 턱과 계단 넘기를 배우는 중입니다. 아직 다 배우지 못했습니다. 장애물 둘을 모두 넘은 것은 44%이고, 계단 오르기는 아직 한 번도 못 했습니다.'],
+    alt: 'The training board: a verdict and score cards, a heat map of situation by iteration, score curves with their intervals, how episodes end, automatic checks, and two runs side by side',
+  },
   // 학습 페이지 (tools/film/demos_film.py)
   'learn-demos': {
     title: ['Show it. It copies.', '보여 주면, 따라 합니다.'], keys: [], note: ['', ''],

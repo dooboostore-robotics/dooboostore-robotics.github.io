@@ -164,6 +164,13 @@ node labeler.cjs 1920 960 1.2 | ffmpeg -f mjpeg -r 30 -i - -crf 25 -pix_fmt yuv4
 ffmpeg -i out.mp4 -filter_complex "[0]split=3[a][b][c];[a]crop=1030:578:451:336,scale=900:504[p];[b]crop=310:500:0:206,scale=356:576[l];[c]crop=300:317:1620:62,scale=544:576[r];[l][r]hstack[d];[p][d]vstack" -frames:v 478 -crf 26 -pix_fmt yuv420p out-m.mp4
 ```
 
+학습 보드 (`learn-board`): 보드를 켜고 (srf-examples `examples/<앱>/ml` 의 `./run-training-board.sh <과제> --port 8899`) `board_film.cjs` 가 진짜 화면을 누르고 굴리며 찍는다. 배우는 중이면 숫자가 찍을 때마다 다르므로 `films.ts` 의 설명을 같이 고친다.
+
+```bash
+node board_film.cjs http://127.0.0.1:8899 1920 960 1.5 learn-board.mp4            # 그림만: … 1.5 - 2,8,17 <폴더>
+CRF=25 node board_film.cjs http://127.0.0.1:8899 900 1080 1.8 learn-board-m.mp4
+```
+
 학습 페이지의 시범 (`learn-demos`): recycling-ws 의 `vla_demos.cpp` 사본에 카메라를 하나 더 달아 (`film/NNNN.jpg`, 1280x960, 시뮬레이션 1/30 초마다 — 원본에는 없는 기능) `--episodes 34 --seed 21 --pick-only --dart 0` 으로 남기고, 성공한 열둘을 `demos_film.py` 로 합친다. 이미지 학습 (`learn-pictures`): `srf_recycling_ws_dataset --count 28 --seed 101` (202 · 303 · 404 도) 이 낸 그림과 정답을 `truth_film.py` 로 그린다.
 
 ```bash

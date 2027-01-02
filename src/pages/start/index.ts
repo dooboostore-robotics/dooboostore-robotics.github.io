@@ -36,22 +36,23 @@ const STEPS: Step[] = [
   },
   {
     title: ['Drive it', '몰아 보기'],
-    note: ['Open <code>http://localhost:8080/</code>. Click the map and the robot plans a path and drives there, or drive it yourself with W/A/S/D. The recycling mission in the film also needs a detection server and its model: set them up with <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/documents/setup.md" target="_blank" rel="noopener">setup.md</a>, start <code>./run-simulator-vizweb-ai.sh</code> instead, and send <code>분리수거해</code> ("sort the recycling") in the <b>분리수거</b> panel.', '<code>http://localhost:8080/</code> 을 엽니다. 지도를 누르면 로봇이 길을 짜서 그리로 가고, W/A/S/D 로 직접 몰 수도 있습니다. 영상 속 분리수거에는 물체를 찾는 검출 서버와 모델이 더 필요합니다. <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/documents/setup.md" target="_blank" rel="noopener">setup.md</a> 대로 준비해 <code>./run-simulator-vizweb-ai.sh</code> 로 띄운 뒤, <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내세요.'],
+    note: ['Open <code>http://localhost:8080/</code>. Click the map and the robot plans a path and drives there, or drive it yourself with W/A/S/D. The recycling mission in the film also needs a detection server and its model: set them up with <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/docs/setup.md" target="_blank" rel="noopener">setup.md</a>, start <code>./run-simulator-vizweb-ai.sh</code> instead, and send <code>분리수거해</code> ("sort the recycling") in the <b>분리수거</b> panel.', '<code>http://localhost:8080/</code> 을 엽니다. 지도를 누르면 로봇이 길을 짜서 그리로 가고, W/A/S/D 로 직접 몰 수도 있습니다. 영상 속 분리수거에는 물체를 찾는 검출 서버와 모델이 더 필요합니다. <a href="https://github.com/dooboostore-robotics/srf-examples/blob/main/examples/recycling-ws/docs/setup_KO.md" target="_blank" rel="noopener">setup.md</a> 대로 준비해 <code>./run-simulator-vizweb-ai.sh</code> 로 띄운 뒤, <b>분리수거</b> 패널에서 <code>분리수거해</code> 를 보내세요.'],
     head: 'second terminal', code: 'cd srf-examples/examples/recycling-ws\n../../libs/srf/build/srf topic list --server 127.0.0.1:9000     # every topic the robot has\n../../libs/srf/build/srf topic hz scan --server 127.0.0.1:9000  # scan: 10.00 Hz …',
     see: ['The binary path is Linux; on macOS the build folder is <code>build-mac</code>.', '경로는 Linux 기준입니다. macOS 는 빌드 폴더가 <code>build-mac</code> 입니다.'],
   },
 ];
 
-const OWN = 'mkdir my-robot && cd my-robot && git init\n' +
-  'git submodule add https://github.com/dooboostore-robotics/srf-engine.git libs/srf-engine\n' +
-  'git submodule add https://github.com/dooboostore-robotics/srf.git libs/srf\n' +
-  'git submodule add https://github.com/dooboostore-robotics/srf-nav.git libs/srf-nav\n' +
-  'git submodule add https://github.com/dooboostore-robotics/lds03-srf.git libs/lds03-srf\n' +
-  'git submodule add https://github.com/dooboostore-robotics/srf-viz.git libs/srf-viz\n' +
-  'cp ../srf-examples/templates/my-robot/CMakeLists.txt ../srf-examples/templates/my-robot/main.cpp .\n' +
-  'cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4\n' +
-  './build/my_robot            # my_robot: listening on port 9000 — Ctrl-C to stop';
-const OWN_VIEW = './build/libs/srf/srf topic list\n./build/libs/srf-viz/web/srf_viz_web --server 127.0.0.1:9000 --port 8080   # → http://localhost:8080/';
+// srf-examples templates/my-app/README.md 의 차례 그대로
+const OWN = 'cp -R srf-examples/templates/my-app my-app\ncd my-app && git init\n' +
+  'for lib in srf-engine srf srf-mux srf-control srf-tf \\\n' +
+  '    srf-map srf-localization srf-cartographer srf-nav \\\n' +
+  '    srf-point-cloud-reconstruction srf-viz srf-teleop \\\n' +
+  '    opencr-srf lds03-srf srf-simulator; do\n' +
+  '  git submodule add \\\n    https://github.com/dooboostore-robotics/$lib.git libs/$lib\n' +
+  'done\n' +
+  './run-simulator.sh   # a window opens: W A S D drives';
+const OWN_VIEW = './run-viz-web.sh     # → http://localhost:8080/';
+const OWN_TOPIC = '# what your node says\n./build/srf/srf topic echo nearest_obstacle';
 
 export default (w: Window) => {
   const tagName = 'app-start-page';
@@ -87,15 +88,15 @@ export default (w: Window) => {
 
         '<section><div class="starter"><div>',
         '<div class="badge">' + t('Next', '다음') + '</div>',
-        '<h2>' + t('Your own robot, one file.', '내 로봇, 파일 하나.') + '</h2>',
-        '<p>' + t('A driver node, a library node and a node you write, in one program the viewers and the <code>srf</code> command attach to. It needs no Qt — a stand-in lidar draws a ring 1.5 m away, and you drive with W/A/S/D in the web viewer.', '드라이버 노드, 라이브러리 노드, 내가 쓴 노드를 한 프로그램에 — 뷰어와 <code>srf</code> 명령이 붙습니다. Qt 도 필요 없습니다. 가짜 라이다가 1.5 m 거리에 둥근 벽을 그리고, 웹 뷰어에서 W/A/S/D 로 몹니다.') + '</p>',
+        '<h2>' + t('Your own robot, one folder.', '내 로봇, 폴더 하나.') + '</h2>',
+        '<p>' + t('Copy the folder and start there. A TurtleBot3 with a lidar drives, makes a map and runs a node of your own, in a simulator window and in the web viewer.', '폴더를 복사해 거기서 시작하세요. 라이다를 단 TurtleBot3가 달리고, 지도를 만들고, 내가 쓴 노드를 돌립니다. 시뮬레이터 창과 웹 뷰어로 봅니다.') + '</p>',
         '<ul>',
-        li('Pick only the libraries you need — engine, nav, a lidar driver, the viewer', '필요한 라이브러리만 — 엔진, nav, 라이다 드라이버, 뷰어'),
-        li('Swap the stand-in for <code>lds03_srf::Lds03Hardware</code> and add <code>OpenCrNode</code> for real hardware', '실제 하드웨어는 가짜를 <code>lds03_srf::Lds03Hardware</code> 로 바꾸고 <code>OpenCrNode</code> 를 더하면 됩니다'),
-        li('No submodules? Each library also comes with CMake FetchContent', '서브모듈이 싫으면 라이브러리마다 CMake FetchContent 로도 받습니다'),
+        li('The same engine runs in the simulator and on the robot, only the devices differ. This template has been checked in the simulator only', '시뮬레이터와 로봇에서 같은 엔진이 돌고, 장치만 다릅니다. 이 템플릿은 시뮬레이터에서만 확인했습니다'),
+        li('Your node: copy <code>engine/nodes/nearest/</code>, then add it to <code>CMakeLists.txt</code> and <code>engine/engine.cpp</code>', '내 노드는 <code>engine/nodes/nearest/</code> 를 복사하고 <code>CMakeLists.txt</code> 와 <code>engine/engine.cpp</code> 에 더하면 됩니다'),
+        li('Robot, world and settings are your own copies. Change them freely', '로봇, 월드, 설정은 내 복사본입니다. 마음껏 고치세요'),
         '</ul>',
-        '<a class="btn" href="' + repoUrl('srf-examples') + '/tree/main/templates/my-robot" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>templates/my-robot</a>',
-        '</div><div>' + file('terminal', OWN) + file('second terminal', OWN_VIEW) + '</div></div></section>',
+        '<a class="btn" href="' + repoUrl('srf-examples') + '/tree/main/templates/my-app" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>templates/my-app</a>',
+        '</div><div>' + file('terminal, next to srf-examples', OWN) + file('second terminal', OWN_VIEW) + file('third terminal', OWN_TOPIC) + '</div></div></section>',
         '<section class="road"><h2>' + t('From first run to a smarter robot.', '처음 켜는 날부터 똑똑해지는 날까지.') + '</h2>' + worriesHtml(ROAD) + '</section>',
         '</div>',
       ].join('');

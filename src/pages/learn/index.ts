@@ -18,7 +18,7 @@ const DEMOS = '# recycling-ws\n./ml/vla/setting-venv.sh\nVERSION=v11 VLA_EPISODE
 const DETECT = '/tree/main/examples/rl_recycling/ml/object-detect';
 type Text = [string, string];
 
-// 이미지 학습: ml/object-detect/README.md (runs/v1, 2026-12-24) · srf_gym/supervised.py
+// 이미지 학습: ml/object-detect/README.md (runs/v1, 2026-12-24) · src/srf_gym/supervised.py
 const PICTURES: Array<[Text, Text]> = [
   [['Pictures', '그림'], ['44,490 for learning and testing, made by the simulator in 2 hours. Floors, walls, light and clutter change each time, and the answers come for free.', '배우고 시험하는 데 쓸 44,490장을 시뮬레이터가 2시간 만에 만들었습니다. 바닥, 벽, 빛, 잡동사니가 매번 바뀌고, 정답은 저절로 따라옵니다.']],
   [['What it answers', '답하는 것'], ['From one wrist picture: what it is, where it is, which way it lies, and how far that angle can be trusted.', '손목 사진 한 장에서 무엇인지, 어디 있는지, 어느 쪽으로 누웠는지, 그 각도를 얼마나 믿어도 되는지.']],
@@ -54,15 +54,17 @@ const EASY: Array<[Text, Text]> = [
   [['Compare', '견주기'], ['A simple rule takes the same test first. So you see whether learning was worth it.', '단순한 규칙이 같은 시험을 먼저 봅니다. 배운 보람이 있는지 바로 보입니다.']],
   [['Take it to the robot', '로봇으로'], ['Out comes one folder for C++: the ONNX file, a list of what goes in and out, and twelve sample answers to test with. If the ONNX answers differently from the original, the run stops.', 'C++에서 읽을 폴더 하나로 나옵니다. ONNX 파일, 들어가고 나오는 값의 목록, 시험해 볼 견본 답 열둘. ONNX의 답이 원본과 다르면 멈춥니다.']],
 ];
-// srf_gym/report.py 가 쓰는 차례 그대로
-const REPORT: Array<[Text, Text]> = [
-  [['The result, on top', '맨 위에 결과'], ['How many arrived, bumped or ran out of time, next to the simple rule it is compared with.', '도착, 부딪힘, 시간 초과가 얼마인지. 견줄 단순한 규칙과 나란히.']],
-  [['Learning curves', '학습 곡선'], ['One small chart per point rule. You see which rule it learned from, and which one it ignored.', '점수 규칙마다 작은 그래프 하나. 무엇을 배웠고 무엇을 무시했는지 보입니다.']],
-  [['Warning signs', '이상 신호'], ['Is it always at full throttle? Has it stopped trying new things? These charts show it while there is still time to stop.', '늘 끝까지만 밟는지, 새 시도를 멈췄는지. 더 돌리기 전에 멈출 수 있게 보여 줍니다.']],
-  [['Every setting', '모든 설정'], ['All values it was trained with, so the run can be repeated.', '그때 쓴 값 전부. 똑같이 다시 해 볼 수 있습니다.']],
+// 학습 보드의 탭 (srf-gym src/srf_gym/board.py · src/board-front). report.html 은 같은 그래프를 담은 파일 한 장
+const BOARD: Array<[Text, Text]> = [
+  [['At a glance', '한눈에'], ['How good it is now, where it works and where it does not.', '지금 얼마나 하는지, 어디서 되고 어디서 안 되는지.']],
+  [['Luck or skill', '운인지 실력인지'], ['Every score comes with its 95% interval. If chance could have made the difference, it says “no clear change”.', '점수마다 95% 구간이 붙습니다. 우연일 수 있는 차이라면 “비슷”하다고 말합니다.']],
+  [['Warning signs', '이상 신호'], ['Is it over a limit? Has the score stopped growing? It checks by itself, by rules of thumb.', '한계를 넘었는지, 점수가 멈췄는지 저절로 살펴봅니다. 기준은 어림으로 정한 값입니다.']],
+  [['Side by side', '나란히 비교'], ['Tick two runs and see their scores, their curves and the settings that differ.', '두 기록을 켜면 점수와 곡선, 서로 다른 설정이 나란히 나옵니다.']],
+  [['How to read it', '읽는 법'], ['Each chart opens an explanation: what good looks like, what bad looks like, and what to try then.', '그래프마다 설명이 펼쳐집니다. 좋은 모습과 나쁜 모습, 그럴 때 해 볼 것까지.']],
+  [['One file to send', '보내기 좋은 파일 한 장'], ['Each run also leaves the same charts as one report.html, in English and Korean.', '배울 때마다 같은 그래프를 담은 report.html도 남습니다. 한국어와 영어로 봅니다.']],
 ];
 const STAGES: Array<[Text, number]> = [[['Before', '배우기 전'], 5], [['After 11 minutes', '11분 뒤'], 425], [['After 66 minutes', '66분 뒤'], 484]];
-const GYM_CODE = './run-training.sh rl_nav --num_envs 1024 env.rewards.near=-2.0\n./run-training.sh object-detect epochs=30\n./run-training-report.sh rl_nav';
+const GYM_CODE = './run-training.sh rl_nav --num_envs 1024 env.rewards.near=-2.0\n./run-training.sh object-detect epochs=30\n./run-training-board.sh rl_nav';
 
 // 강화학습: rl_nav/env_cfg.py (보상 · 흔들기) · agent.py 의 값
 const SCORE: Array<[Text, string]> = [
@@ -157,8 +159,10 @@ export default (w: Window) => {
         '<div class="run">' + withCopy('<pre>' + hl(DEMOS) + '</pre>', 'terminal', 'cp-dark') + '</div>',
         '<div class="cta"><a class="btn primary" href="' + repoUrl('srf-examples') + VLA + '" target="_blank" rel="noopener">' + t('Make demonstrations', '시범 만들어 보기') + '</a><a class="btn" href="/data-studio" data-path="/data-studio">' + t('Sort recordings in data-studio', 'data-studio에서 녹화 고르기') + '</a></div></section>',
 
-        '<section class="black" id="report"><h2>' + t('Is it learning? Read the report.', '잘 배우고 있나? 보고서를 보세요.') + '</h2><p class="grey">' + t('While it learns to drive, it takes the same test of 500 layouts again and again, and the report is written anew each time. It is one file you open in a browser.', '달리기를 배우는 동안 같은 시험 500판을 거듭 치르고, 그때마다 보고서가 새로 나옵니다. 브라우저로 여는 파일 하나입니다.') + '</p>',
-        '<div class="bars grow">' + STAGES.map(([k, n]) => '<div><span>' + t(k[0], k[1]) + '</span><i><u style="width:' + n / 5 + '%"></u></i><b>' + n + '</b></div>').join('') + '</div><p class="plain">' + t('Arrivals out of 500.', '500판 가운데 도착한 수.') + '</p>' + facts(REPORT),
+        '<section class="black" id="report"><h2>' + t(FILMS['learn-board'].title[0], FILMS['learn-board'].title[1]) + '</h2><p class="grey">' + t('Every run on one page, drawn on while it learns. It runs on your computer, and only your computer can open it.', '배운 기록이 모두 한 화면에. 배우는 동안 저절로 이어 그립니다. 내 컴퓨터에서 돌고, 내 컴퓨터에서만 열립니다.') + '</p>',
+        '<srf-replay kind="learn-board"></srf-replay><p class="plain">' + t(FILMS['learn-board'].note[0], FILMS['learn-board'].note[1]) + '</p>' + facts(BOARD),
+        '<h2 class="again">' + t('The same test, again and again.', '같은 시험을, 거듭.') + '</h2>',
+        '<div class="bars grow">' + STAGES.map(([k, n]) => '<div><span>' + t(k[0], k[1]) + '</span><i><u style="width:' + n / 5 + '%"></u></i><b>' + n + '</b></div>').join('') + '</div><p class="plain">' + t('The driving robot takes the same 500 layouts as it learns. This is how many it reached.', '달리기를 배우는 로봇은 같은 500판을 거듭 치릅니다. 그 가운데 도착한 수입니다.') + '</p>',
         '<h2 class="again">' + t('Made to be used every day.', '매일 쓰기 편하게.') + '</h2>',
         '<div class="run">' + withCopy('<pre>' + hl(GYM_CODE) + '</pre>', 'examples/rl_recycling/ml', 'cp-dark') + '</div>' + facts(EASY) + '<p class="plain">' + t('For pictures the same commands work, and stopping, going on and the ONNX check are shared too. What goes into that report is up to the task.', '이미지 학습도 명령이 같고, 이어 배우기와 ONNX 확인도 함께 씁니다. 그쪽 보고서에 무엇을 담을지는 과제가 정합니다.') + '</p></section>',
 
