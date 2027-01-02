@@ -218,3 +218,10 @@ ffmpeg -framerate 30 -i /tmp/pc/%04d.jpg -vf "scale=1920:960:flags=lanczos,fade=
 ffmpeg -i both.mp4 -filter_complex "[0]split[a][b];[a]crop=720:720:46:85,setpts=PTS/16,scale=960:960[l];[b]crop=720:720:1463:97,setpts=PTS/16,scale=960:960[r];[l][r]hstack,fps=30" -an -crf 32 -pix_fmt yuv420p -movflags +faststart chameleon.mp4
 ffmpeg -i both.mp4 -filter_complex "[0]split[a][b];[a]crop=812:432:0:230,setpts=PTS/16,scale=900:480[l];[b]crop=810:540:1415:150,setpts=PTS/16,scale=900:600[r];[l][r]vstack,fps=30" -an -crf 33 -pix_fmt yuv420p -movflags +faststart chameleon-m.mp4
 ```
+
+예제 페이지 (`examples` 예고편 · `chameleon-show` · `fleet` · `hand` · `default-maze` · `town-map`): srf-examples 의 시뮬레이터를 진짜로 돌리고, 그 창의 카메라만 움직여 찍는다. 로봇은 웹 뷰어의 버튼 · 키 · 지도로 움직인다. 그림에 덧그린 것은 없다.
+
+- `director.cpp`: 시뮬레이터 창에 끼우는 dylib (`DYLD_INSERT_LIBRARIES`). 3D 화면만 1920x960 으로 두고, `시각:yaw:pitch:거리[:x:y:z]` 를 부드럽게 이으며 초당 30장까지 뜬다. 부저 소리는 끈다. 예제마다 그 빌드의 `flags.make` 에 있는 옵션으로 따로 컴파일한다 (`c++ <DEFINES INCLUDES FLAGS> -dynamiclib -undefined dynamic_lookup -F/opt/homebrew/lib -framework QtMultimedia`): `director` (chameleon) · `d-mc` (multi-control-ws) · `d-pa` (physical-ai-ws) · `d-pm` (points-map-surface) · `d-dw` (default-ws) `.dylib`
+- `examples_film.mjs <촬영 폴더> <장면>`: 시뮬레이터와 웹 뷰어를 띄우고 연기시킨다. 촬영 폴더에는 위의 dylib 과, 예제 이름의 빌드 폴더, `ws/<예제>/{configs,artifacts,engine}` (복사본: 기록이 저장소에 쌓이지 않게), `worlds/{stage,arena}.yaml` 을 둔다. 마을의 3D 지도는 찍는 창에서만 글자판을 감춘다
+- 무대: 그 예제의 월드에서 바닥을 `plastic_1.jpg` 에 [0.155, 0.168, 0.19], 배경을 0.315,0.34,0.385 로 바꿔 이음매를 없앤다. `hand` 는 두 로봇을 0.72 m 로 가까이 세웠다
+- `examples_cut.py <촬영 폴더>`: 장면을 자르고, 빨리 감고, 잇는다 (배속은 그 안의 표). 예고편에는 있던 영상도 들어간다

@@ -8,7 +8,8 @@ import { linkPath } from '@/utils/link';
 // 차례는 AppHeader 의 메뉴와 같게 둔다: [지금 페이지, 다음 페이지, 잇는 말, 버튼]
 const STEPS: Array<[string, string, [string, string], [string, string]]> = [
   ['/start', '/demo', ['Installing can wait. Drive one first.', '설치는 천천히. 먼저 몰아 보세요.'], ['Take the driver’s seat', '운전석에 앉아 보기']],
-  ['/demo', '/simulator', ['That was one small room.', '방금은 작은 방 하나였습니다.'], ['Out to the practice field', '연습장으로 나가 보기']],
+  ['/demo', '/examples', ['You drove one. Here are more, code and all.', '하나 몰아 봤으니, 이번엔 코드까지 통째로.'], ['Open the workshop door', '공방 문 열어 보기']],
+  ['/examples', '/simulator', ['Most of them run without a robot.', '로봇이 없어도 대부분 돌아갑니다.'], ['Out to the practice field', '연습장으로 나가 보기']],
   ['/simulator', '/viz', ['The same room, as the robot sees it.', '같은 방이 로봇에게는 다르게 보입니다.'], ['See through its eyes', '로봇의 눈으로 보기']],
   ['/viz', '/motion', ['It sees the room. Now it has to move.', '방이 보이면, 이제 움직일 차례입니다.'], ['Send it somewhere', '심부름 보내 보기']],
   ['/motion', '/data-studio', ['It sees the can, but has no word for it.', '보이기는 하는데, 그게 캔인지는 모릅니다.'], ['Teach it its first word', '첫 단어 가르치기']],

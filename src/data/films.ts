@@ -78,6 +78,43 @@ export const FILMS: Record<string, Film> = {
     note: ['', ''],
     alt: 'Four numbered robots drive in one line along the walls of a room; number 2 leaves for a charger, the two behind it move up and become 2 and 3, and the charged robot joins again at the end as number 4',
   },
+  // 예제 페이지: 예고편 (맨 위) 과, 시뮬레이터 안에서 카메라를 움직여 찍은 것들 (tools/film/README.md)
+  examples: {
+    title: ['Take a whole robot with you.', '로봇 하나를, 통째로 가져가세요.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'Short scenes from every example: a room appears from a camera, a robot stands up on four arms, grippers close on cans, robots drive in a line, a drone maps a crossing, and 48 drones write SRF in the dark',
+  },
+  'chameleon-show': {
+    title: ['Four arms. Now they are legs.', '팔 네 개가, 다리가 됩니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'A robot stands up on four arms, waves with one of them, dances, walks up to a can, picks it up with a front leg and puts it in the basket on its back',
+  },
+  'default-maze': {
+    title: ['Start your own robot here.', '내 로봇은, 여기서 시작하세요.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'A TurtleBot3 with an arm drives between the white walls of a maze to the places it was sent to',
+  },
+  fleet: {
+    title: ['Many robots, one screen.', '로봇 여럿, 화면 하나.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'Four TurtleBots drive at the same time through one walled arena, each to its own place, without meeting in the narrow parts',
+  },
+  hand: {
+    title: ['Move one. The other copies.', '한 대를 움직이면, 다른 한 대가 따라 합니다.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'Two robots with arms side by side: the right one is moved, the left one does the same at a table and picks up the red block',
+  },
+  'town-map': {
+    title: ['2D and 3D maps at once.', '2D와 3D 지도를 함께.'],
+    keys: [],
+    note: ['', ''],
+    alt: 'A drone turns above a crossing in a small simulated town; then the same crossing grows out of coloured points from its depth camera',
+  },
   // 움직임 페이지의 걷기: srf-examples examples/chameleon 의 시뮬레이터 창과 웹 화면을 같은 시각으로 녹화한 것 (tools/film/README.md)
   chameleon: {
     title: ['Four arms. Now they are legs.', '팔 네 개가, 다리가 됩니다.'],

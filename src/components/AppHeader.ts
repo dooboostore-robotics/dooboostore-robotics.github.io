@@ -125,6 +125,7 @@ export default (w: Window) => {
                 <div class="links">
                     <a href="/start" data-path="/start"><b lang="en" class="lbl">Start</b><b lang="ko" class="lbl">시작</b></a>
                     <a href="/demo" data-path="/demo"><b lang="en" class="lbl">Demo</b><b lang="ko" class="lbl">데모</b></a>
+                    <a href="/examples" data-path="/examples"><b lang="en" class="lbl">Examples</b><b lang="ko" class="lbl">예제</b></a>
                     <a href="/simulator" data-path="/simulator"><b lang="en" class="lbl">Simulator</b><b lang="ko" class="lbl">시뮬레이터</b></a>
                     <a href="/viz" data-path="/viz"><b lang="en" class="lbl">Viz</b><b lang="ko" class="lbl">뷰어</b></a>
                     <a href="/motion" data-path="/motion"><b lang="en" class="lbl">Motion</b><b lang="ko" class="lbl">움직임</b></a>

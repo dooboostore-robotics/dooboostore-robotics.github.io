@@ -38,8 +38,8 @@ export const REPO_GROUPS: RepoGroup[] = [
         en: 'One command out of several: <code>twist_mux</code> for velocity commands and <code>joint_state_mux</code> for arm joint commands pass on only the highest-priority live input, and a lock blocks every input at or below its priority.',
         ko: '여럿 중 명령 하나: 속도 명령용 <code>twist_mux</code> 와 팔 관절 명령용 <code>joint_state_mux</code> 가 살아 있는 입력 중 우선순위가 가장 높은 것만 내보내고, 잠금은 자기 우선순위 이하의 입력을 막습니다.' },
       { id: 'srf-teleop', icon: 'fa-gamepad', public: true,
-        en: 'Driving by hand: the keyboard and buttons of the viewers (web, Qt, terminal; also for a drone), and <code>leader_follower</code> — a robot moved by hand drives another one. Commands go out 20 times a second; if the link blocks for a moment, old commands are dropped instead of sent in a burst. Topics and services only, no hardware driver.',
-        ko: '손으로 몰기: 뷰어(웹·Qt·터미널, 드론도)의 키보드와 버튼, 그리고 <code>leader_follower</code> — 손으로 움직인 로봇이 다른 로봇을 움직입니다. 조종 명령은 1초에 20번 나가고, 통신이 잠깐 막혔다 풀려도 밀린 옛 명령을 몰아 보내지 않습니다. 토픽과 서비스만 쓰고 하드웨어 드라이버는 없습니다.' },
+        en: 'Driving by hand: the keyboard and buttons of the viewers (web, Qt, terminal), one panel for wheels, legs and drones with the speeds you set, and <code>leader_follower</code> — a robot moved by hand drives another one. Commands go out 20 times a second; if the link blocks for a moment, old commands are dropped instead of sent in a burst. Topics and services only, no hardware driver.',
+        ko: '손으로 몰기: 뷰어(웹·Qt·터미널)의 키보드와 버튼, 그리고 <code>leader_follower</code> — 손으로 움직인 로봇이 다른 로봇을 움직입니다. 바퀴·다리·드론이 패널 하나를 같이 쓰고, 빠르기만 정해 주면 됩니다. 조종 명령은 1초에 20번 나가고, 통신이 잠깐 막혔다 풀려도 밀린 옛 명령을 몰아 보내지 않습니다. 토픽과 서비스만 쓰고 하드웨어 드라이버는 없습니다.' },
       { id: 'srf-tf', icon: 'fa-diagram-project', public: true,
         en: 'Coordinate transforms (TF): the frame tree buffer, listener and broadcasters, robot_state_publisher (URDF → TF), tf_echo, and the TF axes / robot model display for the web viewer (frames at their real height in 3D).',
         ko: '좌표 변환(TF): 프레임 트리 버퍼·리스너·브로드캐스터, robot_state_publisher(URDF → TF), tf_echo, 웹 뷰어의 TF 축 · 로봇 모델 표시(3D 에서는 프레임을 실제 높이에).' },
@@ -126,8 +126,8 @@ export const REPO_GROUPS: RepoGroup[] = [
         en: 'Driver for the two arms of OpenArm, grippers included, over CAN and without ROS. A trajectory out of limits or too fast is refused, with the reason. The arms get their torque when you activate the node. One joint can go limp while the others hold. One E-STOP lets go of both arms, E-PAUSE holds them. Panels for the web, Qt and terminal viewers and a twin for the simulator come with it.',
         ko: 'OpenArm 두 팔과 집게를 CAN으로 움직이는 드라이버. ROS는 필요 없습니다. 한계를 넘거나 너무 빠른 궤적은 까닭을 말하고 거절합니다. 노드를 activate 하면 두 팔에 힘이 들어갑니다. 관절 하나만 힘을 뺄 수도 있습니다. E-STOP 하나로 두 팔의 힘을 풀고, E-PAUSE로 그 자세에 세웁니다. 웹·Qt·터미널 뷰어 화면과 시뮬레이터용 짝도 함께.' },
       { id: 'lds03-srf', icon: 'fa-satellite-dish', public: true,
-        en: 'Driver for the ROBOTIS LDS-03 2D lidar — 360 beams at 10 Hz, reconnects on unplug, and can be switched off and on while running; a simulated twin for the simulator.',
-        ko: 'ROBOTIS LDS-03 2D 라이다 드라이버 — 10 Hz 로 360 빔, 뽑았다 꽂아도 다시 연결, 도는 중에 켜고 끄기, 시뮬레이터용 짝도 함께.' },
+        en: 'Driver for the ROBOTIS LDS-03 2D lidar — 360 beams at 10 Hz, reconnects on unplug, and can be switched off and on while running; leaves out the points that hit the robot itself, also when its legs or arms move; a simulated twin for the simulator.',
+        ko: 'ROBOTIS LDS-03 2D 라이다 드라이버 — 10 Hz 로 360 빔, 뽑았다 꽂아도 다시 연결, 도는 중에 켜고 끄기, 다리나 팔이 움직여도 로봇 제 몸에 맞은 점은 빼기, 시뮬레이터용 짝도 함께.' },
       { id: 'iphone-srf', icon: 'fa-mobile-screen', public: true,
         en: 'An iPhone as a sensor: plug it in by USB, start a sensor app, and its gyroscope and accelerometer arrive as <code>imu/data</code> (GPS, camera, depth and point cloud if you turn them on). Comes back by itself after an unplug; a Viewer tab with live graphs; a simulated iPhone for the simulator. Several iPhones at once over Wi-Fi, side by side in the tab. IMU and GPS tested on a real iPhone.',
         ko: 'iPhone 을 센서로: USB 로 꽂고 센서 앱을 켜면 자이로·가속도가 <code>imu/data</code> 로 옵니다(켜면 GPS·카메라·깊이·포인트 클라우드도). 뽑았다 꽂으면 스스로 돌아오고, 라이브 그래프가 있는 Viewer 탭, 시뮬레이터용 가짜 iPhone 도 있습니다. Wi-Fi 로는 여러 대를 한꺼번에 붙여 나란히 봅니다. IMU 와 GPS 는 실제 iPhone 에서 시험.' },
@@ -255,6 +255,13 @@ export const DEMO_META: PageMeta = {
   description: 'Drive a simulated robot in the browser: the simulator on the left, what the robot knows on the right. Watch the lidar build the map, send goals, let it explore by itself.',
 };
 
+export const EXAMPLES_META: PageMeta = {
+  path: '/examples',
+  image: '/assets/lib/chameleon.jpg',
+  title: 'Examples — complete robot projects with all their code',
+  description: 'Open source robot projects built with srf: a robot that walks on four arms, a recycling robot, 48 drones flown by one person, robots driving in one line, SLAM with a hand-held camera or an iPhone, robot arms and a digital twin. Each says where it has run: on a real robot or in the simulator.',
+};
+
 export const ECOSYSTEM_META: PageMeta = {
   path: '/ecosystem',
   title: 'Ecosystem — dooboostore-robotics',
@@ -272,4 +279,4 @@ export const repoMeta = (id: string): PageMeta => {
   };
 };
 
-export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, SIMULATOR_META.path, VIZ_META.path, MOTION_META.path, DATA_STUDIO_META.path, LEARN_META.path, TWIN_META.path, DEMO_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];
+export const ROUTES = [HOME_META.path, START_META.path, ENGINE_META.path, TOOLS_META.path, SIMULATOR_META.path, VIZ_META.path, MOTION_META.path, DATA_STUDIO_META.path, LEARN_META.path, TWIN_META.path, DEMO_META.path, EXAMPLES_META.path, ECOSYSTEM_META.path, ...ALL_REPOS.map(r => `/package/${r.id}`)];

@@ -7,6 +7,7 @@ import EnginePageFactory from './engine';
 import ToolsPageFactory from './tools';
 import StartPageFactory from './start';
 import DemoPageFactory from './demo';
+import ExamplesPageFactory from './examples';
 import SimulatorPageFactory from './simulator';
 import DataStudioPageFactory from './data-studio';
 import VizPageFactory from './viz';
@@ -89,6 +90,12 @@ export const rootRouterFactory = (w: Window) => {
       return `<app-motion-page></app-motion-page><srf-next at="/motion"></srf-next>`;
     }
 
+    @subscribeSwcAppRouteChange(['/examples'])
+    @innerHtmlLight
+    examplesPage() {
+      return `<app-examples-page></app-examples-page><srf-next at="/examples"></srf-next>`;
+    }
+
     @subscribeSwcAppRouteChange(['/demo'])
     @innerHtmlLight
     demoPage() {
@@ -164,4 +171,4 @@ export const rootRouterFactory = (w: Window) => {
   return tagName;
 };
 
-export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory, DemoPageFactory, SimulatorPageFactory, DataStudioPageFactory, VizPageFactory, LearnPageFactory, TwinPageFactory, MotionPageFactory];
+export const pageFactories = [rootRouterFactory, HomePageFactory, EcosystemPageFactory, PackageDetailPageFactory, EnginePageFactory, ToolsPageFactory, StartPageFactory, DemoPageFactory, ExamplesPageFactory, SimulatorPageFactory, DataStudioPageFactory, VizPageFactory, LearnPageFactory, TwinPageFactory, MotionPageFactory];
