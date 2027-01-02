@@ -1,7 +1,10 @@
 // 크기는 애플 제품 페이지를 재서 맞췄다 (제목 56-64px · 굵기 600, 구역마다 바탕색이 바뀐다)
 // 양옆이 빛이 번지듯 바탕으로 사라진다. f: 한쪽 폭. 처음과 끝이 완만한 곡선 (smoothstep) 이라 띠로 보이지 않는다
 const EASE = [[0, '00'], [.15, '0f'], [.3, '38'], [.5, '80'], [.7, 'c7'], [.85, 'f0'], [1, 'ff']] as const;
-export const sideFade = (f: string) => 'mask: linear-gradient(90deg, ' + EASE.map(([at, a]) => '#000000' + a + ' calc(' + f + ' * ' + at + ')').concat([...EASE].reverse().map(([at, a]) => '#000000' + a + ' calc(100% - ' + f + ' * ' + at + ')')).join(', ') + ');';
+const fade = (to: string, a: string, b = a) => 'linear-gradient(' + to + ', ' + EASE.map(([at, o]) => '#000000' + o + ' calc(' + a + ' * ' + at + ')').concat([...EASE].reverse().map(([at, o]) => '#000000' + o + ' calc(100% - ' + b + ' * ' + at + ')')).join(', ') + ')';
+export const sideFade = (f: string) => 'mask: ' + fade('90deg', f) + ';';
+/** 네 변이 모두 바탕으로 사라진다 (페더링). side: 양옆, top · bottom: 위아래 */
+export const edgeFade = (side: string, top: string, bottom: string) => 'mask: ' + fade('90deg', side) + ', ' + fade('180deg', top, bottom) + '; mask-composite: intersect;';
 
 export const SceneStyle = [
   ':host { display: block; overflow-x: clip; background: #000; color: #f5f5f7; font-family: "Pretendard", sans-serif; word-break: keep-all; text-align: center; }',

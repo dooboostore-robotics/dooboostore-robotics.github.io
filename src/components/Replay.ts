@@ -1,7 +1,7 @@
 import { attribute, elementDefine, eventClickDelegate, eventShadow, intersectionObserverShadow, matchedElement, onConnectedAfter, onConnectedBodyShadow, onDisconnectedBefore, queryAllShadow, queryShadow, requestAnimationFrameReturnValue } from '@dooboostore/simple-web-component';
 import { FILMS } from '@/data/films';
 import { GlobalStyle } from '@/styles/GlobalStyle';
-import { sideFade } from '@/styles/SceneStyle';
+import { edgeFade, sideFade } from '@/styles/SceneStyle';
 
 // 학습 · 트윈 페이지의 영상과, 영상 시각에 맞춰 바뀌는 숫자. 움직임은 srf-examples 에서 돌린 자취 그대로이고 (2026-12-24), 로봇은 그 로봇의 메시다.
 //   kind="rooms"  시험 배치 (같은 미로) 500 개, 배우기 전 · 11 분 · 66 분      kind="one"  그 가운데 한 방 (150 번)을 세 정책으로      kind="twin"  로봇 8 대의 굽은 길 (가까이 보이는 것은 7 번째)
@@ -118,6 +118,8 @@ const STYLE = [
   // PC: 창이 넓어져도 영상은 1120px 까지, 창이 낮으면 제목과 함께 한 화면에 들어오는 만큼만. 페이지가 준 폭 · 여백보다 이 규칙이 먼저다.
   // --film-fade: 양옆이 바탕으로 사라지는 폭. 검은 바탕의 장면에 쓴다 (0 이면 --film-radius 의 둥근 네모)
   '@media (min-width: 821px) { :host { width: min(var(--film-max, min(1120px, 115vh)), 100vw - 80px, 100%) !important; margin-left: auto !important; margin-right: auto !important; } .lib video, .one video { ' + sideFade('var(--film-fade, 0%)') + ' } }',
+  // soft: 네 변을 모두 바탕에 녹인다. 검은 바탕에 장면을 이어 놓는 페이지 (예제) 에서 쓴다. 양옆 폭은 --film-fade
+  ':host([soft]) video { border-radius: 0 !important; ' + edgeFade('var(--film-fade, 0%)', '26%', '36%').replace(/;/g, ' !important;') + ' }',
   // 맨 위의 영상은 광고판처럼 화면 끝까지 채우고, 아래만 제목으로 녹아든다
   '@media (min-width: 821px) { :host([autoplay]) { width: 100vw !important; margin-left: calc(50% - 50vw) !important; } :host([autoplay]) video { height: min(78vh, 50vw) !important; aspect-ratio: auto !important; border-radius: 0 !important; mask: linear-gradient(#000 62%, #000c 76%, #0004 90%, transparent) !important; } }',
   '.names { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 5.5%; text-align: center; } p { margin: 0; font-size: 21px; font-weight: 600; color: #f5f5f7; } p b { display: block; font-weight: 600; color: #a1a1a6; transition: opacity .3s; } p b.a { color: #6fd6c2; }',

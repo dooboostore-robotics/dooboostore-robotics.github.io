@@ -30,19 +30,19 @@ const CARDS: Array<[string, string, Pair, Pair, Pair]> = [
 const code = (id: string) => repoUrl('srf-examples') + '/tree/main/examples/' + id;
 const badge = (where: Pair) => '<span class="where' + (where === SIM ? '' : ' real') + '">' + t(...where) + '</span>';
 const big = (kind: string, id: string, line: Pair, where: Pair, more = '') => '<section class="black">' + badge(where) + '<h2>' + t(...FILMS[kind].title) + '</h2><p class="grey">' + t(...line) + '</p>' +
-  '<div class="cta"><a class="btn primary" href="' + code(id) + '" target="_blank" rel="noopener">' + t('Code and how to run it', '코드와 실행 방법') + '</a></div><srf-replay kind="' + kind + '"></srf-replay>' + more + '</section>';
-const card = ([kind, id, title, line, where]: typeof CARDS[number]) => '<article><srf-replay kind="' + kind + '"></srf-replay>' + badge(where) + '<h3>' + t(...title) + '</h3><p>' + t(...line) + '</p>' +
+  '<div class="cta"><a class="btn primary" href="' + code(id) + '" target="_blank" rel="noopener">' + t('Code and how to run it', '코드와 실행 방법') + '</a></div><srf-replay kind="' + kind + '" soft></srf-replay>' + more + '</section>';
+const card = ([kind, id, title, line, where]: typeof CARDS[number]) => '<article><srf-replay kind="' + kind + '" soft></srf-replay>' + badge(where) + '<h3>' + t(...title) + '</h3><p>' + t(...line) + '</p>' +
   '<a href="' + code(id) + '" target="_blank" rel="noopener" aria-label="' + id + '">' + t('Code ›', '코드 ›') + '</a></article>';
 
 const STYLE = [
-  ':host { --film-radius: 0; } .top { padding: 110px 20px 20px; } .black { padding: 90px 0; } .black > :not(srf-replay) { margin-left: 20px; margin-right: 20px; } .black srf-replay { margin: 44px auto 0; } .black > dl { width: min(1200px, 100% - 40px); margin: 64px auto 0; }',
+  '.top { padding: 110px 20px 20px; } .black { padding: 90px 0; } .black > :not(srf-replay) { margin-left: 20px; margin-right: 20px; } .black srf-replay { margin: 20px auto 0; } .black > dl { width: min(1200px, 100% - 40px); margin: 64px auto 0; }',
   '.where { display: inline-block; margin-bottom: 14px; padding: 5px 12px; border-radius: 14px; background: #2c2c2e; color: #c7c7cc; font-size: 14px; font-weight: 600; } .where.real { background: #0f3b34; color: #8ce6d4; }',
   '.more { padding: 90px 20px 60px; } .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 84px 36px; max-width: 1240px; margin: 64px auto 0; text-align: left; }',
   // 카드의 영상은 칸을 꽉 채운다 (PC 의 기본은 제 폭을 따로 가진다)
-  'article srf-replay { width: 100% !important; margin: 0 0 20px !important; --film-fade: 0% !important; --film-radius: 18px; --film-height: auto; }',
+  'article srf-replay { width: 100% !important; margin: 0 0 18px !important; --film-fade: 26% !important; --film-height: auto; }',
   'article h3 { margin: 0; font-size: 26px; font-weight: 600; line-height: 1.25; } article p { margin: 8px 0 12px; font-size: 17px; color: #a1a1a6; text-wrap: pretty; } article a { color: #2997ff; text-decoration: none; font-size: 17px; } article a:hover { text-decoration: underline; }',
   '.fine { margin: 0 20px; padding-bottom: 90px; font-size: 14px; color: #86868b; }',
-  '@media (max-width: 820px) { .top { padding-top: 40px; } .black { padding: 64px 0; } .more { padding: 64px 20px 30px; } .grid { grid-template-columns: 1fr; gap: 64px; } article h3 { font-size: 23px; } }',
+  '@media (max-width: 820px) { .top { padding-top: 40px; } .black { padding: 64px 0; } .more { padding: 64px 20px 30px; } .grid { grid-template-columns: 1fr; gap: 64px; } article srf-replay { width: auto !important; margin: 0 -20px 18px !important; --film-fade: 0% !important; } article h3 { font-size: 23px; } }',
 ].join('\n');
 
 export default (w: Window) => {
@@ -57,7 +57,7 @@ export default (w: Window) => {
     render() {
       return [
         '<style>', GlobalStyle, SceneStyle, STYLE, '</style>',
-        '<srf-replay kind="examples" autoplay></srf-replay><header class="top"><h1>' + t('Take a whole robot with you.', '로봇 하나를, 통째로 가져가세요.') + '</h1>',
+        '<srf-replay kind="examples" autoplay wide></srf-replay><header class="top"><h1>' + t('Take a whole robot with you.', '로봇 하나를, 통째로 가져가세요.') + '</h1>',
         '<p class="grey">' + t('Complete robot projects with all their code. Run one, then make it yours.', '코드까지 다 들어 있는 로봇 프로젝트입니다. 돌려 보고, 내 것으로 바꾸세요.') + '</p></header>',
         // 숫자는 examples/chameleon 의 README (2027-01-02). 실물은 없다: 그 말을 빼지 않는다
         big('chameleon-show', 'chameleon', ['It walks on four arms, maps the maze, picks up a can and carries it home on its back. It also dances. The real robot has not been built yet.', '팔 네 개로 걸어 지도를 만들고, 캔을 집어 등에 싣고 돌아옵니다. 춤도 춥니다. 실물은 아직 만들지 않았습니다.'], SIM,
